@@ -238,3 +238,11 @@ INFO:     127.0.0.1:62967 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
 INFO:     127.0.0.1:60657 - "GET /api/v1/user/profile HTTP/1.1" 200 OK
 INFO:     127.0.0.1:60657 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
 INFO:     127.0.0.1:62967 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60658 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+PS>TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+**********************
+Windows PowerShell transcript end
+End time: 20261130113601
+**********************

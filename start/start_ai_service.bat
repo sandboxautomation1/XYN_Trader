@@ -1,3 +1,8 @@
 @echo off
-powershell.exe -ExecutionPolicy Bypass -File "%~dp0start-ai-service.ps1"
+setlocal
+pushd "%~dp0"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\start-ai-service.ps1"
+set "exitCode=%ERRORLEVEL%"
+popd
 pause
+exit /b %exitCode%
