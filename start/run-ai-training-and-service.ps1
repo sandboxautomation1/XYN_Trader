@@ -30,6 +30,17 @@ function Invoke-NativeCommand {
 }
 
 try {
+    do {
+        $trainingHours = (Read-Host "За колко часа да бъде хоризонтът на обучението? Изберете 1, 24 или 48").Trim()
+        if ($trainingHours -notin @("1", "24", "48")) {
+            Write-Host "Невалиден избор. Въведете 1, 24 или 48." -ForegroundColor Yellow
+        }
+    } while ($trainingHours -notin @("1", "24", "48"))
+
+    $horizon = "${trainingHours}h"
+    $datasetPath = "data\train_${horizon}.csv"
+    $modelPath = "models\candidates\lightgbm_${horizon}_candidate.joblib"
+
     if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
         throw "Не е намерен uv. Инсталирайте uv, за да бъде създадена средата на AI услугата."
     }
@@ -67,9 +78,9 @@ try {
     if ($script:LastNativeExitCode -ne 0) { throw "Изтеглянето на петминутните свещи е неуспешно." }
     Invoke-NativeCommand { & $python generate_candidates.py --candles data\xauusd_h1.csv --output data\signal_candidates.csv --policy signal_policy.json --interval 1h 2>&1 }
     if ($script:LastNativeExitCode -ne 0) { throw "Генерирането на кандидати е неуспешно." }
-    Invoke-NativeCommand { & $python prepare_dataset.py --candles data\xauusd_h1.csv --candidates data\signal_candidates.csv --output data\train_1h.csv --horizon 1h --interval 1h --outcome-candles data\xauusd_m5.csv --outcome-interval 5min 2>&1 }
+    Invoke-NativeCommand { & $python prepare_dataset.py --candles data\xauusd_h1.csv --candidates data\signal_candidates.csv --output $datasetPath --horizon $horizon --interval 1h --outcome-candles data\xauusd_m5.csv --outcome-interval 5min 2>&1 }
     if ($script:LastNativeExitCode -ne 0) { throw "Подготовката на набора за обучение е неуспешна." }
-    Invoke-NativeCommand { & $python train.py --input data\train_1h.csv --output models\candidates\lightgbm_1h_candidate.joblib --horizon 1h 2>&1 }
+    Invoke-NativeCommand { & $python train.py --input $datasetPath --output $modelPath --horizon $horizon 2>&1 }
     if ($script:LastNativeExitCode -ne 0) { throw "Обучението на модела е неуспешно." }
 }
 catch {

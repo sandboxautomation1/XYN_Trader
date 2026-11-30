@@ -443,15 +443,22 @@ def _attach_candidate_review(state: dict[str, Any]) -> dict[str, Any]:
         )
         horizon_state["activation_reason"] = reasons.get(horizon, "Няма наличен отчет за кандидата.")
         horizon_state["active_model_version"] = active_versions.get(horizon)
+    state["recommended_candidates"] = [
+        _public_candidate(candidate)
+        for horizon in HORIZONS
+        if (candidate := next((item for item in eligible if item["horizon"] == horizon), None)) is not None
+    ]
     state["recommended_candidate"] = _public_candidate(eligible[0]) if eligible else None
     return state
 
 
-def activate_best_candidate(approved_by: str) -> dict[str, Any]:
-    """Promote the best currently eligible candidate after an explicit UI approval."""
+def activate_best_candidate(approved_by: str, horizon: str | None = None) -> dict[str, Any]:
+    """Promote the best eligible candidate overall or for one selected horizon."""
     approver = approved_by.strip()
     if len(approver) < 2 or len(approver) > 120 or any(ord(character) < 32 for character in approver):
         raise ValueError("Въведи име или номер на преглед с дължина от 2 до 120 знака.")
+    if horizon is not None and horizon not in HORIZONS:
+        raise ValueError("Невалиден хоризонт за активиране на кандидат.")
     if not _cycle_lock.acquire(blocking=False):
         raise RuntimeError("Обучението се изпълнява в момента. Опитай отново след края на цикъла.")
 
@@ -460,8 +467,12 @@ def activate_best_candidate(approved_by: str) -> dict[str, Any]:
         connection = _connect()
         state = _load_state(connection)
         candidates, _ = _candidate_reviews(state)
+        if horizon is not None:
+            candidates = [candidate for candidate in candidates if candidate["horizon"] == horizon]
         if not candidates:
-            raise ValueError("Няма кандидат, който да покрива праговете за активиране.")
+            if horizon is None:
+                raise ValueError("Няма кандидат, който да покрива праговете за активиране.")
+            raise ValueError(f"Няма допустим кандидат за хоризонт {horizon}.")
 
         best = candidates[0]
         candidate_path = Path(best["candidate_path"])

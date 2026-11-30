@@ -243,6 +243,8 @@ app.MapGet("/api/scenarios/status.xml", async (
                     new XElement("entry", scenario.Entry?.ToString(CultureInfo.InvariantCulture) ?? string.Empty),
                     new XElement("stopLoss", scenario.StopLoss?.ToString(CultureInfo.InvariantCulture) ?? string.Empty),
                     new XElement("takeProfit", scenario.TakeProfit?.ToString(CultureInfo.InvariantCulture) ?? string.Empty),
+                    new XElement("expectedOutcome", scenario.ExpectedOutcome),
+                    new XElement("traderAction", scenario.TraderAction),
                     new XElement("updatedAtUtc", scenario.UpdatedAtUtc?.ToString("O", CultureInfo.InvariantCulture) ?? string.Empty))))));
     return Results.Text(document.ToString(SaveOptions.DisableFormatting), "application/xml; charset=utf-8");
 });
@@ -256,7 +258,7 @@ app.MapGet("/api/scenarios/status.csv", async (
     static string Csv(string? value) => $"\"{(value ?? string.Empty).Replace("\"", "\"\"")}\"";
     var lines = new List<string>
     {
-        "id,name,timeframe,status,signal,reason,price,updatedAtUtc,entry,stopLoss,takeProfit"
+        "id,name,timeframe,status,signal,reason,price,updatedAtUtc,entry,stopLoss,takeProfit,expectedOutcome,traderAction"
     };
     lines.AddRange(report.Scenarios.Select(scenario => string.Join(",",
         Csv(scenario.Id),
@@ -269,7 +271,9 @@ app.MapGet("/api/scenarios/status.csv", async (
         Csv(scenario.UpdatedAtUtc?.ToString("O", CultureInfo.InvariantCulture)),
         Csv(scenario.Entry?.ToString(CultureInfo.InvariantCulture)),
         Csv(scenario.StopLoss?.ToString(CultureInfo.InvariantCulture)),
-        Csv(scenario.TakeProfit?.ToString(CultureInfo.InvariantCulture)))));
+        Csv(scenario.TakeProfit?.ToString(CultureInfo.InvariantCulture)),
+        Csv(scenario.ExpectedOutcome),
+        Csv(scenario.TraderAction))));
     return Results.Text(string.Join(Environment.NewLine, lines), "text/csv; charset=utf-8");
 });
 app.MapGet("/api/price-prediction", async (

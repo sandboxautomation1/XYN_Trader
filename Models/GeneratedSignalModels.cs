@@ -125,7 +125,8 @@ public sealed record LearningCandidateRecommendation(
     [property: JsonPropertyName("positive_labels")] int PositiveLabels);
 
 public sealed record LearningCandidateActivationRequest(
-    [property: JsonPropertyName("approvedBy")] string ApprovedBy);
+    [property: JsonPropertyName("approvedBy")] string ApprovedBy,
+    [property: JsonPropertyName("horizon")] string? Horizon = null);
 
 public sealed record LearningCandidateActivationReceipt(
     [property: JsonPropertyName("horizon")] string Horizon,
@@ -149,7 +150,8 @@ public sealed record LearningStatusSnapshot(
     [property: JsonPropertyName("horizons")] IReadOnlyDictionary<string, LearningHorizonStatus> Horizons,
     [property: JsonPropertyName("stored_outcome_candles")] int StoredOutcomeCandles = 0,
     [property: JsonPropertyName("maximum_stored_outcome_candles")] int MaximumStoredOutcomeCandles = 0,
-    [property: JsonPropertyName("recommended_candidate")] LearningCandidateRecommendation? RecommendedCandidate = null);
+    [property: JsonPropertyName("recommended_candidate")] LearningCandidateRecommendation? RecommendedCandidate = null,
+    [property: JsonPropertyName("recommended_candidates")] IReadOnlyList<LearningCandidateRecommendation>? RecommendedCandidates = null);
 
 public sealed record LearningStatusResult(
     bool Available,

@@ -102,6 +102,16 @@
                     {
                         <small class="scenario-no-levels">Нивата се изчисляват при потвърден BUY или SELL.</small>
                     }
+                    <div class="scenario-guidance">
+                        <div>
+                            <span>ОЧАКВАНО РАЗВИТИЕ</span>
+                            <p>@scenario.ExpectedOutcome</p>
+                        </div>
+                        <div>
+                            <span>РЕАКЦИЯ НА ТРЕЙДЪРА</span>
+                            <p>@scenario.TraderAction</p>
+                        </div>
+                    </div>
                     <p class="scenario-reason">@scenario.Reason</p>
                     <div class="scenario-card-footer">
                         <span>Котировка: @FormatUtc(scenario.UpdatedAtUtc)</span>

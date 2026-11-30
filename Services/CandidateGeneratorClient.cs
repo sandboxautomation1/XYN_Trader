@@ -177,13 +177,14 @@ public sealed class CandidateGeneratorClient(HttpClient httpClient)
 
     public async Task<LearningCandidateActivationResult> ActivateBestCandidateAsync(
         string approvedBy,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string? horizon = null)
     {
         try
         {
             using var response = await httpClient.PostAsJsonAsync(
                 "api/v1/learning/activate-best",
-                new LearningCandidateActivationRequest(approvedBy),
+                new LearningCandidateActivationRequest(approvedBy, horizon),
                 cancellationToken);
             if (!response.IsSuccessStatusCode)
             {

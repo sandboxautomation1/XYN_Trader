@@ -8,7 +8,7 @@
 <PageTitle>Сигнали — XYN Trader</PageTitle>
 
 <div class="page-heading">
-    <div><div class="eyebrow"><span></span> XAUUSD / СИГНАЛИ ОТ MT5</div><h1>Сценарии<span>.</span></h1><p>Сценарии с хоризонт 24 часа от потвърдени swing зони и затворени H1 свещи от MetaTrader 5. Нов сигнал в същата посока се допуска след 24 часа.</p></div>
+    <div><div class="eyebrow"><span></span> XAUUSD / СИГНАЛИ ОТ MT5</div><h1>Сценарии<span>.</span></h1><p>Предложения за 1, 24 и 48 часа по потвърдени swing зони и затворени H1 свещи от MetaTrader 5. Всеки хоризонт се оценява със съответния обучен модел.</p></div>
     <div class="signal-actions">
         <span class="demo-total"><i class="dot @(Generation?.Available == true && Generation.IsStale == false ? "green" : "amber")"></i> @(IsRefreshing ? "генериране…" : Generation?.Available == true ? $"{FilteredSignals.Count()} сценария{(Generation.IsStale ? " · кеш" : "")}" : "генераторът е недостъпен")</span>
         <button class="refresh-button" @onclick="RefreshAsync" disabled="@IsRefreshing">@(IsRefreshing ? "Обновяване…" : "Обнови")</button>
@@ -58,11 +58,12 @@
 
 <section class="panel signals-panel">
         <div class="panel-header signals-header">
-        <div><div class="panel-kicker">ПРАВИЛОВ ГЕНЕРАТОР · H1 / 24H</div><h2>Сценарии<small>(@FilteredSignals.Count())</small></h2></div>
+        <div><div class="panel-kicker">ПРАВИЛОВ ГЕНЕРАТОР · H1 / 1H · 24H · 48H</div><h2>Сценарии<small>(@FilteredSignals.Count())</small></h2></div>
         <div class="filters">
             <label class="search-input"><span aria-hidden="true">⌕</span><input @bind="Search" placeholder="Търси ID" aria-label="Търси сигнал" /></label>
             <select @bind="Status" aria-label="Филтър по статус"><option value="">Всички статуси</option><option value="CREATED">Чака вход</option><option value="TRIGGERED">Активен</option><option value="CLOSED_TP">Цел достигната</option><option value="CLOSED_SL">Стоп</option><option value="EXPIRED">Изтекъл</option></select>
             <select @bind="Direction" aria-label="Филтър по посока"><option value="">Всички посоки</option><option value="BUY BELOW">BUY LIMIT</option><option value="SELL BELOW">SELL LIMIT</option></select>
+            <select @bind="HorizonFilter" aria-label="Филтър по хоризонт"><option value="">Всички хоризонти</option><option value="1">1 час</option><option value="24">24 часа</option><option value="48">48 часа</option></select>
             <select @bind="MinimumModelProbability" aria-label="Минимална AI вероятност"><option value="">Всички AI оценки</option><option value="40">AI ≥ 40%</option><option value="50">AI ≥ 50%</option><option value="60">AI ≥ 60%</option></select>
             <select @bind="Date" aria-label="Филтър по дата"><option value="">Всички дати</option><option value="today">Днес</option><option value="yesterday">Вчера</option><option value="older">По-стари</option></select>
         </div>
@@ -137,7 +138,7 @@
                             else
                             {
                                 <strong>—</strong>
-                                <span>@(Generation?.ModelStatus == "policy_mismatch" ? "Policy не съвпада" : "Няма оценка")</span>
+                                <span>@(Generation?.ModelStatus == "policy_mismatch" ? $"Policy не съвпада · {signal.HorizonHours}h" : $"Няма AI оценка · {signal.HorizonHours}h")</span>
                             }
                         </div>
                     </div>
@@ -254,7 +255,7 @@
     }
     <div class="table-foot">
         <span>@(Generation?.IsStale == true ? $"Последно успешно генериране: {FormatLocalTime(Generation.GeneratedAtUtc, "yyyy-MM-dd HH:mm")}" : Generation?.Available == true ? $"Затворени свещи към {FormatLocalTime(Generation.AsOfUtc, "yyyy-MM-dd HH:mm")} · policy {Generation.PolicyVersion}" : "Сценариите изискват наличен Python генератор.")</span>
-        <span>@(Generation?.IsStale == true ? "Кеширани сценарии · пазарният статус може да е остарял" : Generation?.ModelStatus == "loaded" ? $"AI оценка за TP1 преди SL · {Generation.ModelOutcomeHorizonHours}h" : Generation?.ModelStatus == "policy_mismatch" ? "Активният модел не съвпада с версията на правилата" : "Правилов сценарий · няма съвместим активен AI модел")</span>
+        <span>@(Generation?.IsStale == true ? "Кеширани сценарии · пазарният статус може да е остарял" : Generation?.ModelStatus == "loaded" ? "Всеки сценарий е оценен със съответния 1h, 24h или 48h модел" : Generation?.ModelStatus == "partially_loaded" ? "AI оценка има само за хоризонтите със съвместим активен модел" : Generation?.ModelStatus == "policy_mismatch" ? "Активните модели не съвпадат с версията на правилата" : "Правилови сценарии · няма съвместим активен AI модел")</span>
     </div>
 </section>
 
@@ -385,26 +386,29 @@
                 </article>
             }
         </div>
-        @if (Learning.Status.RecommendedCandidate is { } recommended)
+        @if (RecommendedLearningCandidates.Count > 0)
         {
-            <div class="candidate-activation-card">
-                <div class="candidate-activation-copy">
-                    <span class="candidate-activation-kicker">НАЙ-ДОБЪР ДОПУСТИМ КАНДИДАТ</span>
-                    <strong>@recommended.Horizon · @recommended.ModelVersion</strong>
-                    <small>AUC @recommended.HoldoutAuc.ToString("0.000") · Brier @recommended.HoldoutBrierScore.ToString("0.000") / база @recommended.BaselineBrierScore.ToString("0.000") · Brier Skill @recommended.BrierSkillScore.ToString("P1")</small>
-                    <small>@recommended.MaturedLabels узрели етикета · @(recommended.IsCalibrated ? CalibrationMethodLabel(recommended.CalibrationMethod) : "без калибрация")</small>
-                    <span>Избран е сред всички запазени кандидати по Brier Skill и AUC. Активирането сменя модела за този хоризонт и архивира предишния, ако има такъв.</span>
-                </div>
-                <div class="candidate-activation-controls">
-                    <label>
-                        <span>Одобрил · име или номер на преглед</span>
-                        <input @bind="ActivationApprover" maxlength="120" placeholder="напр. Име или REVIEW-123" disabled="@IsActivatingCandidate" />
-                    </label>
-                    <button class="candidate-activate-button" @onclick="ActivateBestCandidateAsync" disabled="@(IsActivatingCandidate || string.IsNullOrWhiteSpace(ActivationApprover))">
-                        @(IsActivatingCandidate ? "Активиране…" : "Активирай кандидата")
+            <div class="candidate-activation-controls">
+                <label>
+                    <span>Одобрил · име или номер на преглед</span>
+                    <input @bind="ActivationApprover" maxlength="120" placeholder="напр. Име или REVIEW-123" disabled="@IsActivatingCandidate" />
+                </label>
+            </div>
+            @foreach (var recommended in RecommendedLearningCandidates)
+            {
+                <div class="candidate-activation-card">
+                    <div class="candidate-activation-copy">
+                        <span class="candidate-activation-kicker">НАЙ-ДОБЪР ДОПУСТИМ КАНДИДАТ · @recommended.Horizon</span>
+                        <strong>@recommended.Horizon · @recommended.ModelVersion</strong>
+                        <small>AUC @recommended.HoldoutAuc.ToString("0.000") · Brier @recommended.HoldoutBrierScore.ToString("0.000") / база @recommended.BaselineBrierScore.ToString("0.000") · Brier Skill @recommended.BrierSkillScore.ToString("P1")</small>
+                        <small>@recommended.MaturedLabels узрели етикета · @(recommended.IsCalibrated ? CalibrationMethodLabel(recommended.CalibrationMethod) : "без калибрация")</small>
+                        <span>Избран е сред запазените кандидати за този хоризонт по Brier Skill и AUC. Активирането сменя само модела за този хоризонт.</span>
+                    </div>
+                    <button class="candidate-activate-button" @onclick="() => ActivateBestCandidateAsync(recommended.Horizon)" disabled="@(IsActivatingCandidate || string.IsNullOrWhiteSpace(ActivationApprover))">
+                        @(IsActivatingCandidate ? "Активиране…" : $"Активирай {recommended.Horizon}")
                     </button>
                 </div>
-            </div>
+            }
         }
         else
         {
@@ -433,6 +437,7 @@
 
     private string Status { get; set; } = "";
     private string Direction { get; set; } = "";
+    private string HorizonFilter { get; set; } = "";
     private string MinimumModelProbability { get; set; } = "";
     private string Date { get; set; } = "";
     private string Search { get; set; } = "";
@@ -471,6 +476,18 @@
         Learning?.Status?.Horizons.OrderBy(item => item.Key, StringComparer.OrdinalIgnoreCase)
         ?? Enumerable.Empty<KeyValuePair<string, LearningHorizonStatus>>();
 
+    private IReadOnlyList<LearningCandidateRecommendation> RecommendedLearningCandidates
+    {
+        get
+        {
+            if (Learning?.Status?.RecommendedCandidates is { Count: > 0 } candidates)
+                return candidates;
+            return Learning?.Status?.RecommendedCandidate is { } candidate
+                ? new[] { candidate }
+                : Array.Empty<LearningCandidateRecommendation>();
+        }
+    }
+
     private IReadOnlyList<UserSignalJournalEntry> SavedJournalEntries =>
         UserProfile?.Profile?.SignalJournal ?? [];
 
@@ -481,6 +498,9 @@
         "60" => 0.60m,
         _ => null
     };
+
+    private int? SelectedHorizonHours =>
+        int.TryParse(HorizonFilter, out var hours) ? hours : null;
 
     private string LearningStateLabel => Learning?.Status?.Status switch
     {
@@ -495,6 +515,7 @@
         (Generation?.Candidates ?? [])
             .Where(signal => string.IsNullOrWhiteSpace(Status) || signal.Status == Status)
             .Where(signal => string.IsNullOrWhiteSpace(Direction) || signal.Direction == Direction)
+            .Where(signal => SelectedHorizonHours is null || signal.HorizonHours == SelectedHorizonHours.Value)
             .Where(signal => MinimumModelProbabilityThreshold is null ||
                 (signal.ModelProbabilityPositiveOutcome is { } probability &&
                     (decimal)probability >= MinimumModelProbabilityThreshold.Value))
@@ -880,16 +901,17 @@
         return ValueTask.CompletedTask;
     }
 
-    private async Task ActivateBestCandidateAsync()
+    private async Task ActivateBestCandidateAsync(string horizon)
     {
-        if (Learning?.Status?.RecommendedCandidate is null || string.IsNullOrWhiteSpace(ActivationApprover))
+        if (!RecommendedLearningCandidates.Any(candidate => candidate.Horizon == horizon) ||
+            string.IsNullOrWhiteSpace(ActivationApprover))
             return;
 
         IsActivatingCandidate = true;
         CandidateActivationNotice = null;
         try
         {
-            var result = await LearningClient.ActivateBestCandidateAsync(ActivationApprover);
+            var result = await LearningClient.ActivateBestCandidateAsync(ActivationApprover, horizon: horizon);
             if (!result.Available || result.Activation is null)
             {
                 CandidateActivationNotice = result.Message;

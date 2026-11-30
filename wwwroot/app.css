@@ -611,7 +611,6 @@ p {
     .metric-label > span {
         padding: 3px 5px;
         border: 1px solid #393c2e;
-        background: #23261e;
         color: #afb48c;
         border-radius: 3px;
         font-size: 8px;
@@ -1282,7 +1281,7 @@ p {
     }
 
         .calendar-range button.selected {
-            background: #303927;
+            background: darkgrey;
             color: var(--accent);
         }
 
@@ -1590,7 +1589,6 @@ p {
 
     .direction-mark.buy {
         color: var(--green);
-        background: #27311f;
         border: 1px solid #37472b;
     }
 
@@ -1697,7 +1695,6 @@ p {
     padding: 10px 14px;
     border-top: 1px solid #282c25;
     color: #a4af86;
-    background: #191c17;
 }
 
     .model-note > span {
@@ -1730,7 +1727,6 @@ p {
     padding: 4px 6px;
     border: 1px solid #32362d;
     border-radius: 4px;
-    background: #1d201a;
     color: #bdc39f;
     font: 8px var(--mono);
 }
@@ -2494,12 +2490,10 @@ p {
 
 .zone-row.resistance .zone-icon {
     color: var(--red);
-    background: #302221;
 }
 
 .zone-row.support .zone-icon {
     color: var(--green);
-    background: #25301e;
 }
 
 .zone-row > span:nth-child(2) {
@@ -2537,7 +2531,6 @@ p {
     padding: 9px 12px;
     border: 1px solid #363b2c;
     border-radius: 5px;
-    background: #1e211a;
 }
 
     .zone-current span {
@@ -3873,6 +3866,438 @@ p {
 
 .signal-disclosure .user-profile-panel {
     padding: 0;
+}
+
+/* Light workspace palette */
+:root {
+    color-scheme: light;
+    background: #f4f7f2;
+    color: #243126;
+    --bg: #f4f7f2;
+    --panel: #ffffff;
+    --border: #dfe6dc;
+    --muted: #687568;
+    --accent: #63843b;
+    --green: #267447;
+    --red: #b64b46;
+    --amber: #946914;
+}
+
+html,
+body {
+    background: #f4f7f2 !important;
+    color: #243126 !important;
+    color-scheme: light;
+}
+
+.app-shell,
+.main-area {
+    background: #f4f7f2 !important;
+    color: #243126 !important;
+}
+
+.sidebar {
+    background: #ffffff !important;
+    border-color: #e2e8df !important;
+    box-shadow: 5px 0 24px #31452b0a;
+}
+
+.brand-mark,
+.avatar {
+    background: #eef4e8 !important;
+    border-color: #dce8d0 !important;
+    color: #587a34 !important;
+}
+
+.workspace-switcher,
+.system-card {
+    background: #f8faf6 !important;
+    border-color: #e2e8df !important;
+}
+
+.asset-icon,
+.system-icon {
+    background: #f5f2e8 !important;
+    border-color: #e8dfc7 !important;
+}
+
+.nav-item {
+    color: #5f6d60 !important;
+}
+
+.nav-item:hover {
+    color: #243126 !important;
+    background: #f4f7f1 !important;
+}
+
+.nav-item.active {
+    color: #52752f !important;
+    background: #edf4e6 !important;
+    border-color: #dce9cf !important;
+}
+
+.user-card {
+    border-color: #e4e9e1 !important;
+}
+
+.topbar {
+    border-color: #e2e8df !important;
+}
+
+.breadcrumb,
+.breadcrumb span,
+.workspace-switcher small,
+.system-card small,
+.user-card small,
+.nav-caption,
+.sidebar-version,
+.page-footer,
+.page-heading p,
+.panel-kicker,
+.metric-label,
+.metric-foot,
+.market-metadata,
+.market-status-main span,
+.position-disclaimer,
+.position-metrics > div > span,
+.position-editor-heading span,
+.position-limit-status,
+.position-review-summary > span,
+.position-review-context > span,
+.signal-card-meta,
+.signal-entry small,
+.signal-level small,
+.signal-metric small,
+.signal-metric > span,
+.signal-pnl-heading small,
+.signal-pnl-summary > span small,
+.signal-pnl-summary > small:last-child,
+.signal-order-hint,
+.signal-order-form-note,
+.signal-extra-details > div,
+.signal-disclosure > summary small,
+.prediction-updated,
+.prediction-average,
+.prediction-foot,
+.prediction-indicators dt,
+.generated-signal-intro,
+.generated-signal-explanation,
+.signal-analysis-intro,
+.signal-factor-group li small,
+.signal-factor-empty,
+.signal-result-foot,
+.signal-json-response {
+    color: #687568 !important;
+}
+
+.brand-name > span,
+.workspace-switcher strong,
+.system-card strong,
+.user-card strong,
+.breadcrumb strong,
+.page-heading h1,
+.panel-header h2,
+.chart-title,
+.metric-value,
+.price-line strong,
+.position-identity > strong,
+.position-metrics > div > strong,
+.position-editor-heading strong,
+.position-review-summary > strong,
+.position-review-context b,
+.signal-card-identity > strong,
+.signal-entry-price strong,
+.signal-entry-zone strong,
+.signal-level strong,
+.signal-metric > strong,
+.signal-pnl-heading strong,
+.signal-pnl-summary > span strong,
+.scenario-card h3,
+.scenario-price strong,
+.scenario-levels strong,
+.prediction-range,
+.prediction-foot strong,
+.prediction-indicators dd,
+.prediction-level-group > strong,
+.prediction-level-group > span,
+.generated-signal-fields dd,
+.signal-factor-group li strong,
+.sentiment-counts b {
+    color: #243126 !important;
+}
+
+.connection-pill,
+.demo-banner,
+.live-quote-strip,
+.live-entry-alert,
+.market-status-panel,
+.metric-card,
+.panel,
+.market-chart-unavailable,
+.position-card,
+.position-protection-editor,
+.position-limit-editor,
+.position-review-context,
+.position-review-summary,
+.stat-card,
+.signal-card,
+.signal-entry,
+.signal-level,
+.signal-metric,
+.signal-pnl-summary,
+.signal-disclosure,
+.signal-order-form,
+.signal-factor-group,
+.signal-factor-group li,
+.signal-result-message,
+.scenario-card,
+.scenario-levels > div,
+.prediction-card,
+.generated-signal-fields > div,
+.signal-factor-columns > div,
+.sentiment-panel,
+.news-page-item,
+.news-item,
+.calendar-event,
+.calendar-day,
+.saved-journal-entry,
+.learning-horizon,
+.candidate-activation-card,
+.user-profile-panel,
+.saved-journal-panel,
+.regime-chart,
+.context-score,
+.signal-row,
+.indicator-panel,
+.stat-card {
+    background: #ffffff !important;
+    border-color: #dfe6dc !important;
+    color: #29372c !important;
+    box-shadow: 0 5px 18px #31452b08;
+}
+
+:is(.connection-pill, .demo-banner, .live-quote-strip, .live-entry-alert, .market-status-panel, .metric-card, .panel, .market-chart-unavailable, .position-card, .position-protection-editor, .position-limit-editor, .stat-card, .signal-card, .signal-entry, .signal-level, .signal-metric, .signal-pnl-summary, .signal-disclosure, .signal-order-form, .signal-factor-group, .signal-factor-group li, .scenario-card, .scenario-levels > div, .prediction-card, .generated-signal-fields > div, .sentiment-panel, .news-page-item, .news-item, .calendar-event, .calendar-day, .saved-journal-entry, .learning-horizon, .candidate-activation-card, .user-profile-panel, .saved-journal-panel, .context-score, .signal-row, .indicator-panel) :is(h1, h2, h3, h4, strong, b, span, small, p, label, time, dt, dd, summary, a) {
+    color: #29372c !important;
+}
+
+.demo-banner,
+.live-quote-strip,
+.market-status-panel,
+.live-entry-alert,
+.notice-strip,
+.signal-result-message {
+    background: #f8faf6 !important;
+}
+
+.position-card.advice-close,
+.signal-level.stop-level,
+.signal-card .table-direction.negative,
+.scenario-signal.sell {
+    background: #fcf2f0 !important;
+    border-color: #efd8d4 !important;
+}
+
+.position-card.advice-stop,
+.signal-level.target-level,
+.signal-card .table-direction.positive,
+.scenario-signal.buy {
+    background: #f1f7ed !important;
+    border-color: #dbe9d2 !important;
+}
+
+.position-side,
+.position-advice,
+.scenario-status,
+.scenario-timeframe,
+.scenario-signal,
+.status,
+.timeframe-chip,
+.demo-label,
+.signal-level,
+.signal-metric {
+    border-color: #dfe6dc !important;
+}
+
+.signal-order-fields input,
+.signal-journal-details textarea,
+.position-protection-editor input,
+.position-limit-editor input,
+.candidate-activation-controls input,
+.filters select,
+.search-input,
+.search-input input,
+.timeframe-switch,
+.calendar-range,
+.backtest-controls select,
+.backtest-controls input,
+.signal-timeframe-select,
+.signal-analysis-controls select,
+.user-journal-cell textarea {
+    background: #ffffff !important;
+    border-color: #d7e0d4 !important;
+    color: #253328 !important;
+    color-scheme: light !important;
+}
+
+.signal-order-cancel,
+.signal-card-actions .journal-favorite,
+.journal-favorite,
+.journal-save,
+.position-refresh-button,
+.position-action-button,
+.timeframe-switch button,
+.signal-order-button,
+.signal-order-submit,
+.candidate-activate-button,
+.risk-recalculate-button {
+    background: #f5f8f2 !important;
+    border-color: #d7e2d1 !important;
+    color: #405438 !important;
+}
+
+.refresh-button,
+.position-action-button.apply-stop,
+.position-action-button.close-position,
+.signal-order-submit,
+.signal-order-button,
+.candidate-activate-button {
+    background: #5f8238 !important;
+    border-color: #5f8238 !important;
+    color: #ffffff !important;
+}
+
+.nav-item.active,
+.signal-card-actions .journal-favorite.active,
+.timeframe-switch button.selected,
+.scenario-status.confirmed,
+.scenario-signal.buy,
+.status.triggered,
+.status.closed_tp,
+.status.active {
+    background: #edf5e8 !important;
+    color: #286c42 !important;
+}
+
+.positive,
+.green,
+.buy,
+.bullish-text,
+.sentiment-tag.bullish,
+.prediction-change.positive,
+.direction-buy,
+.scenario-signal.buy,
+.scenario-status.confirmed {
+    color: #267447 !important;
+}
+
+:is(.panel, .metric-card, .stat-card, .signal-card, .position-card, .scenario-card, .prediction-card, .generated-signal-fields, .sentiment-panel, .news-page-item, .news-item, .calendar-event) :is(.positive, .green, .buy, .bullish-text, .sentiment-tag.bullish, .direction-buy, .scenario-status.confirmed) {
+    color: #267447 !important;
+}
+
+.negative,
+.red,
+.sell,
+.bearish-text,
+.sentiment-tag.bearish,
+.prediction-change.negative,
+.direction-sell,
+.scenario-signal.sell {
+    color: #b64b46 !important;
+}
+
+:is(.panel, .metric-card, .stat-card, .signal-card, .position-card, .scenario-card, .prediction-card, .generated-signal-fields, .sentiment-panel, .news-page-item, .news-item, .calendar-event) :is(.negative, .red, .sell, .bearish-text, .sentiment-tag.bearish, .direction-sell) {
+    color: #b64b46 !important;
+}
+
+.amber,
+.warning,
+.scenario-status.waiting,
+.scenario-status.unavailable,
+.sentiment-tag.neutral {
+    color: #946914 !important;
+}
+
+.status,
+.scenario-status {
+    background: #f3f6f0 !important;
+}
+
+.position-advice.advice-close,
+.signal-level.stop-level,
+.signal-card .table-direction.negative {
+    color: #a7433e !important;
+}
+
+.position-advice.advice-stop,
+.signal-level.target-level,
+.signal-card .table-direction.positive {
+    color: #286c42 !important;
+}
+
+.grid-line {
+    stroke: #e3e9e0 !important;
+}
+
+.axis-label,
+.chart-legend,
+.chart-foot,
+.table-foot {
+    color: #748174 !important;
+}
+
+.price-tag-bg {
+    fill: #eef4e7 !important;
+}
+
+.price-tag-text {
+    fill: #49642f !important;
+}
+
+.indicator-track,
+.metric-progress,
+.signal-probability-bar {
+    background: #e7ede4 !important;
+}
+
+.chart-wrap {
+    background: #ffffff !important;
+}
+
+.regime-chart svg path[fill="#b6e36b"] {
+    fill: #739b45 !important;
+}
+
+.regime-chart svg path[stroke="#b6e36b"] {
+    stroke: #63843b !important;
+}
+
+.empty-state,
+.calendar-empty,
+.news-empty,
+.position-empty,
+.candidate-activation-empty {
+    color: #687568 !important;
+}
+
+.signal-error,
+.scenario-error,
+.activation-error,
+.position-action-notice.error {
+    background: #fcf2f0 !important;
+    border-color: #efd8d4 !important;
+    color: #9d453f !important;
+}
+
+.signal-order-notice.success,
+.activation-success,
+.candidate-eligible,
+.position-action-notice:not(.error) {
+    color: #267447 !important;
+}
+
+::selection {
+    background: #dcebcf;
+    color: #243126;
 }
 
 @media (max-width: 920px) {

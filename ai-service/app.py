@@ -242,6 +242,7 @@ class LearningCandidateActivationRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", alias_generator=to_camel, populate_by_name=True)
 
     approved_by: str = Field(min_length=2, max_length=120)
+    horizon: Literal["1h", "24h", "48h"] | None = None
 
 
 class UserSignalJournalUpdate(BaseModel):
@@ -354,20 +355,15 @@ def _candidate_scoring_model(
     if not runtime.artifacts:
         return None, "not_trained"
 
-    preferred_horizons = [
-        f"{candidate_horizon_hours}h",
-        "24h",
-        "48h",
-        "1h",
-    ]
-    for horizon in dict.fromkeys(preferred_horizons):
-        artifact = runtime.artifacts.get(horizon)
-        if (
-            artifact is not None
-            and artifact.get("policy_version") == policy_version
-            and artifact.get("policy_sha256") == policy_sha256
-        ):
-            return horizon, "loaded"
+    horizon = f"{candidate_horizon_hours}h"
+    artifact = runtime.artifacts.get(horizon)
+    if artifact is None:
+        return None, "not_trained"
+    if (
+        artifact.get("policy_version") == policy_version
+        and artifact.get("policy_sha256") == policy_sha256
+    ):
+        return horizon, "loaded"
 
     return None, "policy_mismatch"
 
@@ -400,8 +396,6 @@ def _generate_candidate_response(request: CandidateGenerationRequest) -> Candida
     if now - as_of_utc > MAXIMUM_CLOSED_CANDLE_AGE:
         raise CandidateFeedUnavailable("The latest closed H1 candle is older than four hours.")
 
-    policy = json.loads(POLICY_PATH.read_text(encoding="utf-8"))
-    horizon_hours = int(policy["candidate_horizon_hours"])
     with tempfile.TemporaryDirectory(prefix="xyn-candidates-") as temporary_directory:
         temporary_path = Path(temporary_directory)
         candles_path = temporary_path / "candles.csv"
@@ -410,97 +404,114 @@ def _generate_candidate_response(request: CandidateGenerationRequest) -> Candida
         metadata = generate_candidates(candles_path, output_path, POLICY_PATH, request.interval)
         rows = pd.read_csv(output_path).to_dict(orient="records")
 
-    cutoff = as_of_utc - pd.Timedelta(hours=horizon_hours)
     policy_version = str(metadata["policy_version"])
     policy_sha256 = str(metadata["policy_sha256"])
-    scoring_horizon, model_status = _candidate_scoring_model(
-        policy_version,
-        policy_sha256,
-        horizon_hours,
-    )
+    candidate_horizons = (1, 24, 48)
+    horizon_models = {
+        horizon: _candidate_scoring_model(policy_version, policy_sha256, horizon)
+        for horizon in candidate_horizons
+    }
+    loaded_horizons = [
+        horizon for horizon, (_, status) in horizon_models.items() if status == "loaded"
+    ]
+    if len(loaded_horizons) == len(candidate_horizons):
+        model_status = "loaded"
+    elif loaded_horizons:
+        model_status = "partially_loaded"
+    elif any(status == "policy_mismatch" for _, status in horizon_models.values()):
+        model_status = "policy_mismatch"
+    else:
+        model_status = "not_trained"
+
     candidates: list[GeneratedCandidate] = []
-    for row in rows:
-        candidate_time = pd.Timestamp(row["timestamp_utc"])
-        if candidate_time < cutoff or candidate_time > as_of_utc:
-            continue
-        prediction = None
-        if scoring_horizon is not None:
-            features = FeatureVector(
-                ema_20_50_spread=float(row["model_ema_20_50_spread"]),
-                rsi_14=float(row["model_rsi_14"]),
-                macd=float(row["model_macd"]),
-                atr_14=float(row["atr_14"]),
-                adx_14=float(row["adx_14"]),
-                support_distance_atr=float(row["support_distance_atr"]),
-                resistance_distance_atr=float(row["resistance_distance_atr"]),
-                regime_trending=float(row["model_regime_trending"]),
-                direction=str(row["direction"]),
+    # Each outcome horizon gets its own expiry and, when available, matching model.
+    for horizon_hours in candidate_horizons:
+        cutoff = as_of_utc - pd.Timedelta(hours=horizon_hours)
+        scoring_horizon, _ = horizon_models[horizon_hours]
+        for row in rows:
+            candidate_time = pd.Timestamp(row["timestamp_utc"])
+            if candidate_time < cutoff or candidate_time > as_of_utc:
+                continue
+            prediction = None
+            if scoring_horizon is not None:
+                features = FeatureVector(
+                    ema_20_50_spread=float(row["model_ema_20_50_spread"]),
+                    rsi_14=float(row["model_rsi_14"]),
+                    macd=float(row["model_macd"]),
+                    atr_14=float(row["atr_14"]),
+                    adx_14=float(row["adx_14"]),
+                    support_distance_atr=float(row["support_distance_atr"]),
+                    resistance_distance_atr=float(row["resistance_distance_atr"]),
+                    regime_trending=float(row["model_regime_trending"]),
+                    direction=str(row["direction"]),
+                )
+                prediction = runtime.predict(
+                    features,
+                    scoring_horizon,
+                    policy_version,
+                    policy_sha256,
+                )
+            candidates.append(
+                GeneratedCandidate(
+                    signal_id=str(row["signal_id"]).replace(
+                        "XYN-H1-", f"XYN-{horizon_hours}H-", 1
+                    ),
+                    symbol=str(row["symbol"]),
+                    timeframe=str(row["timeframe"]),
+                    timestamp_utc=candidate_time.to_pydatetime(),
+                    direction=str(row["direction"]),
+                    entry_order_type=str(row["entry_order_type"]),
+                    entry_price=float(row["entry_price"]),
+                    status=_candidate_status(row, frame, as_of_utc, horizon_hours),
+                    horizon_hours=horizon_hours,
+                    entry_low=float(row["entry_low"]),
+                    entry_high=float(row["entry_high"]),
+                    stop_loss=float(row["stop_loss"]),
+                    tp1=float(row["tp1"]),
+                    tp2=float(row["tp2"]),
+                    tp3=float(row["tp3"]),
+                    tp1_risk_reward=float(row["tp1_risk_reward"]),
+                    tp2_risk_reward=float(row["tp2_risk_reward"]),
+                    tp3_risk_reward=float(row["tp3_risk_reward"]),
+                    zone_touch_count=int(row["zone_touch_count"]),
+                    adx_14=float(row["adx_14"]),
+                    policy_version=str(row["policy_version"]),
+                    policy_sha256=str(row["policy_sha256"]),
+                    model_probability_positive_outcome=(
+                        prediction.probability_positive_outcome if prediction is not None else None
+                    ),
+                    model_raw_probability_positive_outcome=(
+                        prediction.raw_probability_positive_outcome if prediction is not None else None
+                    ),
+                    model_outcome_horizon_hours=(
+                        horizon_hours if prediction is not None else None
+                    ),
+                    model_version=prediction.model_version if prediction is not None else None,
+                    model_calibration_method=prediction.calibration_method if prediction is not None else None,
+                    model_is_calibrated=prediction.is_calibrated if prediction is not None else None,
+                )
             )
-            prediction = runtime.predict(
-                features,
-                scoring_horizon,
-                policy_version,
-                policy_sha256,
-            )
-        candidates.append(
-            GeneratedCandidate(
-                signal_id=str(row["signal_id"]),
-                symbol=str(row["symbol"]),
-                timeframe=str(row["timeframe"]),
-                timestamp_utc=candidate_time.to_pydatetime(),
-                direction=str(row["direction"]),
-                entry_order_type=str(row["entry_order_type"]),
-                entry_price=float(row["entry_price"]),
-                status=_candidate_status(row, frame, as_of_utc, horizon_hours),
-                horizon_hours=horizon_hours,
-                entry_low=float(row["entry_low"]),
-                entry_high=float(row["entry_high"]),
-                stop_loss=float(row["stop_loss"]),
-                tp1=float(row["tp1"]),
-                tp2=float(row["tp2"]),
-                tp3=float(row["tp3"]),
-                tp1_risk_reward=float(row["tp1_risk_reward"]),
-                tp2_risk_reward=float(row["tp2_risk_reward"]),
-                tp3_risk_reward=float(row["tp3_risk_reward"]),
-                zone_touch_count=int(row["zone_touch_count"]),
-                adx_14=float(row["adx_14"]),
-                policy_version=str(row["policy_version"]),
-                policy_sha256=str(row["policy_sha256"]),
-                model_probability_positive_outcome=(
-                    prediction.probability_positive_outcome if prediction is not None else None
-                ),
-                model_raw_probability_positive_outcome=(
-                    prediction.raw_probability_positive_outcome if prediction is not None else None
-                ),
-                model_outcome_horizon_hours=(
-                    int(scoring_horizon[:-1]) if prediction is not None and scoring_horizon is not None else None
-                ),
-                model_version=prediction.model_version if prediction is not None else None,
-                model_calibration_method=prediction.calibration_method if prediction is not None else None,
-                model_is_calibrated=prediction.is_calibrated if prediction is not None else None,
-            )
-        )
     candidates.sort(key=lambda candidate: candidate.timestamp_utc, reverse=True)
     response = CandidateGenerationResponse(
         symbol="XAUUSD",
         timeframe="H1",
         generated_at_utc=datetime.now(timezone.utc),
         as_of_utc=as_of_utc.to_pydatetime(),
-        horizon_hours=horizon_hours,
+        horizon_hours=max(candidate_horizons),
         policy_version=policy_version,
         policy_sha256=policy_sha256,
         model_status=model_status,
         is_stale=False,
         candidates=candidates,
-        model_outcome_horizon_hours=(
-            int(scoring_horizon[:-1]) if scoring_horizon is not None else None
-        ),
+        model_outcome_horizon_hours=None,
         message=(
             "No candidate matches the active policy; market state is NEUTRAL."
             if not candidates
             else (
-                f"Rule-based candidates include calibrated {scoring_horizon} model probabilities."
-                if scoring_horizon is not None
+                "Candidates include model probabilities matched to each 1h, 24h, and 48h outcome horizon."
+                if len(loaded_horizons) == len(candidate_horizons)
+                else "Candidates include model probabilities only for horizons with a matching active model."
+                if loaded_horizons
                 else "Rule-based candidates are available, but the active model does not match this policy."
                 if model_status == "policy_mismatch"
                 else "Rule-based candidates are available, but no trained model is active."
@@ -641,7 +652,7 @@ def activate_best_learning_candidate(request: LearningCandidateActivationRequest
     from learning import activate_best_candidate
 
     try:
-        promotion = activate_best_candidate(request.approved_by)
+        promotion = activate_best_candidate(request.approved_by, request.horizon)
     except RuntimeError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     except ValueError as error:

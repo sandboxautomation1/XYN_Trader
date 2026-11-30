@@ -7120,3 +7120,44 @@ INFO:     127.0.0.1:60103 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
 INFO:     127.0.0.1:60100 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
 INFO:     127.0.0.1:60102 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
 INFO:     127.0.0.1:56427 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56427 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56427 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56428 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56425 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56425 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56425 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56428 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56425 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56427 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56427 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56427 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56427 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56425 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56428 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56428 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56428 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56428 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56425 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56427 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57754 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57753 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57755 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57756 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57754 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+INFO:     127.0.0.1:57755 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57758 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:57759 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:57757 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:57753 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57756 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57760 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:56427 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56427 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56427 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56425 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56428 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56428 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
