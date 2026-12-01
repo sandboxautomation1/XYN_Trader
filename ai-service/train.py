@@ -11,15 +11,16 @@ import numpy as np
 import pandas as pd
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import brier_score_loss, roc_auc_score
+from sklearn.metrics import brier_score_loss, mean_absolute_error, mean_squared_error, r2_score, roc_auc_score
 from sklearn.model_selection import TimeSeriesSplit
 
 from app import FEATURE_COLUMNS, MODEL_SCHEMA_VERSION
 
 REQUIRED_COLUMNS = {"symbol", "signal_id", "timestamp_utc", "outcome_matured"}
-MINIMUM_ROWS = 30
+MINIMUM_ROWS = 1000
 MINIMUM_CALIBRATION_ROWS = 20
 ISOTONIC_MINIMUM_ROWS = 1000
+PURGE_EMBARGO_HOURS = {"1h": 1, "24h": 24, "48h": 48}
 
 
 def _calibration_error(labels: np.ndarray, probabilities: np.ndarray, bins: int = 10) -> float | None:
@@ -75,8 +76,82 @@ def _new_classifier() -> lgb.LGBMClassifier:
     )
 
 
+def _new_return_regressor() -> lgb.LGBMRegressor:
+    return lgb.LGBMRegressor(
+        objective="regression",
+        n_estimators=100,
+        learning_rate=0.05,
+        max_depth=3,
+        num_leaves=7,
+        min_child_samples=5,
+        verbosity=-1,
+        random_state=42,
+    )
+
+
+def _select_expected_value_method(
+    training: pd.DataFrame, target_column: str, horizon: str
+) -> dict[str, object]:
+    """Select an EV estimator on a purged tail of training, leaving the final holdout untouched."""
+    if "return_r" not in training or len(training) < 20:
+        return {"method": None, "rows": 0}
+
+    split_index = int(len(training) * 0.8)
+    validation = training.iloc[split_index:]
+    if validation.empty:
+        return {"method": None, "rows": 0}
+    validation_start = validation.iloc[0]["timestamp_utc"]
+    embargo_start = validation_start - pd.Timedelta(hours=PURGE_EMBARGO_HOURS[horizon])
+    fit_rows = training.iloc[:split_index]
+    fit_rows = fit_rows.loc[
+        (fit_rows["timestamp_utc"] < embargo_start)
+        & (fit_rows["label_end_utc"] < validation_start)
+    ]
+    if len(fit_rows) < 20:
+        return {"method": None, "rows": len(validation)}
+
+    actual = validation["return_r"].to_numpy(dtype=float)
+    baseline_return = float(fit_rows["return_r"].mean())
+    baseline_rmse = float(
+        np.sqrt(mean_squared_error(actual, np.full(len(validation), baseline_return)))
+    )
+    result: dict[str, object] = {
+        "method": None,
+        "rows": len(validation),
+        "start_utc": validation_start.isoformat(),
+        "baseline_rmse_r": baseline_rmse,
+        "regression_rmse_r": None,
+        "formula_rmse_r": None,
+    }
+
+    if fit_rows["return_r"].nunique() > 1:
+        regressor = _new_return_regressor()
+        regressor.fit(fit_rows.loc[:, FEATURE_COLUMNS], fit_rows["return_r"])
+        predicted = np.asarray(regressor.predict(validation.loc[:, FEATURE_COLUMNS]), dtype=float)
+        regression_rmse = float(np.sqrt(mean_squared_error(actual, predicted)))
+        result["regression_rmse_r"] = regression_rmse
+        if regression_rmse < baseline_rmse:
+            result["method"] = "return_r_regression"
+
+    fit_labels = fit_rows[target_column].astype(int)
+    if fit_labels.nunique() == 2:
+        class_means = fit_rows.groupby(target_column)["return_r"].mean()
+        positive_mean = float(class_means.loc[1])
+        negative_mean = float(class_means.loc[0])
+        classifier = _new_classifier()
+        classifier.fit(fit_rows.loc[:, FEATURE_COLUMNS], fit_labels)
+        probabilities = classifier.predict_proba(validation.loc[:, FEATURE_COLUMNS])[:, 1]
+        formula_predictions = probabilities * positive_mean + (1 - probabilities) * negative_mean
+        formula_rmse = float(np.sqrt(mean_squared_error(actual, formula_predictions)))
+        result["formula_rmse_r"] = formula_rmse
+        if result["method"] is None and formula_rmse < baseline_rmse:
+            result["method"] = "probability_class_means"
+
+    return result
+
+
 def _out_of_fold_probabilities(
-    development: pd.DataFrame, target_column: str
+    development: pd.DataFrame, target_column: str, horizon: str
 ) -> tuple[np.ndarray, np.ndarray]:
     labels: list[int] = []
     probabilities: list[float] = []
@@ -85,7 +160,11 @@ def _out_of_fold_probabilities(
         fold_validation = development.iloc[calibration_indices]
         validation_start = fold_validation.iloc[0]["timestamp_utc"]
         fold_training = development.iloc[train_indices]
-        fold_training = fold_training.loc[fold_training["label_end_utc"] < validation_start]
+        embargo_start = validation_start - pd.Timedelta(hours=PURGE_EMBARGO_HOURS[horizon])
+        fold_training = fold_training.loc[
+            (fold_training["timestamp_utc"] < embargo_start)
+            & (fold_training["label_end_utc"] < validation_start)
+        ]
         if len(fold_training) < 2 or fold_training[target_column].nunique() != 2:
             continue
         fold_model = _new_classifier()
@@ -153,6 +232,10 @@ def train(input_path: Path, output_path: Path, horizon: str) -> dict[str, object
     labels = pd.to_numeric(frame[target_column], errors="raise")
     if not labels.isin([0, 1]).all():
         raise ValueError(f"{target_column} must contain only matured binary outcomes (0 or 1).")
+    if "return_r" in frame:
+        frame["return_r"] = pd.to_numeric(frame["return_r"], errors="raise")
+        if not np.isfinite(frame["return_r"].to_numpy(dtype=float)).all():
+            raise ValueError("return_r values must be finite for expected-value training.")
     dataset_class_counts = labels.value_counts().reindex([0, 1], fill_value=0)
     if (dataset_class_counts == 0).any():
         raise ValueError(
@@ -167,8 +250,11 @@ def train(input_path: Path, output_path: Path, horizon: str) -> dict[str, object
     if holdout.empty:
         raise ValueError("A chronological holdout period is required.")
     holdout_start = holdout.iloc[0]["timestamp_utc"]
+    embargo_hours = PURGE_EMBARGO_HOURS[horizon]
+    embargo_start = holdout_start - pd.Timedelta(hours=embargo_hours)
     development = ordered.iloc[:split_index].loc[
-        ordered.iloc[:split_index]["label_end_utc"] < holdout_start
+        (ordered.iloc[:split_index]["timestamp_utc"] < embargo_start)
+        & (ordered.iloc[:split_index]["label_end_utc"] < holdout_start)
     ]
     if len(development) < 4:
         raise ValueError("Too few development rows remain after purging outcomes overlapping the holdout.")
@@ -188,7 +274,9 @@ def train(input_path: Path, output_path: Path, horizon: str) -> dict[str, object
     holdout_features = holdout.loc[:, FEATURE_COLUMNS]
     holdout_labels = holdout[target_column].astype(int)
     raw_holdout_probabilities = classifier.predict_proba(holdout_features)[:, 1]
-    calibration_labels, raw_calibration_probabilities = _out_of_fold_probabilities(development, target_column)
+    calibration_labels, raw_calibration_probabilities = _out_of_fold_probabilities(
+        development, target_column, horizon
+    )
     calibrator, calibration_method = _fit_calibrator(
         calibration_labels, raw_calibration_probabilities
     )
@@ -207,6 +295,129 @@ def train(input_path: Path, output_path: Path, horizon: str) -> dict[str, object
         else None
     )
 
+    return_regressor = None
+    holdout_return_mae_r = None
+    holdout_return_rmse_r = None
+    holdout_return_r2 = None
+    holdout_formula_ev_mae_r = None
+    holdout_formula_ev_rmse_r = None
+    holdout_formula_ev_r2 = None
+    holdout_return_baseline_rmse_r = None
+    ev_method_selection: dict[str, object] = {"method": None, "rows": 0}
+    expected_value_method = None
+    outcome_statistics: dict[str, object] = {}
+    if "return_r" in frame:
+        ev_method_selection = _select_expected_value_method(training, target_column, horizon)
+        expected_value_method = ev_method_selection.get("method")
+        timestamp_durations = (
+            (training["label_end_utc"] - training["timestamp_utc"]).dt.total_seconds() / 3600
+        )
+        training_labels_for_stats = training[target_column].astype(int)
+        for label_value, label_name in ((1, "tp1_first"), (0, "non_tp1")):
+            mask = training_labels_for_stats.eq(label_value)
+            if mask.any():
+                outcome_statistics[label_name] = {
+                    "rows": int(mask.sum()),
+                    "mean_return_r": float(training.loc[mask, "return_r"].mean()),
+                    "mean_duration_hours": float(timestamp_durations.loc[mask].mean()),
+                }
+
+        actual_holdout_returns = holdout["return_r"].to_numpy(dtype=float)
+        baseline_return = float(training["return_r"].mean())
+        holdout_return_baseline_rmse_r = float(
+            np.sqrt(mean_squared_error(actual_holdout_returns, np.full(len(holdout), baseline_return)))
+        )
+        if training["return_r"].nunique() > 1:
+            candidate_regressor = _new_return_regressor()
+            candidate_regressor.fit(training.loc[:, FEATURE_COLUMNS], training["return_r"])
+            predicted_holdout_returns = np.asarray(candidate_regressor.predict(holdout.loc[:, FEATURE_COLUMNS]), dtype=float)
+            holdout_return_mae_r = float(mean_absolute_error(actual_holdout_returns, predicted_holdout_returns))
+            holdout_return_rmse_r = float(np.sqrt(mean_squared_error(actual_holdout_returns, predicted_holdout_returns)))
+            holdout_return_r2 = float(r2_score(actual_holdout_returns, predicted_holdout_returns))
+            if expected_value_method == "return_r_regression":
+                return_regressor = candidate_regressor
+
+        positive_statistics = outcome_statistics.get("tp1_first")
+        non_tp1_statistics = outcome_statistics.get("non_tp1")
+        if positive_statistics and non_tp1_statistics:
+            mean_positive_return_r = float(positive_statistics["mean_return_r"])
+            mean_non_tp1_return_r = float(non_tp1_statistics["mean_return_r"])
+            holdout_probabilities_array = np.asarray(holdout_probabilities, dtype=float)
+            formula_holdout_returns = (
+                holdout_probabilities_array * mean_positive_return_r
+                + (1 - holdout_probabilities_array) * mean_non_tp1_return_r
+            )
+            holdout_formula_ev_mae_r = float(mean_absolute_error(actual_holdout_returns, formula_holdout_returns))
+            holdout_formula_ev_rmse_r = float(np.sqrt(mean_squared_error(actual_holdout_returns, formula_holdout_returns)))
+            holdout_formula_ev_r2 = float(r2_score(actual_holdout_returns, formula_holdout_returns))
+
+    training_atr = pd.to_numeric(training["atr_14"], errors="raise")
+    volatility_low_cutoff = float(training_atr.quantile(0.25))
+    volatility_high_cutoff = float(training_atr.quantile(0.75))
+    volatility = pd.to_numeric(ordered["atr_14"], errors="raise")
+    volatility_regimes = pd.Series("normal", index=ordered.index, dtype="object")
+    volatility_regimes.loc[volatility <= volatility_low_cutoff] = "low"
+    volatility_regimes.loc[volatility >= volatility_high_cutoff] = "high"
+    hours = ordered["timestamp_utc"].dt.hour
+    sessions = pd.Series("rollover", index=ordered.index, dtype="object")
+    sessions.loc[hours < 8] = "asian"
+    sessions.loc[(hours >= 8) & (hours < 13)] = "london"
+    sessions.loc[(hours >= 13) & (hours < 21)] = "new_york"
+    directions = ordered["signal_id"].astype(str).str.rsplit("-", n=1).str[-1].str.upper()
+    directions = directions.map({"BUY": "bullish", "SELL": "bearish"}).fillna("unknown")
+    trend = pd.to_numeric(ordered["regime_trending"], errors="raise")
+    targets = ordered[target_column].astype(int)
+    coverage = {
+        "time_range_utc": {
+            "start": ordered["timestamp_utc"].min().isoformat(),
+            "end": ordered["timestamp_utc"].max().isoformat(),
+        },
+        "years": {
+            str(year): int(count)
+            for year, count in ordered.groupby(ordered["timestamp_utc"].dt.year, sort=True).size().items()
+        },
+        "months": {
+            str(month): int(count)
+            for month, count in ordered.groupby(ordered["timestamp_utc"].dt.strftime("%Y-%m"), sort=True)
+            .size()
+            .items()
+        },
+        "sessions_utc_approx": {
+            str(session): int(count)
+            for session, count in sessions.value_counts().sort_index().items()
+        },
+        "direction": {
+            str(direction): int(count)
+            for direction, count in directions.value_counts().sort_index().items()
+        },
+        "volatility_regime_by_training_atr_quartiles": {
+            "low_cutoff": volatility_low_cutoff,
+            "high_cutoff": volatility_high_cutoff,
+            "counts": {
+                str(regime): int(count)
+                for regime, count in volatility_regimes.value_counts().sort_index().items()
+            },
+        },
+        "trend_regime": {
+            "trending": int((trend >= 0.5).sum()),
+            "ranging": int((trend < 0.5).sum()),
+        },
+        "outcomes": {
+            "positive": int(targets.sum()),
+            "negative": int(len(targets) - targets.sum()),
+        },
+        "outcomes_by_direction": {
+            str(direction): {
+                "positive": int(targets.loc[directions.eq(direction)].sum()),
+                "negative": int(
+                    directions.eq(direction).sum() - targets.loc[directions.eq(direction)].sum()
+                ),
+            }
+            for direction in ("bullish", "bearish", "unknown")
+            if directions.eq(direction).any()
+        },
+    }
+
     dataset_digest = hashlib.sha256(input_path.read_bytes()).hexdigest()
     digest = dataset_digest[:12]
     trained_at = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -220,6 +431,10 @@ def train(input_path: Path, output_path: Path, horizon: str) -> dict[str, object
         "model_version": f"lgbm-{horizon}-{trained_at}-{digest}",
         "trained_at_utc": datetime.now(timezone.utc).isoformat(),
         "training_rows": len(training),
+        "dataset_positive_rows": int(dataset_class_counts[1]),
+        "dataset_negative_rows": int(dataset_class_counts[0]),
+        "purge_embargo_hours": embargo_hours,
+        "holdout_start_utc": holdout_start.isoformat(),
         "calibration_rows": len(calibration_labels),
         "holdout_rows": len(holdout),
         "training_positive_rate": baseline_probability,
@@ -234,8 +449,26 @@ def train(input_path: Path, output_path: Path, horizon: str) -> dict[str, object
         "baseline_brier_score": baseline_brier,
         "dataset_sha256": dataset_digest,
         "dataset_path": str(input_path),
-        "positive_outcome": "TP1 reached before stop loss after entry; ambiguous same-bar outcomes are negative",
+        "positive_outcome": (
+            "TP1 reached before stop loss within the horizon; same-bar entry/exit or TP/SL collisions "
+            "and horizon expiry are negative"
+        ),
         "classifier": classifier,
+        "return_regressor": return_regressor,
+        "expected_value_target": (
+            "Direction-adjusted realized R to TP1/SL or horizon close; gross of spread, fees and slippage."
+            if expected_value_method is not None
+            else None
+        ),
+        "expected_value_method": expected_value_method,
+        "expected_value_selection": ev_method_selection,
+        "expected_value_holdout_rmse_r": (
+            holdout_return_rmse_r if expected_value_method == "return_r_regression"
+            else holdout_formula_ev_rmse_r if expected_value_method == "probability_class_means"
+            else None
+        ),
+        "holdout_return_baseline_rmse_r": holdout_return_baseline_rmse_r,
+        "outcome_statistics": outcome_statistics,
         "calibrator": calibrator,
     }
 
@@ -248,12 +481,47 @@ def train(input_path: Path, output_path: Path, horizon: str) -> dict[str, object
         "outcome_candle_interval": outcome_candle_interval,
         "dataset_sha256": dataset_digest,
         "dataset_rows": len(ordered),
+        "dataset_positive_rows": int(dataset_class_counts[1]),
+        "dataset_negative_rows": int(dataset_class_counts[0]),
         "training_rows_after_purge": len(training),
         "calibration_rows": len(calibration_labels),
         "holdout_rows": len(holdout),
+        "purge_embargo_hours": embargo_hours,
+        "holdout_start_utc": holdout_start.isoformat(),
+        "last_training_timestamp_utc": training["timestamp_utc"].max().isoformat(),
+        "training_to_holdout_start_gap_hours": (
+            holdout_start - training["timestamp_utc"].max()
+        ).total_seconds() / 3600,
+        "dataset_coverage": coverage,
         "training_positive_rate": baseline_probability,
         "holdout_positive_rate": float(holdout_labels.mean()),
         "holdout_auc": auc,
+        "expected_value_target": artifact["expected_value_target"],
+        "expected_value_method": expected_value_method,
+        "expected_value_selection": ev_method_selection,
+        "outcome_statistics": outcome_statistics,
+        "holdout_return_mae_r": holdout_return_mae_r,
+        "holdout_return_rmse_r": holdout_return_rmse_r,
+        "holdout_return_r2": holdout_return_r2,
+        "holdout_return_baseline_rmse_r": holdout_return_baseline_rmse_r,
+        "holdout_formula_ev_mae_r": holdout_formula_ev_mae_r,
+        "holdout_formula_ev_rmse_r": holdout_formula_ev_rmse_r,
+        "holdout_formula_ev_r2": holdout_formula_ev_r2,
+        "expected_value_holdout_mae_r": (
+            holdout_return_mae_r if expected_value_method == "return_r_regression"
+            else holdout_formula_ev_mae_r if expected_value_method == "probability_class_means"
+            else None
+        ),
+        "expected_value_holdout_rmse_r": (
+            holdout_return_rmse_r if expected_value_method == "return_r_regression"
+            else holdout_formula_ev_rmse_r if expected_value_method == "probability_class_means"
+            else None
+        ),
+        "expected_value_holdout_r2": (
+            holdout_return_r2 if expected_value_method == "return_r_regression"
+            else holdout_formula_ev_r2 if expected_value_method == "probability_class_means"
+            else None
+        ),
         "calibration_method": calibration_method,
         "is_calibrated": calibrator is not None,
         "raw_holdout_brier_score": raw_holdout_brier,
@@ -282,6 +550,17 @@ def train(input_path: Path, output_path: Path, horizon: str) -> dict[str, object
         "calibration_rows": len(calibration_labels),
         "holdout_rows": len(holdout),
         "holdout_auc": auc,
+        "holdout_return_mae_r": holdout_return_mae_r,
+        "holdout_return_rmse_r": holdout_return_rmse_r,
+        "holdout_return_r2": holdout_return_r2,
+        "holdout_return_baseline_rmse_r": holdout_return_baseline_rmse_r,
+        "holdout_formula_ev_mae_r": holdout_formula_ev_mae_r,
+        "holdout_formula_ev_rmse_r": holdout_formula_ev_rmse_r,
+        "holdout_formula_ev_r2": holdout_formula_ev_r2,
+        "expected_value_holdout_mae_r": report["expected_value_holdout_mae_r"],
+        "expected_value_holdout_rmse_r": report["expected_value_holdout_rmse_r"],
+        "expected_value_holdout_r2": report["expected_value_holdout_r2"],
+        "expected_value_method": expected_value_method,
         "calibration_method": calibration_method,
         "is_calibrated": calibrator is not None,
         "raw_holdout_brier_score": raw_holdout_brier,

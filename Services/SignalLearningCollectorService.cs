@@ -12,6 +12,8 @@ public sealed class SignalLearningCollectorService(
     IConfiguration configuration,
     ILogger<SignalLearningCollectorService> logger) : BackgroundService
 {
+    private readonly Dictionary<(string Interval, int Days), DateTimeOffset> _historicalBackfillAttempts = new();
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var intervalMinutes = int.TryParse(configuration["AILearning:CollectionIntervalMinutes"], out var configuredMinutes)
@@ -34,13 +36,20 @@ public sealed class SignalLearningCollectorService(
             var marketProvider = scope.ServiceProvider.GetRequiredService<Mt5MarketDataProvider>();
             var generator = scope.ServiceProvider.GetRequiredService<CandidateGeneratorClient>();
             var learningStatus = await generator.GetLearningStatusAsync(cancellationToken);
-            if (learningStatus.Available && learningStatus.Status?.StoredCandles == 0 &&
-                await TryHistoricalBackfillAsync(generator, "H1", cancellationToken))
+            var status = learningStatus.Status;
+            var h1BackfillDays = ConfiguredBackfillDays("AILearning:BackfillDays", 1825);
+            var m5BackfillDays = ConfiguredBackfillDays("AILearning:OutcomeBackfillDays", 365);
+            if (learningStatus.Available &&
+                CompletedBackfillDays(status, "1h") < h1BackfillDays &&
+                CanAttemptHistoricalBackfill("H1", h1BackfillDays) &&
+                await TryHistoricalBackfillAsync(generator, "H1", h1BackfillDays, cancellationToken))
             {
                 return;
             }
-            if (learningStatus.Available && learningStatus.Status?.StoredOutcomeCandles == 0 &&
-                await TryHistoricalBackfillAsync(generator, "M5", cancellationToken))
+            if (learningStatus.Available &&
+                CompletedBackfillDays(status, "5min") < m5BackfillDays &&
+                CanAttemptHistoricalBackfill("M5", m5BackfillDays) &&
+                await TryHistoricalBackfillAsync(generator, "M5", m5BackfillDays, cancellationToken))
             {
                 return;
             }
@@ -117,6 +126,7 @@ public sealed class SignalLearningCollectorService(
     private async Task<bool> TryHistoricalBackfillAsync(
         CandidateGeneratorClient generator,
         string timeframe,
+        int backfillDays,
         CancellationToken cancellationToken)
     {
         var interval = timeframe switch
@@ -126,9 +136,6 @@ public sealed class SignalLearningCollectorService(
             _ => throw new ArgumentOutOfRangeException(nameof(timeframe), timeframe, "Unsupported learning timeframe.")
         };
         var candleDuration = timeframe == "H1" ? TimeSpan.FromHours(1) : TimeSpan.FromMinutes(5);
-        var backfillDays = int.TryParse(configuration["AILearning:BackfillDays"], out var configuredDays)
-            ? Math.Clamp(configuredDays, 30, 3650)
-            : 365;
         var symbol = string.IsNullOrWhiteSpace(configuration["MT5Bridge:Symbol"])
             ? "XAUUSD"
             : configuration["MT5Bridge:Symbol"]!.Trim();
@@ -207,7 +214,8 @@ public sealed class SignalLearningCollectorService(
                 batch,
                 runLearningCycle: isLastBatch,
                 cancellationToken: cancellationToken,
-                interval: interval);
+                interval: interval,
+                completedBackfillDays: isLastBatch ? backfillDays : null);
             if (!result.Available)
             {
                 logger.LogWarning("MT5 backfill candles could not be stored: {Message}", result.Message);
@@ -222,6 +230,30 @@ public sealed class SignalLearningCollectorService(
             backfillDays);
         return true;
     }
+
+    private int ConfiguredBackfillDays(string key, int defaultDays) =>
+        int.TryParse(configuration[key], out var configuredDays)
+            ? Math.Clamp(configuredDays, 30, 3650)
+            : defaultDays;
+
+    private bool CanAttemptHistoricalBackfill(string timeframe, int days)
+    {
+        var key = (timeframe, days);
+        var now = DateTimeOffset.UtcNow;
+        if (_historicalBackfillAttempts.TryGetValue(key, out var lastAttempt) &&
+            now - lastAttempt < TimeSpan.FromHours(6))
+        {
+            return false;
+        }
+
+        _historicalBackfillAttempts[key] = now;
+        return true;
+    }
+
+    private static int CompletedBackfillDays(LearningStatusSnapshot? status, string interval) =>
+        status?.HistoricalBackfillDays is { } coverage && coverage.TryGetValue(interval, out var days)
+            ? days
+            : 0;
 
     private sealed record HistoricalRate(
         [property: JsonPropertyName("time")] long Time,

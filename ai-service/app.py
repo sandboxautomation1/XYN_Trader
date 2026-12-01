@@ -12,8 +12,9 @@ import pandas as pd
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Path as ApiPath
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic.alias_generators import to_camel
+from feature_engineering import FEATURE_COLUMNS as GROUPED_FEATURE_COLUMNS
 
-FEATURE_COLUMNS = (
+LEGACY_FEATURE_COLUMNS = (
     "ema_20_50_spread",
     "rsi_14",
     "macd",
@@ -23,7 +24,9 @@ FEATURE_COLUMNS = (
     "resistance_distance_atr",
     "regime_trending",
 )
-MODEL_SCHEMA_VERSION = "xauusd-lgbm-v3"
+FEATURE_COLUMNS = GROUPED_FEATURE_COLUMNS
+LEGACY_MODEL_SCHEMA_VERSION = "xauusd-lgbm-v3"
+MODEL_SCHEMA_VERSION = "xauusd-lgbm-v4"
 MODEL_PATH = Path(
     os.environ.get(
         "XYN_MODEL_PATH",
@@ -48,6 +51,14 @@ class FeatureVector(BaseModel):
     resistance_distance_atr: FiniteFloat
     regime_trending: FiniteFloat = Field(ge=0, le=1)
     direction: Literal["BUY BELOW", "SELL BELOW"] = "BUY BELOW"
+    market_features: dict[str, FiniteFloat] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def validate_market_feature_names(self) -> "FeatureVector":
+        unknown = sorted(set(self.market_features) - set(FEATURE_COLUMNS))
+        if unknown:
+            raise ValueError(f"Unsupported grouped market features: {', '.join(unknown)}")
+        return self
 
     def model_values(self) -> dict[str, float]:
         """Orient common market features to the proposed trade direction."""
@@ -65,6 +76,7 @@ class FeatureVector(BaseModel):
                 self.resistance_distance_atr if direction_sign == 1 else self.support_distance_atr
             ),
             "regime_trending": self.regime_trending,
+            **self.market_features,
         }
 
 
@@ -90,7 +102,12 @@ class PredictionResponse(BaseModel):
     model_version: str
     model_schema_version: str
     policy_sha256: str | None = None
-    outcome_definition: str = "TP1 reached before stop loss after entry"
+    expected_value_gross_r: float | None = None
+    expected_duration_hours: float | None = None
+    expected_value_method: str | None = None
+    outcome_definition: str = (
+        "TP1 reached before stop loss within the horizon; same-bar ambiguity and horizon expiry are negative"
+    )
     disclaimer: str = "Model estimate; not a trade recommendation."
 
 
@@ -114,10 +131,16 @@ class ModelRuntime:
             if not artifact_path.is_file():
                 continue
             artifact = joblib.load(artifact_path)
+            artifact_schema = artifact.get("schema_version") if isinstance(artifact, dict) else None
+            artifact_features = tuple(artifact.get("feature_columns", ())) if isinstance(artifact, dict) else ()
+            compatible_schema = (
+                artifact_schema == MODEL_SCHEMA_VERSION and artifact_features == FEATURE_COLUMNS
+            ) or (
+                artifact_schema == LEGACY_MODEL_SCHEMA_VERSION and artifact_features == LEGACY_FEATURE_COLUMNS
+            )
             if (
                 not isinstance(artifact, dict)
-                or artifact.get("schema_version") != MODEL_SCHEMA_VERSION
-                or tuple(artifact.get("feature_columns", ())) != FEATURE_COLUMNS
+                or not compatible_schema
                 or not artifact.get("model_version")
                 or artifact.get("horizon") not in {"1h", "24h", "48h"}
                 or "classifier" not in artifact
@@ -156,7 +179,11 @@ class ModelRuntime:
             raise PolicyVersionUnavailable
 
         values = features.model_values()
-        row = pd.DataFrame([[values[column] for column in FEATURE_COLUMNS]], columns=FEATURE_COLUMNS)
+        artifact_columns = tuple(artifact.get("feature_columns", ()))
+        missing_features = [column for column in artifact_columns if column not in values]
+        if missing_features:
+            raise MarketFeaturesUnavailable(missing_features)
+        row = pd.DataFrame([[values[column] for column in artifact_columns]], columns=artifact_columns)
         raw_probability = float(artifact["classifier"].predict_proba(row)[0][1])
         calibration_method = str(artifact.get("calibration_method", "none"))
         calibrator = artifact.get("calibrator")
@@ -171,6 +198,29 @@ class ModelRuntime:
             probability = float(calibrator.predict_proba(logit)[0][1])
         else:
             raise RuntimeError(f"Unsupported calibration method: {calibration_method}")
+        return_regressor = artifact.get("return_regressor")
+        expected_value_gross_r = None
+        expected_value_method = artifact.get("expected_value_method")
+        if expected_value_method == "return_r_regression" and return_regressor is not None:
+            expected_value_gross_r = float(return_regressor.predict(row)[0])
+        elif expected_value_method == "probability_class_means":
+            outcome_statistics = artifact.get("outcome_statistics", {})
+            tp1_mean = outcome_statistics.get("tp1_first", {}).get("mean_return_r")
+            non_tp1_mean = outcome_statistics.get("non_tp1", {}).get("mean_return_r")
+            if tp1_mean is not None and non_tp1_mean is not None:
+                expected_value_gross_r = (
+                    probability * float(tp1_mean) + (1 - probability) * float(non_tp1_mean)
+                )
+
+        expected_duration_hours = None
+        outcome_statistics = artifact.get("outcome_statistics", {})
+        tp1_statistics = outcome_statistics.get("tp1_first", {})
+        non_tp1_statistics = outcome_statistics.get("non_tp1", {})
+        if "mean_duration_hours" in tp1_statistics and "mean_duration_hours" in non_tp1_statistics:
+            expected_duration_hours = (
+                probability * float(tp1_statistics["mean_duration_hours"])
+                + (1 - probability) * float(non_tp1_statistics["mean_duration_hours"])
+            )
         return PredictionResponse(
             symbol="XAUUSD",
             direction=features.direction,
@@ -183,6 +233,9 @@ class ModelRuntime:
             is_calibrated=calibrator is not None and calibration_method != "none",
             model_version=artifact["model_version"],
             model_schema_version=MODEL_SCHEMA_VERSION,
+            expected_value_gross_r=expected_value_gross_r,
+            expected_duration_hours=expected_duration_hours,
+            expected_value_method=expected_value_method,
             disclaimer=(
                 "Calibrated historical outcome probability; not a trade recommendation."
                 if calibrator is not None and calibration_method != "none"
@@ -201,6 +254,12 @@ class HorizonUnavailable(Exception):
 
 class PolicyVersionUnavailable(Exception):
     pass
+
+
+class MarketFeaturesUnavailable(Exception):
+    def __init__(self, feature_names: list[str]) -> None:
+        super().__init__(", ".join(feature_names))
+        self.feature_names = feature_names
 
 
 class CandidateCandle(BaseModel):
@@ -226,7 +285,7 @@ class CandidateGenerationRequest(BaseModel):
 
     symbol: Literal["XAUUSD"] = "XAUUSD"
     interval: Literal["1h"] = "1h"
-    candles: list[CandidateCandle] = Field(min_length=100, max_length=1000)
+    candles: list[CandidateCandle] = Field(min_length=100, max_length=2500)
 
 
 class LearningIngestRequest(BaseModel):
@@ -236,6 +295,7 @@ class LearningIngestRequest(BaseModel):
     interval: Literal["1h", "5min"] = "1h"
     candles: list[CandidateCandle] = Field(min_length=1, max_length=1000)
     run_learning_cycle: bool = True
+    completed_backfill_days: int | None = Field(default=None, ge=30, le=3650)
 
 
 class LearningCandidateActivationRequest(BaseModel):
@@ -283,6 +343,9 @@ class GeneratedCandidate(BaseModel):
     model_version: str | None = None
     model_calibration_method: str | None = None
     model_is_calibrated: bool | None = None
+    model_expected_value_gross_r: float | None = None
+    model_expected_duration_hours: float | None = None
+    model_expected_value_method: str | None = None
 
 
 class CandidateGenerationResponse(BaseModel):
@@ -444,6 +507,10 @@ def _generate_candidate_response(request: CandidateGenerationRequest) -> Candida
                     resistance_distance_atr=float(row["resistance_distance_atr"]),
                     regime_trending=float(row["model_regime_trending"]),
                     direction=str(row["direction"]),
+                    market_features={
+                        name: float(row[f"model_{name}"])
+                        for name in FEATURE_COLUMNS
+                    },
                 )
                 prediction = runtime.predict(
                     features,
@@ -489,6 +556,15 @@ def _generate_candidate_response(request: CandidateGenerationRequest) -> Candida
                     model_version=prediction.model_version if prediction is not None else None,
                     model_calibration_method=prediction.calibration_method if prediction is not None else None,
                     model_is_calibrated=prediction.is_calibrated if prediction is not None else None,
+                    model_expected_value_gross_r=(
+                        prediction.expected_value_gross_r if prediction is not None else None
+                    ),
+                    model_expected_duration_hours=(
+                        prediction.expected_duration_hours if prediction is not None else None
+                    ),
+                    model_expected_value_method=(
+                        prediction.expected_value_method if prediction is not None else None
+                    ),
                 )
             )
     candidates.sort(key=lambda candidate: candidate.timestamp_utc, reverse=True)
@@ -587,6 +663,14 @@ def predict(request: PredictionRequest) -> PredictionResponse:
             status_code=409,
             detail="The signal policy version does not match the trained model artifact.",
         ) from error
+    except MarketFeaturesUnavailable as error:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "The active model requires grouped candle features that were not supplied: "
+                + ", ".join(error.feature_names)
+            ),
+        ) from error
 
 
 @app.post("/api/v1/candidates/generate", response_model=CandidateGenerationResponse)
@@ -628,6 +712,7 @@ def ingest_learning_candles(
         result = ingest_candles(
             [candle.model_dump() for candle in request.candles],
             interval=request.interval,
+            completed_backfill_days=request.completed_backfill_days,
         )
     except (OSError, ValueError, TypeError) as error:
         raise HTTPException(status_code=422, detail=f"Learning candle intake failed: {error}") from error

@@ -9,8 +9,7 @@ public sealed class Mt5MarketDataProvider
 {
     public const string DefaultBaseAddress = "http://127.0.0.1:8000/";
     public const string SourceName = "MetaTrader 5 · mt5-bridge";
-    private const int DefaultCandleCount = 200;
-    private const int SignalCandleCount = 300;
+    private const int DefaultCandleCount = 500;
     public const int FreshnessThresholdMinutes = 15;
     private static readonly HashSet<string> SupportedTimeframes =
         new(StringComparer.OrdinalIgnoreCase) { "M1", "M5", "M15", "M30", "H1", "H4", "D1" };
@@ -41,7 +40,7 @@ public sealed class Mt5MarketDataProvider
         await GetSymbolSnapshotAsync(
             symbol,
             timeframe,
-            timeframe.Equals("H1", StringComparison.OrdinalIgnoreCase) ? SignalCandleCount : DefaultCandleCount,
+            DefaultCandleCount,
             cancellationToken);
 
     public Task<MarketDataResult> GetSignalSnapshotAsync(
@@ -50,6 +49,12 @@ public sealed class Mt5MarketDataProvider
         int candleCount = 288,
         CancellationToken cancellationToken = default) =>
         GetSymbolSnapshotAsync(symbol, timeframe, candleCount, cancellationToken);
+
+    public Task<MarketDataResult> GetSignalSnapshotAsync(
+        string timeframe,
+        int candleCount,
+        CancellationToken cancellationToken = default) =>
+        GetSymbolSnapshotAsync(_symbol, timeframe, candleCount, cancellationToken);
 
     private async Task<MarketDataResult> GetSymbolSnapshotAsync(
         string symbol,

@@ -7,12 +7,14 @@ This module deliberately does not invent signal candidates or load demo fixtures
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from app import FEATURE_COLUMNS
+from feature_engineering import add_grouped_features, directional_feature_values
 
 HORIZON_HOURS = {"1h": 1, "24h": 24, "48h": 48}
 CANDLE_INTERVALS = {
@@ -40,6 +42,15 @@ CANDIDATE_COLUMNS = {
 }
 
 
+@dataclass(frozen=True)
+class LabelResolution:
+    target: int
+    label_end: pd.Timestamp
+    outcome_class: str
+    ambiguous_same_bar: bool
+    return_r: float
+
+
 def _read_candles(path: Path) -> pd.DataFrame:
     frame = pd.read_csv(path)
     missing = sorted(CANDLE_COLUMNS - set(frame.columns))
@@ -63,7 +74,7 @@ def _read_candles(path: Path) -> pd.DataFrame:
     return frame.sort_values("timestamp_utc").reset_index(drop=True)
 
 
-def _add_features(candles: pd.DataFrame) -> pd.DataFrame:
+def _add_features(candles: pd.DataFrame, interval: str = "1h") -> pd.DataFrame:
     result = candles.copy()
     close = result["close"]
     high = result["high"]
@@ -106,7 +117,7 @@ def _add_features(candles: pd.DataFrame) -> pd.DataFrame:
     result["_atr"] = atr
     result["_adx"] = adx
     result["_regime_trending"] = (adx >= 25).astype(float)
-    return result
+    return add_grouped_features(result, CANDLE_INTERVALS[interval])
 
 
 def _direction_code(value: object) -> int:
@@ -132,6 +143,7 @@ def _features_for(candidate: pd.Series, candle: pd.Series, direction: int) -> di
         "support_distance_atr": support_distance,
         "resistance_distance_atr": resistance_distance,
         "regime_trending": float(candle["_regime_trending"]),
+        **directional_feature_values(candle, direction),
     }
 
 
@@ -157,39 +169,67 @@ def _label_candidate(
     future: pd.DataFrame,
     direction: int,
     horizon_end: pd.Timestamp,
-) -> tuple[int, pd.Timestamp] | None:
-    """Return target and label end. Same-bar entry/exit ambiguity resolves conservatively."""
+    label_scheme: str = "binary",
+) -> LabelResolution | None:
+    """Resolve a matured entry as binary TP1 success or a signed triple-barrier outcome."""
     entry_low = float(candidate["entry_low"])
     entry_high = float(candidate["entry_high"])
+    entry = (entry_low + entry_high) / 2
     stop = float(candidate["stop_loss"])
     target = float(candidate["tp1"])
+    risk = abs(entry - stop)
+
+    def result(
+        outcome: str,
+        label_end: pd.Timestamp,
+        *,
+        ambiguous: bool = False,
+        return_r: float | None = None,
+    ) -> LabelResolution:
+        if label_scheme == "triple-barrier":
+            target_value = {"tp1": 1, "stop_loss": -1, "timeout": 0, "ambiguous": -1}[outcome]
+        else:
+            target_value = int(outcome == "tp1")
+        resolved_return_r = (
+            (-1.0 if ambiguous else 0.0) if return_r is None else return_r
+        )
+        return LabelResolution(
+            target=target_value,
+            label_end=label_end,
+            outcome_class=outcome,
+            ambiguous_same_bar=ambiguous,
+            return_r=float(resolved_return_r),
+        )
+
     entered = False
-    for candle in future.loc[future["timestamp_utc"] <= horizon_end].itertuples(index=False):
+    in_horizon = future.loc[future["timestamp_utc"] <= horizon_end]
+    for candle in in_horizon.itertuples(index=False):
         if not entered:
             entered = candle.low <= entry_high and candle.high >= entry_low
             # The OHLC bar cannot show whether entry, target, or stop came first.
-            # Any same-bar exit is conservatively labeled unsuccessful.
             if entered:
                 hit_stop = candle.low <= stop if direction == 1 else candle.high >= stop
                 hit_target = candle.high >= target if direction == 1 else candle.low <= target
                 if hit_stop or hit_target:
-                    return 0, candle.bar_close_utc
+                    return result("ambiguous", candle.bar_close_utc, ambiguous=True)
             continue
 
         hit_stop = candle.low <= stop if direction == 1 else candle.high >= stop
         hit_target = candle.high >= target if direction == 1 else candle.low <= target
         if hit_stop and hit_target:
-            return 0, candle.bar_close_utc
+            return result("ambiguous", candle.bar_close_utc, ambiguous=True)
         if hit_stop:
-            return 0, candle.bar_close_utc
+            return result("stop_loss", candle.bar_close_utc, return_r=-1.0)
         if hit_target:
-            return 1, candle.bar_close_utc
+            reward_r = direction * (target - entry) / risk
+            return result("tp1", candle.bar_close_utc, return_r=reward_r)
 
     if not entered:
         return None
     if future.empty or future["bar_close_utc"].max() < horizon_end:
         return None
-    return 0, horizon_end
+    last_close = float(in_horizon.iloc[-1]["close"])
+    return result("timeout", horizon_end, return_r=direction * (last_close - entry) / risk)
 
 
 def prepare_dataset(
@@ -200,12 +240,18 @@ def prepare_dataset(
     interval: str,
     outcome_candles_path: Path | None = None,
     outcome_interval: str | None = None,
+    ambiguous_policy: str = "negative",
+    label_scheme: str = "binary",
 ) -> dict[str, object]:
     if horizon not in HORIZON_HOURS:
         raise ValueError(f"Unsupported horizon: {horizon}")
     if interval not in CANDLE_INTERVALS:
         raise ValueError(f"Unsupported candle interval: {interval}")
-    candles = _add_features(_read_candles(candles_path))
+    if ambiguous_policy not in {"negative", "remove"}:
+        raise ValueError("ambiguous_policy must be 'negative' or 'remove'.")
+    if label_scheme not in {"binary", "triple-barrier"}:
+        raise ValueError("label_scheme must be 'binary' or 'triple-barrier'.")
+    candles = _add_features(_read_candles(candles_path), interval)
     candles["bar_close_utc"] = candles["timestamp_utc"] + CANDLE_INTERVALS[interval]
     if (outcome_candles_path is None) != (outcome_interval is None):
         raise ValueError("--outcome-candles and --outcome-interval must be provided together.")
@@ -253,6 +299,7 @@ def prepare_dataset(
     skipped_no_features = 0
     skipped_unmatured = 0
     skipped_untriggered = 0
+    skipped_ambiguous = 0
 
     for _, candidate in candidates.iterrows():
         direction = _direction_code(candidate["direction"])
@@ -278,7 +325,7 @@ def prepare_dataset(
             (outcome_candles["timestamp_utc"] >= timestamp)
             & (outcome_candles["bar_close_utc"] <= horizon_end)
         ]
-        labeled = _label_candidate(candidate, future, direction, horizon_end)
+        labeled = _label_candidate(candidate, future, direction, horizon_end, label_scheme)
         if labeled is None:
             if future.empty or future["bar_close_utc"].max() < horizon_end:
                 skipped_unmatured += 1
@@ -286,18 +333,27 @@ def prepare_dataset(
                 skipped_untriggered += 1
             continue
 
-        target_value, label_end = labeled
+        if labeled.ambiguous_same_bar and ambiguous_policy == "remove":
+            skipped_ambiguous += 1
+            continue
+
         row: dict[str, object] = {
             "symbol": "XAUUSD",
             "signal_id": str(candidate["signal_id"]),
             "timestamp_utc": timestamp.isoformat(),
-            "label_end_utc": label_end.isoformat(),
+            "label_end_utc": labeled.label_end.isoformat(),
             "outcome_matured": True,
+            "label_scheme": label_scheme,
+            "outcome_class": labeled.outcome_class,
+            "ambiguous_same_bar": labeled.ambiguous_same_bar,
+            "return_r": labeled.return_r,
+            "atr_14": float(feature_candle["_atr"]),
+            "regime_trending": float(feature_candle["_regime_trending"]),
             "policy_version": str(candidate["policy_version"]),
             "policy_sha256": str(candidate["policy_sha256"]),
             "outcome_candle_interval": resolved_outcome_interval,
             **feature_values,
-            f"target_{horizon}": target_value,
+            f"target_{horizon}": labeled.target,
         }
         rows.append(row)
 
@@ -307,6 +363,12 @@ def prepare_dataset(
         "timestamp_utc",
         "label_end_utc",
         "outcome_matured",
+        "label_scheme",
+        "outcome_class",
+        "ambiguous_same_bar",
+        "return_r",
+        "atr_14",
+        "regime_trending",
         "policy_version",
         "policy_sha256",
         "outcome_candle_interval",
@@ -322,7 +384,13 @@ def prepare_dataset(
         "outcome_candle_interval": resolved_outcome_interval,
         "candidate_rows": len(candidates),
         "labeled_rows": len(output),
-        "positive_rows": int(output[f"target_{horizon}"].sum()) if not output.empty else 0,
+        "positive_rows": int(output[f"target_{horizon}"].eq(1).sum()) if not output.empty else 0,
+        "negative_rows": int(output[f"target_{horizon}"].eq(0 if label_scheme == "binary" else -1).sum()) if not output.empty else 0,
+        "neutral_rows": int(output[f"target_{horizon}"].eq(0).sum()) if not output.empty and label_scheme == "triple-barrier" else 0,
+        "ambiguous_rows": int(output["ambiguous_same_bar"].sum()) if not output.empty else 0,
+        "skipped_ambiguous": skipped_ambiguous,
+        "label_scheme": label_scheme,
+        "ambiguous_policy": ambiguous_policy,
         "skipped_no_features": skipped_no_features,
         "skipped_unmatured": skipped_unmatured,
         "skipped_untriggered": skipped_untriggered,
@@ -349,6 +417,18 @@ def main() -> None:
         choices=tuple(CANDLE_INTERVALS),
         help="Candle interval for --outcome-candles (for example, 5min for a 1h horizon).",
     )
+    parser.add_argument(
+        "--ambiguous-policy",
+        choices=("negative", "remove"),
+        default="negative",
+        help="Treat same-candle entry/exit or TP/SL collisions as a loss, or omit them.",
+    )
+    parser.add_argument(
+        "--label-scheme",
+        choices=("binary", "triple-barrier"),
+        default="binary",
+        help="Use target 0/1 or triple-barrier target -1/0/+1.",
+    )
     args = parser.parse_args()
     for key, value in prepare_dataset(
         args.candles,
@@ -358,6 +438,8 @@ def main() -> None:
         args.interval,
         args.outcome_candles,
         args.outcome_interval,
+        args.ambiguous_policy,
+        args.label_scheme,
     ).items():
         print(f"{key}: {value}")
 

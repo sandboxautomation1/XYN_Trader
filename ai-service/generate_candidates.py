@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 
 from prepare_dataset import CANDLE_INTERVALS, _add_features, _read_candles
+from feature_engineering import FEATURE_COLUMNS, directional_feature_values
 
 POLICY_KEYS = {
     "policy_version",
@@ -154,6 +155,9 @@ def _build_candidate(
     atr = float(row["_atr"])
     if not np.isfinite([price, atr, float(row["_adx"]) ]).all() or atr <= 0:
         return None
+    market_features = directional_feature_values(row, direction)
+    if not np.isfinite(np.asarray(list(market_features.values()), dtype=float)).all():
+        return None
     if float(row["_adx"]) < float(policy["minimum_adx"]):
         return None
     if cooldown_time is not None and row["bar_close_utc"] - cooldown_time < pd.Timedelta(
@@ -251,6 +255,7 @@ def _build_candidate(
         "model_rsi_14": float(row["_rsi"]),
         "model_macd": float(row["_macd_atr"] * atr),
         "model_regime_trending": float(row["_regime_trending"]),
+        **{f"model_{name}": value for name, value in market_features.items()},
         "policy_version": str(policy["policy_version"]),
         "policy_sha256": policy_sha256,
         "_timeframe_code": timeframe,
@@ -267,7 +272,7 @@ def generate_candidates(
         raise ValueError(f"Unsupported candle interval: {interval}")
     policy = _load_policy(policy_path)
     policy_sha256 = hashlib.sha256(policy_path.read_bytes()).hexdigest()
-    candles = _add_features(_read_candles(candles_path))
+    candles = _add_features(_read_candles(candles_path), interval)
     candles["bar_close_utc"] = candles["timestamp_utc"] + CANDLE_INTERVALS[interval]
     candles = candles.loc[candles["bar_close_utc"] <= pd.Timestamp.now(tz="UTC")].reset_index(drop=True)
     if candles.empty:
@@ -368,6 +373,7 @@ def generate_candidates(
         "model_rsi_14",
         "model_macd",
         "model_regime_trending",
+        *(f"model_{name}" for name in FEATURE_COLUMNS),
         "policy_version",
         "policy_sha256",
     ]

@@ -186,8 +186,8 @@ public sealed class TechnicalAnalysisService
                 Math.Min(open, tick.Price),
                 tick.Price,
                 barTime)];
-            if (candles.Length > 300)
-                candles = candles[^300..];
+            if (candles.Length > 500)
+                candles = candles[^500..];
         }
 
         return market with

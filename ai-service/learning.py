@@ -23,12 +23,12 @@ DATABASE_PATH = learning_database_path(ROOT)
 CANDIDATE_DIRECTORY = Path(
     os.environ.get("XYN_LEARNING_MODEL_DIR", str(ROOT / "models" / "candidates"))
 )
-MAXIMUM_CANDLES = max(1000, int(os.environ.get("XYN_LEARNING_MAX_CANDLES", "5000")))
+MAXIMUM_CANDLES = max(1000, int(os.environ.get("XYN_LEARNING_MAX_CANDLES", "30000")))
 MAXIMUM_OUTCOME_CANDLES = max(
     1000, int(os.environ.get("XYN_LEARNING_MAX_OUTCOME_CANDLES", "100000"))
 )
 HORIZONS = ("1h", "24h", "48h")
-MINIMUM_LABELS = 30
+MINIMUM_LABELS = 1000
 _cycle_lock = threading.Lock()
 
 
@@ -86,6 +86,7 @@ def _load_state(connection: sqlite3.Connection) -> dict[str, Any]:
             "last_ingest_utc": None,
             "last_cycle_utc": None,
             "last_error": None,
+            "historical_backfill_days": {},
             "active_models": [],
             "approval_required": True,
             "horizons": {horizon: _empty_horizon() for horizon in HORIZONS},
@@ -95,6 +96,7 @@ def _load_state(connection: sqlite3.Connection) -> dict[str, Any]:
     except (TypeError, json.JSONDecodeError):
         state = {}
     state.setdefault("horizons", {})
+    state.setdefault("historical_backfill_days", {})
     for horizon in HORIZONS:
         state["horizons"][horizon] = {
             **_empty_horizon(),
@@ -123,6 +125,12 @@ def _empty_horizon() -> dict[str, Any]:
         "holdout_expected_calibration_error": None,
         "baseline_brier_score": None,
         "beats_prevalence_baseline_brier": None,
+        "expected_value_method": None,
+        "expected_value_holdout_rmse_r": None,
+        "holdout_return_baseline_rmse_r": None,
+        "holdout_return_rmse_r": None,
+        "holdout_formula_ev_rmse_r": None,
+        "expected_value_holdout_r2": None,
         "activation_eligible": False,
         "activation_reason": "Кандидатът още не е оценен.",
         "active_model_version": None,
@@ -139,10 +147,16 @@ def _save_state(connection: sqlite3.Connection, state: dict[str, Any]) -> None:
     connection.commit()
 
 
-def ingest_candles(candles: list[dict[str, Any]], interval: str = "1h") -> dict[str, Any]:
+def ingest_candles(
+    candles: list[dict[str, Any]],
+    interval: str = "1h",
+    completed_backfill_days: int | None = None,
+) -> dict[str, Any]:
     """Upsert completed H1 feature bars or M5 outcome bars."""
     if interval not in {"1h", "5min"}:
         raise ValueError("Learning intake supports only 1h and 5min candles.")
+    if completed_backfill_days is not None and not 30 <= completed_backfill_days <= 3650:
+        raise ValueError("Completed historical backfill coverage must be between 30 and 3650 days.")
     table = "candles" if interval == "1h" else "outcome_candles"
     retention = MAXIMUM_CANDLES if interval == "1h" else MAXIMUM_OUTCOME_CANDLES
     duration = pd.Timedelta(hours=1) if interval == "1h" else pd.Timedelta(minutes=5)
@@ -194,6 +208,9 @@ def ingest_candles(candles: list[dict[str, Any]], interval: str = "1h") -> dict[
         state["last_ingested_candles"] = len(rows)
         state["last_changed_candles"] = changed
         state["last_skipped_open_candles"] = skipped_open
+        if completed_backfill_days is not None:
+            covered_days = state["historical_backfill_days"].get(interval, 0)
+            state["historical_backfill_days"][interval] = max(covered_days, completed_backfill_days)
         state["status"] = "collecting" if changed else state.get("status", "collecting")
         _save_state(connection, state)
         total = connection.execute(
@@ -340,6 +357,29 @@ def _candidate_reviews(state: dict[str, Any]) -> tuple[list[dict[str, Any]], dic
             continue
 
         try:
+            dataset_rows = max(0, int(report.get("dataset_rows", 0) or 0))
+        except (TypeError, ValueError):
+            dataset_rows = 0
+        if dataset_rows < MINIMUM_LABELS:
+            if model_version == latest_versions.get(horizon):
+                reasons[horizon] = (
+                    f"Нужни са поне {MINIMUM_LABELS} валидни наблюдения; кандидатът има {dataset_rows}."
+                )
+            continue
+
+        required_embargo_hours = {"1h": 1, "24h": 24, "48h": 48}[horizon]
+        try:
+            embargo_hours = int(report.get("purge_embargo_hours", 0) or 0)
+        except (TypeError, ValueError):
+            embargo_hours = 0
+        if embargo_hours < required_embargo_hours:
+            if model_version == latest_versions.get(horizon):
+                reasons[horizon] = (
+                    f"Кандидатът няма минималния purge/embargo от {required_embargo_hours} часа."
+                )
+            continue
+
+        try:
             auc = float(report["holdout_auc"])
             brier = float(report["holdout_brier_score"])
             baseline = float(report["baseline_brier_score"])
@@ -365,6 +405,36 @@ def _candidate_reviews(state: dict[str, Any]) -> tuple[list[dict[str, Any]], dic
             if model_version == latest_versions.get(horizon):
                 reasons[horizon] = f"Brier {brier:.3f} не е по-добър от базовия {baseline:.3f}."
             continue
+
+        expected_value_method = report.get("expected_value_method")
+        try:
+            return_rmse = float(report["expected_value_holdout_rmse_r"])
+            return_baseline_rmse = float(report["holdout_return_baseline_rmse_r"])
+            return_r2 = float(report["expected_value_holdout_r2"])
+        except (KeyError, TypeError, ValueError):
+            return_rmse = return_baseline_rmse = return_r2 = math.nan
+        has_valid_return_metrics = (
+            all(math.isfinite(value) for value in (return_rmse, return_baseline_rmse, return_r2))
+            and return_rmse >= 0
+            and return_baseline_rmse > 0
+        )
+        if (
+            expected_value_method not in {"return_r_regression", "probability_class_means"}
+            or not has_valid_return_metrics
+            or return_rmse >= return_baseline_rmse
+        ):
+            if model_version == latest_versions.get(horizon):
+                if has_valid_return_metrics:
+                    reasons[horizon] = (
+                        f"Прогнозът за R не превъзхожда базовата средна доходност "
+                        f"(RMSE {return_rmse:.3f} R срещу {return_baseline_rmse:.3f} R)."
+                    )
+                else:
+                    reasons[horizon] = (
+                        "Липсва валидирана прогноза за реализиран R; TP1 вероятността сама по себе си "
+                        "не измерва очаквана печалба."
+                    )
+            continue
         if active_versions.get(horizon) == model_version:
             if model_version == latest_versions.get(horizon):
                 reasons[horizon] = "Този кандидат вече е активен."
@@ -373,13 +443,27 @@ def _candidate_reviews(state: dict[str, Any]) -> tuple[list[dict[str, Any]], dic
         skill = 1.0 - brier / baseline
         horizon_state = state.get("horizons", {}).get(horizon, {})
         try:
-            dataset_rows = max(0, int(report.get("dataset_rows", 0) or 0))
             training_positive_rate = float(report.get("training_positive_rate", 0) or 0)
         except (TypeError, ValueError):
-            dataset_rows = 0
             training_positive_rate = 0.0
         if not math.isfinite(training_positive_rate):
             training_positive_rate = 0.0
+        try:
+            raw_holdout_brier = float(report["raw_holdout_brier_score"])
+            if not math.isfinite(raw_holdout_brier) or not 0 <= raw_holdout_brier <= 1:
+                raw_holdout_brier = None
+        except (KeyError, TypeError, ValueError):
+            raw_holdout_brier = None
+        try:
+            holdout_ece = float(report["holdout_expected_calibration_error"])
+            if not math.isfinite(holdout_ece) or not 0 <= holdout_ece <= 1:
+                holdout_ece = None
+        except (KeyError, TypeError, ValueError):
+            holdout_ece = None
+        try:
+            calibration_rows = max(0, int(report["calibration_rows"]))
+        except (KeyError, TypeError, ValueError):
+            calibration_rows = None
         reviews.append(
             {
                 "horizon": horizon,
@@ -387,6 +471,13 @@ def _candidate_reviews(state: dict[str, Any]) -> tuple[list[dict[str, Any]], dic
                 "candidate_path": str(artifact_path),
                 "holdout_auc": auc,
                 "holdout_brier_score": brier,
+                "holdout_expected_calibration_error": holdout_ece,
+                "raw_holdout_brier_score": raw_holdout_brier,
+                "calibration_rows": calibration_rows,
+                "expected_value_method": expected_value_method,
+                "expected_value_holdout_rmse_r": return_rmse,
+                "holdout_return_baseline_rmse_r": return_baseline_rmse,
+                "expected_value_holdout_r2": return_r2,
                 "baseline_brier_score": baseline,
                 "brier_skill_score": skill,
                 "calibration_method": str(report.get("calibration_method", "none")),
@@ -644,6 +735,12 @@ def run_cycle() -> dict[str, Any]:
                         holdout_expected_calibration_error=result["holdout_expected_calibration_error"],
                         baseline_brier_score=result["baseline_brier_score"],
                         beats_prevalence_baseline_brier=report["beats_prevalence_baseline_brier"],
+                        expected_value_method=report.get("expected_value_method"),
+                        expected_value_holdout_rmse_r=report.get("expected_value_holdout_rmse_r"),
+                        holdout_return_baseline_rmse_r=report.get("holdout_return_baseline_rmse_r"),
+                        holdout_return_rmse_r=report.get("holdout_return_rmse_r"),
+                        holdout_formula_ev_rmse_r=report.get("holdout_formula_ev_rmse_r"),
+                        expected_value_holdout_r2=report.get("expected_value_holdout_r2"),
                         message="Кандидатът е обучен и чака човешки преглед; live моделът не е сменен.",
                     )
                 except Exception as error:  # Training requirements can remain unmet while data accumulates.

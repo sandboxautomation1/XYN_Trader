@@ -30,7 +30,10 @@ public sealed record GeneratedSignalCandidate(
     string? ModelCalibrationMethod = null,
     bool? ModelIsCalibrated = null,
     string? EntryOrderType = null,
-    decimal? EntryPrice = null);
+    decimal? EntryPrice = null,
+    double? ModelExpectedValueGrossR = null,
+    double? ModelExpectedDurationHours = null,
+    string? ModelExpectedValueMethod = null);
 
 public sealed record CandidateGeneratorResponse(
     string Symbol,
@@ -110,7 +113,13 @@ public sealed record LearningHorizonStatus(
     [property: JsonPropertyName("holdout_expected_calibration_error")] double? HoldoutExpectedCalibrationError = null,
     [property: JsonPropertyName("activation_eligible")] bool ActivationEligible = false,
     [property: JsonPropertyName("activation_reason")] string? ActivationReason = null,
-    [property: JsonPropertyName("active_model_version")] string? ActiveModelVersion = null);
+    [property: JsonPropertyName("active_model_version")] string? ActiveModelVersion = null,
+    [property: JsonPropertyName("expected_value_method")] string? ExpectedValueMethod = null,
+    [property: JsonPropertyName("expected_value_holdout_rmse_r")] double? ExpectedValueHoldoutRmseR = null,
+    [property: JsonPropertyName("holdout_return_baseline_rmse_r")] double? HoldoutReturnBaselineRmseR = null,
+    [property: JsonPropertyName("holdout_return_rmse_r")] double? HoldoutReturnRmseR = null,
+    [property: JsonPropertyName("holdout_formula_ev_rmse_r")] double? HoldoutFormulaEvRmseR = null,
+    [property: JsonPropertyName("expected_value_holdout_r2")] double? ExpectedValueHoldoutR2 = null);
 
 public sealed record LearningCandidateRecommendation(
     [property: JsonPropertyName("horizon")] string Horizon,
@@ -122,7 +131,14 @@ public sealed record LearningCandidateRecommendation(
     [property: JsonPropertyName("calibration_method")] string CalibrationMethod,
     [property: JsonPropertyName("is_calibrated")] bool IsCalibrated,
     [property: JsonPropertyName("matured_labels")] int MaturedLabels,
-    [property: JsonPropertyName("positive_labels")] int PositiveLabels);
+    [property: JsonPropertyName("positive_labels")] int PositiveLabels,
+    [property: JsonPropertyName("holdout_expected_calibration_error")] double? HoldoutExpectedCalibrationError = null,
+    [property: JsonPropertyName("raw_holdout_brier_score")] double? RawHoldoutBrierScore = null,
+    [property: JsonPropertyName("calibration_rows")] int? CalibrationRows = null,
+    [property: JsonPropertyName("expected_value_method")] string? ExpectedValueMethod = null,
+    [property: JsonPropertyName("expected_value_holdout_rmse_r")] double? ExpectedValueHoldoutRmseR = null,
+    [property: JsonPropertyName("holdout_return_baseline_rmse_r")] double? HoldoutReturnBaselineRmseR = null,
+    [property: JsonPropertyName("expected_value_holdout_r2")] double? ExpectedValueHoldoutR2 = null);
 
 public sealed record LearningCandidateActivationRequest(
     [property: JsonPropertyName("approvedBy")] string ApprovedBy,
@@ -151,7 +167,8 @@ public sealed record LearningStatusSnapshot(
     [property: JsonPropertyName("stored_outcome_candles")] int StoredOutcomeCandles = 0,
     [property: JsonPropertyName("maximum_stored_outcome_candles")] int MaximumStoredOutcomeCandles = 0,
     [property: JsonPropertyName("recommended_candidate")] LearningCandidateRecommendation? RecommendedCandidate = null,
-    [property: JsonPropertyName("recommended_candidates")] IReadOnlyList<LearningCandidateRecommendation>? RecommendedCandidates = null);
+    [property: JsonPropertyName("recommended_candidates")] IReadOnlyList<LearningCandidateRecommendation>? RecommendedCandidates = null,
+    [property: JsonPropertyName("historical_backfill_days")] IReadOnlyDictionary<string, int>? HistoricalBackfillDays = null);
 
 public sealed record LearningStatusResult(
     bool Available,

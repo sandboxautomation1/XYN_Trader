@@ -1,0 +1,42 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261201002400
+Username: DESKTOP-ADBRT2P\KamboJah
+RunAs User: DESKTOP-ADBRT2P\KamboJah
+Configuration Name: 
+Machine: DESKTOP-ADBRT2P (Microsoft Windows NT 10.0.26300.0)
+Host Application: powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start-xyn-trader.ps1
+Process ID: 9036
+PSVersion: 5.1.26100.9818
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9818
+BuildVersion: 10.0.26100.9818
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is E:\Projects_MT5\XYN_Trader\start\logs\xyn-trader-20261201-002400.log
+Стартира се XYN Trader. MT5 bridge и AI service се стартират от отделните BAT файлове.
+Using launch settings from E:\Projects_MT5\XYN_Trader\Properties\launchSettings.json...
+Building...
+E:\Projects_MT5\XYN_Trader\Services\NewsFeedService.cs(215,104): error CS8076: Missing close delimiter '}' for interpolated expression started with '{'. [E:\Projects_MT5\XYN_Trader\XYN_Trader.csproj]
+E:\Projects_MT5\XYN_Trader\Services\NewsFeedService.cs(215,106): error CS8361: A conditional expression cannot be used directly in a string interpolation because the ':' ends the interpolation. Parenthesize the conditional expression. [E:\Projects_MT5\XYN_Trader\XYN_Trader.csproj]
+E:\Projects_MT5\XYN_Trader\Services\NewsFeedService.cs(215,229): error CS1003: Syntax error, ',' expected [E:\Projects_MT5\XYN_Trader\XYN_Trader.csproj]
+E:\Projects_MT5\XYN_Trader\Services\NewsFeedService.cs(215,240): error CS1003: Syntax error, ',' expected [E:\Projects_MT5\XYN_Trader\XYN_Trader.csproj]
+E:\Projects_MT5\XYN_Trader\Services\NewsFeedService.cs(215,246): error CS1003: Syntax error, ',' expected [E:\Projects_MT5\XYN_Trader\XYN_Trader.csproj]
+E:\Projects_MT5\XYN_Trader\Services\NewsFeedService.cs(215,254): error CS1003: Syntax error, ',' expected [E:\Projects_MT5\XYN_Trader\XYN_Trader.csproj]
+E:\Projects_MT5\XYN_Trader\Services\NewsFeedService.cs(215,259): error CS1003: Syntax error, ',' expected [E:\Projects_MT5\XYN_Trader\XYN_Trader.csproj]
+E:\Projects_MT5\XYN_Trader\Services\NewsFeedService.cs(215,262): error CS1003: Syntax error, ',' expected [E:\Projects_MT5\XYN_Trader\XYN_Trader.csproj]
+E:\Projects_MT5\XYN_Trader\Services\NewsFeedService.cs(215,271): error CS1003: Syntax error, ',' expected [E:\Projects_MT5\XYN_Trader\XYN_Trader.csproj]
+E:\Projects_MT5\XYN_Trader\Services\NewsFeedService.cs(215,275): error CS1003: Syntax error, ',' expected [E:\Projects_MT5\XYN_Trader\XYN_Trader.csproj]
+E:\Projects_MT5\XYN_Trader\Services\NewsFeedService.cs(215,286): error CS1003: Syntax error, ',' expected [E:\Projects_MT5\XYN_Trader\XYN_Trader.csproj]
+E:\Projects_MT5\XYN_Trader\Services\NewsFeedService.cs(215,296): error CS1001: Identifier expected [E:\Projects_MT5\XYN_Trader\XYN_Trader.csproj]
+E:\Projects_MT5\XYN_Trader\Services\NewsFeedService.cs(215,296): error CS1003: Syntax error, ',' expected [E:\Projects_MT5\XYN_Trader\XYN_Trader.csproj]
+
+The build failed. Fix the build errors and run again.
+PS>TerminatingError(start-xyn-trader.ps1): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Уеб приложението приключи с код 1."
+**********************
+Windows PowerShell transcript end
+End time: 20261201002405
+**********************

@@ -80,7 +80,7 @@
         }
     </article>
     <article class="metric-card"><div class="metric-label">ПАЗАРЕН РЕЖИМ · MT5</div><div class="metric-value">@(analysis?.Regime ?? "Няма данни")</div><div class="metric-foot"><span>Технически баланс</span><span>@(analysis is null ? "—" : $"{analysis.TechnicalScore}/100")</span></div></article>
-    <article class="metric-card"><div class="metric-label">СЦЕНАРИИ · RULES</div><div class="metric-value">@(CandidateGeneration?.Available == true ? CandidateGeneration.Candidates.Count.ToString("00") : "—")</div><div class="metric-foot"><span>@(CandidateGeneration?.Available == true ? "H1 swing-zones" : "няма генератор")</span><span>@(CandidateGeneration?.PolicyVersion ?? "неактивен")</span></div></article>
+    <article class="metric-card"><div class="metric-label">СИГНАЛИ</div><div class="metric-value">@(CandidateGeneration?.Available == true ? CandidateGeneration.Candidates.Count.ToString("00") : "—")</div><div class="metric-foot"><span>@(CandidateGeneration?.Available == true ? "H1 swing-zones" : "няма генератор")</span><span>@(CandidateGeneration?.PolicyVersion ?? "неактивен")</span></div></article>
     <article class="metric-card"><div class="metric-label">НОВИНАРСКА АКТИВНОСТ</div><div class="metric-value risk-value"><i class="dot @NewsRiskTone"></i>@(NewsData is { Available: true } ? NewsData.RiskLevel : "Недостъпна")</div><div class="metric-foot"><span>@(NewsData?.Articles.Count ?? 0) заглавия · 24ч</span><span>@(NewsData?.RiskScore ?? 0)/100</span></div></article>
 </section>
 
@@ -333,7 +333,7 @@
     </article>
 
     <article class="panel news-feed-panel">
-        <div class="panel-header"><div><div class="panel-kicker">НОВИНИ · @NewsFeedService.SourceName</div><h2>Злато и макроикономика</h2></div><a href="/news">Всички →</a></div>
+        <div class="panel-header"><div><div class="panel-kicker">НОВИНИ · @(NewsData?.Source ?? NewsFeedService.SourceName)</div><h2>Злато и макроикономика</h2></div><a href="/news">Всички →</a></div>
         @if (NewsData is not { Available: true } news)
         {
             <div class="empty-state news-empty"><strong>Новинарският feed не е достъпен</strong><span>@(NewsData?.Message ?? "Зареждане на заглавия…")</span></div>

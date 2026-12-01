@@ -2,123 +2,270 @@
 @rendermode InteractiveServer
 @implements IAsyncDisposable
 @inject Mt5MarketDataProvider MarketProvider
-@inject TechnicalAnalysisService TechnicalAnalysis
+@inject TechnicalDashboardService DashboardService
+@inject TechnicalAnalysisService AnalysisService
 @inject NewsFeedService NewsFeed
 
-<PageTitle>Пазарен анализ — XYN Trader</PageTitle>
+<PageTitle>Технически анализ — XYN Trader</PageTitle>
 
 @{
     var snapshot = LiveMarket?.Snapshot;
-    var analysis = snapshot is null ? null : TechnicalAnalysis.Analyze(snapshot, SelectedTimeframe);
+    var dashboard = snapshot is null ? null : DashboardService.Build(snapshot, SelectedTimeframe);
+    var analysis = snapshot is null ? null : AnalysisService.Analyze(snapshot, SelectedTimeframe);
 }
 
 <div class="page-heading">
-    <div><div class="eyebrow"><span></span> XAUUSD / ТЕХНИЧЕСКА КАРТИНА</div><h1>Пазарен анализ<span>.</span></h1><p>Индикатори, изчислени от live OHLC данните на MetaTrader 5.</p></div>
-    <div class="signal-actions">
-        <div class="timeframe-switch" aria-label="Времева рамка">
-            @foreach (var timeframe in Timeframes)
-            {
-                <button class="@(SelectedTimeframe == timeframe ? "selected" : "")" @onclick="() => SelectTimeframeAsync(timeframe)" disabled="@IsRefreshing" aria-pressed="@(SelectedTimeframe == timeframe)">@timeframe</button>
-            }
-        </div>
-        <button class="refresh-button" @onclick="RefreshMarketAsync" disabled="@IsRefreshing">@(IsRefreshing ? "Зареждане…" : "Обнови")</button>
-    </div>
+    <div><div class="eyebrow"><span></span> XAUUSD / ТЕХНИЧЕСКА КАРТИНА</div><h1>Пазарен анализ<span>.</span></h1><p>SMA, EMA, технически индикатори и pivot нива, изчислени от MT5 котировки.</p></div>
+    <button class="refresh-button" @onclick="RefreshMarketAsync" disabled="@IsRefreshing">@(IsRefreshing ? "Зареждане…" : "Обнови")</button>
 </div>
 
 <section class="market-status-panel @StatusClass" role="status" aria-live="polite">
     <div class="market-status-main">
         <i class="dot @StatusDotClass"></i>
-        <div>
-            <strong>@StatusLabel</strong>
-            <span>@StatusDescription</span>
-        </div>
+        <div><strong>@StatusLabel</strong><span>@StatusDescription</span></div>
     </div>
     <div class="market-metadata">
-        <span>Източник <strong>@(LiveMarket?.Source ?? "MetaTrader 5")</strong></span>
-        <span>Времева рамка <strong>@SelectedTimeframe</strong></span>
+        <span>Източник <strong>@(LiveMarket?.Source ?? Mt5MarketDataProvider.SourceName)</strong></span>
+        <span>Символ <strong>@(snapshot?.Symbol ?? "XAUUSD")</strong></span>
+        <span>Рамка <strong>@SelectedTimeframe</strong></span>
         <span>Котировка UTC <strong>@(snapshot?.UpdatedAtUtc.ToString("yyyy-MM-dd HH:mm:ss 'UTC'") ?? "няма данни")</strong></span>
         <span>Свещи <strong>@(snapshot?.Candles.Count.ToString() ?? "0")</strong></span>
     </div>
 </section>
 
-@if (analysis is null || snapshot is null)
+@if (dashboard is null || snapshot is null)
 {
-    <section class="panel market-chart-unavailable">
-        <strong>@(IsRefreshing ? "Зареждане на MT5 данни…" : "Няма live анализ")</strong>
+    <section class="panel ta-unavailable">
+        <strong>@(IsRefreshing ? "Зареждане на MT5 историята…" : "Няма live технически анализ")</strong>
         <span>@(LiveMarket?.Message ?? "Свържете MetaTrader 5 чрез mt5-bridge, за да се изчислят индикаторите.")</span>
     </section>
 }
 else
 {
-    <div class="analysis-layout">
-        <div class="analysis-main">
-            <section class="panel analysis-panel">
-                <div class="panel-header"><div><div class="panel-kicker">ТЕХНИЧЕСКИ ИНДИКАТОРИ · @SelectedTimeframe</div><h2>Моментна снимка</h2></div><span class="timeframe-chip">LIVE · MT5</span></div>
-                <div class="analysis-metrics">
-                    @foreach (var indicator in analysis.Indicators)
-                    {
-                        <article>
-                            <div><strong>@indicator.Name</strong><small>@indicator.State</small></div>
-                            <b class="@indicator.Tone">@indicator.Value</b>
-                            <div class="indicator-track"><i class="@indicator.Tone" style="width: @(indicator.StrengthPercent)%"></i></div>
-                        </article>
-                    }
-                </div>
-                <div class="analysis-foot"><span>Текущият MT5 тик обновява активната свещ и индикаторите на всеки 5 секунди.</span><span>@snapshot.Candles.Count свещи · @SelectedTimeframe</span></div>
-            </section>
-
-            <section class="panel zones-panel">
-                <div class="panel-header"><div><div class="panel-kicker">PRICE ACTION · ПОСЛЕДНИ 120 СВЕЩИ</div><h2>Зони на интерес</h2></div><span class="timeframe-chip">MT5 SWINGS</span></div>
-                @if (analysis.Zones.Count == 0)
+    <section class="panel ta-gauge-panel">
+        <div class="ta-panel-heading">
+            <div><div class="panel-kicker">ТЕХНИЧЕСКИ СИГНАЛ · @snapshot.Symbol</div><h2>Обобщение на индикаторите</h2></div>
+            <div class="ta-timeframes" aria-label="Избери времева рамка">
+                @foreach (var timeframe in MainTimeframes)
                 {
-                    <div class="empty-state"><strong>Няма достатъчно swing точки</strong><span>Зоните ще се появят след натрупване на подходяща история.</span></div>
+                    <button class="@(SelectedTimeframe == timeframe ? "selected" : "")" @onclick="() => SelectTimeframeAsync(timeframe)" disabled="@IsRefreshing" aria-pressed="@(SelectedTimeframe == timeframe)">@TimeframeLabel(timeframe)</button>
                 }
-                else
-                {
-                    @foreach (var zone in analysis.Zones)
+                <div class="ta-more">
+                    <button class="@(MoreTimeframes.Contains(SelectedTimeframe) ? "selected" : "")" @onclick="() => ShowMoreTimeframes = !ShowMoreTimeframes" aria-expanded="@ShowMoreTimeframes">ОЩЕ <span aria-hidden="true">⌄</span></button>
+                    @if (ShowMoreTimeframes)
                     {
-                        <div class="zone-row @zone.Tone">
-                            <span class="zone-icon">@(zone.Tone == "support" ? "↘" : "↗")</span>
-                            <span><strong>@zone.Name</strong><small>@zone.Description</small></span>
-                            <strong class="zone-range">@zone.Low.ToString("N2") – @zone.High.ToString("N2")</strong>
-                            <span class="zone-strength">@zone.Strength</span>
+                        <div class="ta-more-menu">
+                            @foreach (var timeframe in MoreTimeframes)
+                            {
+                                <button @onclick="() => SelectTimeframeAsync(timeframe)" disabled="@IsRefreshing" aria-pressed="@(SelectedTimeframe == timeframe)">@timeframe</button>
+                            }
                         </div>
                     }
-                }
-                <div class="zone-current"><span>LIVE XAUUSD</span><strong>@snapshot.Price.ToString("N2")</strong><span>@snapshot.UpdatedAtUtc.ToString("HH:mm:ss 'UTC'")</span></div>
-            </section>
+                </div>
+            </div>
         </div>
 
-        <aside class="analysis-aside">
-            <section class="panel regime-panel">
-                <div class="panel-kicker">СТРУКТУРА НА ПАЗАРА · ИЗЧИСЛЕНА</div><h2>@analysis.Regime</h2>
-                <div class="regime-chart"><svg viewBox="0 0 260 100" preserveAspectRatio="none" role="img" aria-label="Затваряния на последните свещи от MT5"><path d="@CloseAreaPath(snapshot.Candles)" fill="#b6e36b" opacity=".08" /><path d="@ClosePath(snapshot.Candles)" fill="none" stroke="#b6e36b" stroke-width="2" /></svg></div>
-                <div class="regime-facts">
-                    <span>EMA20 / EMA50</span><strong>@(FindIndicatorState(analysis, "EMA (20 / 50)"))</strong>
-                    <span>RSI (14)</span><strong>@(FindIndicatorValue(analysis, "RSI (14)"))</strong>
-                    <span>ADX (14)</span><strong>@(FindIndicatorValue(analysis, "ADX (14)"))</strong>
-                    <span>Увереност на режима</span><strong>@analysis.RegimeConfidencePercent%</strong>
+        <div class="ta-gauge-layout">
+            <div class="ta-gauge-wrap">
+                <div class="ta-gauge-label ta-sell-label">Sell</div>
+                <div class="ta-gauge-label ta-strong-sell-label">Strong Sell</div>
+                <div class="ta-gauge-label ta-neutral-label">Neutral</div>
+                <div class="ta-gauge-label ta-buy-label">Buy</div>
+                <div class="ta-gauge-label ta-strong-buy-label">Strong Buy</div>
+                <svg class="ta-gauge" viewBox="0 0 300 180" role="img" aria-label="Обобщен технически сигнал: @SignalText(dashboard.OverallSignal), оценка @dashboard.Score от 100">
+                    <defs>
+                        <linearGradient id="signalGaugeGradient" x1="0" x2="1" y1="0" y2="0">
+                            <stop offset="0%" stop-color="#ff666d" />
+                            <stop offset="50%" stop-color="#e9e9e3" />
+                            <stop offset="100%" stop-color="#89c742" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M55 145 A95 95 0 0 1 245 145" fill="none" stroke="#eceeea" stroke-width="18" stroke-linecap="round" />
+                    <path d="M55 145 A95 95 0 0 1 245 145" fill="none" stroke="url(#signalGaugeGradient)" stroke-width="15" stroke-linecap="round" />
+                    <line x1="150" y1="145" x2="59" y2="145" class="ta-gauge-needle" transform="rotate(@NeedleRotation(dashboard.Score) 150 145)" />
+                    <circle cx="150" cy="145" r="10" class="ta-gauge-hub" />
+                    <circle cx="150" cy="145" r="4" class="ta-gauge-hub-dot" />
+                </svg>
+                <div class="ta-gauge-result @SignalTone(dashboard.OverallSignal)">
+                    <strong>@SignalText(dashboard.OverallSignal)</strong>
+                    <span>@dashboard.Score / 100</span>
                 </div>
-                <div class="aside-note">Класификацията използва посоката на EMA, RSI, MACD, ADX и Bollinger.</div>
+            </div>
+            <div class="ta-gauge-side">
+                <div class="ta-current-price"><span>Последна цена</span><strong>@snapshot.Price.ToString("N2")</strong><small>@snapshot.UpdatedAtUtc.ToString("HH:mm:ss 'UTC'")</small></div>
+                <p>Оценката обобщава посоката на наличните SMA, EMA и технически индикатори. Тя не е вероятност за доходност.</p>
+                @if (LiveMarket?.Freshness != MarketFreshness.Fresh)
+                {
+                    <div class="ta-data-warning">Данните не са потвърдени като актуални. Проверете връзката с MT5 преди да използвате сигнала.</div>
+                }
+            </div>
+        </div>
+
+        <div class="ta-counts" aria-label="Брой сигнали по посока">
+            <div class="sell"><span>Sell</span><strong>@dashboard.TotalSummary.Sell</strong></div>
+            <div class="neutral"><span>Neutral</span><strong>@dashboard.TotalSummary.Neutral</strong></div>
+            <div class="buy"><span>Buy</span><strong>@dashboard.TotalSummary.Buy</strong></div>
+            <small>Общо @dashboard.TotalSummary.Total налични гласа · MA и индикатори</small>
+        </div>
+    </section>
+
+    <section class="ta-report-section">
+        <div class="ta-report-title"><h2>@snapshot.Symbol Technical Indicators</h2><span class="ta-forecast @SignalTone(dashboard.OverallSignal)">Обобщение: @SignalText(dashboard.OverallSignal)</span></div>
+        <details class="panel ta-details" open>
+            <summary>Detailed analysis <span>@SelectedTimeframe</span></summary>
+            <div class="ta-summary-strip">
+                <span>Moving averages</span><strong class="buy">Buy: @dashboard.MovingAverageSummary.Buy</strong><strong class="neutral">Neutral: @dashboard.MovingAverageSummary.Neutral</strong><strong class="sell">Sell: @dashboard.MovingAverageSummary.Sell</strong>
+                <span>·</span>
+                <strong class="buy">Индикатори Buy: @dashboard.IndicatorSummary.Buy</strong><strong class="neutral">Neutral: @dashboard.IndicatorSummary.Neutral</strong><strong class="sell">Sell: @dashboard.IndicatorSummary.Sell</strong>
+            </div>
+
+            <section class="ta-table-section">
+                <h3>Moving Averages</h3>
+                <div class="ta-table-scroll">
+                    <table class="ta-table ta-ma-table">
+                        <thead><tr><th>Name</th><th colspan="2">Simple</th><th colspan="2">Exponential</th></tr></thead>
+                        <tbody>
+                            @foreach (var average in dashboard.MovingAverages)
+                            {
+                                <tr>
+                                    <th scope="row">MA@average.Period</th>
+                                    <td>@ValueText(average.Simple)</td><td><span class="ta-action @SignalTone(average.SimpleSignal)">@SignalText(average.SimpleSignal)</span></td>
+                                    <td>@ValueText(average.Exponential)</td><td><span class="ta-action @SignalTone(average.ExponentialSignal)">@SignalText(average.ExponentialSignal)</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             </section>
-            <section class="panel context-panel">
-                <div class="panel-kicker">ТЕХНИЧЕСКИ БАЛАНС</div>
-                <div class="context-score"><span><strong>@analysis.TechnicalScore</strong><small>/ 100</small></span><div><strong>@analysis.Regime</strong><small>Изчислен от live свещи</small></div></div>
-                <div class="indicator-track"><i class="@(analysis.TechnicalScore >= 55 ? "positive" : analysis.TechnicalScore <= 45 ? "negative" : "neutral")" style="width: @(analysis.TechnicalScore)%"></i></div>
-                <p>Оценката обобщава текущата посока на пет индикаторни сигнала; тя не е вероятност и не е търговска препоръка.</p>
+
+            <section class="ta-table-section">
+                <h3>Technical Indicators</h3>
+                <div class="ta-table-scroll">
+                    <table class="ta-table ta-indicator-table">
+                        <thead><tr><th>Name</th><th>Value</th><th>Action</th></tr></thead>
+                        <tbody>
+                            @foreach (var indicator in dashboard.Indicators)
+                            {
+                                <tr>
+                                    <th scope="row">@indicator.Name</th>
+                                    <td>@ValueText(indicator.Value, indicator.Format)</td>
+                                    <td>
+                                        <span class="ta-action @SignalTone(indicator.Signal)">@SignalText(indicator.Signal)</span>
+                                        @if (!string.IsNullOrWhiteSpace(indicator.Note))
+                                        {
+                                            <small class="ta-row-note">@indicator.Note</small>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             </section>
-            <section class="panel news-risk"><i class="dot @NewsRiskTone"></i><div><strong>Новинарска активност · @(NewsData is { Available: true } ? NewsData.RiskLevel : "недостъпна")</strong><small>@(NewsData?.RiskSummary ?? NewsData?.Message ?? "Зареждане на feed…")</small><a href="/news">Отвори новинарския feed →</a></div></section>
-        </aside>
-    </div>
+            <div class="ta-method-note">MA сигналите сравняват последната цена със SMA/EMA. AO, PPO, MACD и Bull/Bear Power използват посоката спрямо нулевата или сигналната линия; CCI използва нулевата линия; RSI използва 50; ADX е неутрален под 20 и след това следва +DI/−DI; Momentum е неутрален между 99 и 101; Stochastic RSI използва 20/80; Ultimate Oscillator използва 50; Williams %R използва −80/−20; Ichimoku сравнява цената с облака. EMA се пресмята с наличната 500-свещна история. Неизчислимите стойности не участват в обобщението.</div>
+        </details>
+    </section>
+
+    <section class="panel ta-pivot-panel">
+        <div class="ta-pivot-heading"><div><h2>Pivot Points</h2><p>@snapshot.Symbol · @SelectedTimeframe</p></div><span class="ta-source-chip">MT5 · предходна затворена свещ</span></div>
+        @if (dashboard.PivotPoints.Count == 0)
+        {
+            <div class="ta-pivot-warning">@dashboard.PivotWarning</div>
+        }
+        else
+        {
+            <div class="ta-table-scroll">
+                <table class="ta-table ta-pivot-table">
+                    <thead><tr><th scope="col">Level</th><th scope="col">Classic</th><th scope="col">Woodie's</th><th scope="col">Camarilla</th><th scope="col">DeMark's</th><th scope="col">Fibonacci</th></tr></thead>
+                    <tbody>
+                        @foreach (var row in dashboard.PivotPoints)
+                        {
+                            <tr><th scope="row">@row.Name</th><td>@PriceText(row.Classic)</td><td>@PriceText(row.Woodies)</td><td>@PriceText(row.Camarilla)</td><td>@PriceText(row.DeMarks)</td><td>@PriceText(row.Fibonacci)</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(dashboard.PivotWarning))
+            {
+                <div class="ta-pivot-warning">@dashboard.PivotWarning</div>
+            }
+        }
+    </section>
+
+    @if (analysis is not null)
+    {
+        <div class="analysis-layout ta-existing-analysis">
+            <div class="analysis-main">
+                <section class="panel analysis-panel">
+                    <div class="panel-header"><div><div class="panel-kicker">ТЕХНИЧЕСКИ ИНДИКАТОРИ · @SelectedTimeframe</div><h2>Моментна снимка</h2></div><span class="timeframe-chip">LIVE · MT5</span></div>
+                    <div class="analysis-metrics">
+                        @foreach (var indicator in analysis.Indicators)
+                        {
+                            <article>
+                                <div><strong>@indicator.Name</strong><small>@indicator.State</small></div>
+                                <b class="@indicator.Tone">@indicator.Value</b>
+                                <div class="indicator-track"><i class="@indicator.Tone" style="width: @(indicator.StrengthPercent)%"></i></div>
+                            </article>
+                        }
+                    </div>
+                    <div class="analysis-foot"><span>Текущият MT5 тик обновява активната свещ и индикаторите на всеки 5 секунди.</span><span>@snapshot!.Candles.Count свещи · @SelectedTimeframe</span></div>
+                </section>
+
+                <section class="panel zones-panel">
+                    <div class="panel-header"><div><div class="panel-kicker">PRICE ACTION · ПОСЛЕДНИ 120 СВЕЩИ</div><h2>Зони на интерес</h2></div><span class="timeframe-chip">MT5 SWINGS</span></div>
+                    @if (analysis.Zones.Count == 0)
+                    {
+                        <div class="empty-state"><strong>Няма достатъчно swing точки</strong><span>Зоните ще се появят след натрупване на подходяща история.</span></div>
+                    }
+                    else
+                    {
+                        @foreach (var zone in analysis.Zones)
+                        {
+                            <div class="zone-row @zone.Tone">
+                                <span class="zone-icon">@(zone.Tone == "support" ? "↘" : "↗")</span>
+                                <span><strong>@zone.Name</strong><small>@zone.Description</small></span>
+                                <strong class="zone-range">@zone.Low.ToString("N2") – @zone.High.ToString("N2")</strong>
+                                <span class="zone-strength">@zone.Strength</span>
+                            </div>
+                        }
+                    }
+                    <div class="zone-current"><span>LIVE XAUUSD</span><strong>@snapshot!.Price.ToString("N2")</strong><span>@snapshot.UpdatedAtUtc.ToString("HH:mm:ss 'UTC'")</span></div>
+                </section>
+            </div>
+
+            <aside class="analysis-aside">
+                <section class="panel regime-panel">
+                    <div class="panel-kicker">СТРУКТУРА НА ПАЗАРА · ИЗЧИСЛЕНА</div><h2>@analysis.Regime</h2>
+                    <div class="regime-chart"><svg viewBox="0 0 260 100" preserveAspectRatio="none" role="img" aria-label="Затваряния на последните свещи от MT5"><path d="@CloseAreaPath(snapshot!.Candles)" fill="#b6e36b" opacity=".08" /><path d="@ClosePath(snapshot.Candles)" fill="none" stroke="#b6e36b" stroke-width="2" /></svg></div>
+                    <div class="regime-facts">
+                        <span>EMA20 / EMA50</span><strong>@FindIndicatorState(analysis, "EMA (20 / 50)")</strong>
+                        <span>RSI (14)</span><strong>@FindIndicatorValue(analysis, "RSI (14)")</strong>
+                        <span>ADX (14)</span><strong>@FindIndicatorValue(analysis, "ADX (14)")</strong>
+                        <span>Увереност на режима</span><strong>@analysis.RegimeConfidencePercent%</strong>
+                    </div>
+                    <div class="aside-note">Класификацията използва посоката на EMA, RSI, MACD, ADX и Bollinger.</div>
+                </section>
+                <section class="panel context-panel">
+                    <div class="panel-kicker">ТЕХНИЧЕСКИ БАЛАНС</div>
+                    <div class="context-score"><span><strong>@analysis.TechnicalScore</strong><small>/ 100</small></span><div><strong>@analysis.Regime</strong><small>Изчислен от live свещи</small></div></div>
+                    <div class="indicator-track"><i class="@(analysis.TechnicalScore >= 55 ? "positive" : analysis.TechnicalScore <= 45 ? "negative" : "neutral")" style="width: @(analysis.TechnicalScore)%"></i></div>
+                    <p>Оценката обобщава текущата посока на пет индикаторни сигнала; тя не е вероятност и не е търговска препоръка.</p>
+                </section>
+                <section class="panel news-risk"><i class="dot @NewsRiskTone"></i><div><strong>Новинарска активност · @(NewsData is { Available: true } ? NewsData.RiskLevel : "недостъпна")</strong><small>@(NewsData?.RiskSummary ?? NewsData?.Message ?? "Зареждане на feed…")</small><a href="/news">Отвори новинарския feed →</a></div></section>
+            </aside>
+        </div>
+    }
 }
 
 @code {
-    private static readonly string[] Timeframes = ["M1", "M5", "M15", "M30", "H1", "H4", "D1"];
+    private static readonly string[] MainTimeframes = ["M5", "M30", "H1", "D1"];
+    private static readonly string[] MoreTimeframes = ["M1", "M15", "H4"];
     private readonly CancellationTokenSource _lifetime = new();
     private string SelectedTimeframe { get; set; } = "H1";
     private MarketDataResult? LiveMarket { get; set; }
     private NewsFeedSnapshot? NewsData { get; set; }
     private bool IsRefreshing { get; set; }
+    private bool ShowMoreTimeframes { get; set; }
 
     private string NewsRiskTone => NewsData?.RiskLevel switch
     {
@@ -145,14 +292,14 @@ else
 
     private string StatusLabel => LiveMarket switch
     {
-        { ConnectionStatus: MarketConnectionStatus.Connected } when LiveMarket.Freshness == MarketFreshness.Fresh => "MT5 · свързано · live данни",
-        { ConnectionStatus: MarketConnectionStatus.Connected } => "MT5 · данните са остарели",
+        { ConnectionStatus: MarketConnectionStatus.Connected } when LiveMarket.Freshness == MarketFreshness.Fresh => "MT5 · свързано · актуални данни",
+        { ConnectionStatus: MarketConnectionStatus.Connected } => "MT5 · данните не са потвърдени като актуални",
         { ConnectionStatus: MarketConnectionStatus.Error } => "Грешка при пазарните данни",
         _ => "MT5 · разкачено"
     };
 
     private string StatusDescription => LiveMarket?.Message ??
-        (IsRefreshing ? "Заявка към MT5 bridge…" : "Котировката и свещите идват от MT5 чрез mt5-bridge.");
+        (IsRefreshing ? "Заявка към MT5 bridge…" : "Цената и свещите идват от MetaTrader 5 чрез mt5-bridge.");
 
     protected override async Task OnInitializedAsync()
     {
@@ -177,56 +324,6 @@ else
                 await InvokeAsync(() =>
                 {
                     NewsData = result;
-                    StateHasChanged();
-                });
-            }
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-        }
-    }
-
-    private async Task RefreshMarketAsync()
-    {
-        IsRefreshing = true;
-        try
-        {
-            LiveMarket = await MarketProvider.GetSnapshotAsync(SelectedTimeframe, _lifetime.Token);
-        }
-        finally
-        {
-            IsRefreshing = false;
-        }
-    }
-
-    private async Task SelectTimeframeAsync(string timeframe)
-    {
-        SelectedTimeframe = timeframe;
-        await RefreshMarketAsync();
-    }
-
-    private async Task PollLatestTickAsync(CancellationToken cancellationToken)
-    {
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
-        try
-        {
-            while (await timer.WaitForNextTickAsync(cancellationToken))
-            {
-                var result = await MarketProvider.GetLatestTickAsync(cancellationToken);
-                if (result.Tick is not { } tick || LiveMarket?.Snapshot is not { } snapshot || tick.UpdatedAtUtc < snapshot.UpdatedAtUtc)
-                    continue;
-
-                await InvokeAsync(() =>
-                {
-                    var updated = TechnicalAnalysis.ApplyTick(snapshot, tick, SelectedTimeframe);
-                    LiveMarket = LiveMarket! with
-                    {
-                        Freshness = result.Freshness,
-                        Source = Mt5MarketDataProvider.SourceName,
-                        ReceivedAtUtc = DateTimeOffset.UtcNow,
-                        Snapshot = updated,
-                        Message = result.Message
-                    };
                     StateHasChanged();
                 });
             }
@@ -266,6 +363,151 @@ else
         var path = ClosePath(candles);
         return string.IsNullOrEmpty(path) ? string.Empty : $"{path} L 260 100 L 0 100 Z";
     }
+
+    private async Task RefreshMarketAsync()
+    {
+        IsRefreshing = true;
+        try
+        {
+            LiveMarket = await MarketProvider.GetSnapshotAsync(SelectedTimeframe, _lifetime.Token);
+        }
+        finally
+        {
+            IsRefreshing = false;
+        }
+    }
+
+    private async Task SelectTimeframeAsync(string timeframe)
+    {
+        SelectedTimeframe = timeframe;
+        ShowMoreTimeframes = false;
+        await RefreshMarketAsync();
+    }
+
+    private async Task PollLatestTickAsync(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                var result = await MarketProvider.GetLatestTickAsync(cancellationToken);
+                if (result.Tick is not { } tick)
+                {
+                    await InvokeAsync(() =>
+                    {
+                        if (LiveMarket is not null)
+                            LiveMarket = LiveMarket with { Freshness = MarketFreshness.Unavailable, Message = result.Message };
+                        StateHasChanged();
+                    });
+                    continue;
+                }
+
+                if (LiveMarket?.Snapshot is not { } snapshot)
+                    continue;
+                if (tick.UpdatedAtUtc < snapshot.UpdatedAtUtc)
+                {
+                    await InvokeAsync(() =>
+                    {
+                        LiveMarket = LiveMarket! with { Freshness = result.Freshness, Message = result.Message };
+                        StateHasChanged();
+                    });
+                    continue;
+                }
+
+                if (HasNewCandle(snapshot.Candles, SelectedTimeframe, tick.UpdatedAtUtc))
+                {
+                    var refreshed = await MarketProvider.GetSnapshotAsync(SelectedTimeframe, cancellationToken);
+                    await InvokeAsync(() =>
+                    {
+                        if (refreshed.Snapshot is not null)
+                        {
+                            LiveMarket = refreshed;
+                        }
+                        else
+                        {
+                            LiveMarket = LiveMarket! with
+                            {
+                                Freshness = MarketFreshness.Unavailable,
+                                Message = refreshed.Message ?? "MT5 не потвърди новата свещ; текущият анализ може да е остарял."
+                            };
+                        }
+                        StateHasChanged();
+                    });
+                    continue;
+                }
+
+                await InvokeAsync(() =>
+                {
+                    var updated = AnalysisService.ApplyTick(snapshot, tick, SelectedTimeframe);
+                    LiveMarket = LiveMarket! with
+                    {
+                        Freshness = result.Freshness,
+                        Source = Mt5MarketDataProvider.SourceName,
+                        ReceivedAtUtc = DateTimeOffset.UtcNow,
+                        Snapshot = updated,
+                        Message = result.Message
+                    };
+                    StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+    }
+
+    private static string TimeframeLabel(string timeframe) => timeframe switch
+    {
+        "M5" => "5 MIN",
+        "M30" => "30 MIN",
+        "H1" => "1 HOUR",
+        "D1" => "1 DAY",
+        _ => timeframe
+    };
+
+    private static string SignalText(TechnicalSignal signal) => signal switch
+    {
+        TechnicalSignal.StrongSell => "Strong Sell",
+        TechnicalSignal.Sell => "Sell",
+        TechnicalSignal.Neutral => "Neutral",
+        TechnicalSignal.Buy => "Buy",
+        TechnicalSignal.StrongBuy => "Strong Buy",
+        _ => "Недостатъчно данни"
+    };
+
+    private static string SignalTone(TechnicalSignal signal) => signal switch
+    {
+        TechnicalSignal.StrongSell or TechnicalSignal.Sell => "sell",
+        TechnicalSignal.Buy or TechnicalSignal.StrongBuy => "buy",
+        TechnicalSignal.Neutral => "neutral",
+        _ => "unavailable"
+    };
+
+    private static string ValueText(double? value, string format = "N2") =>
+        value is { } number ? number.ToString(format, CultureInfo.CurrentCulture) : "—";
+
+    private static string PriceText(double? value) => ValueText(value, "N2");
+
+    private static bool HasNewCandle(IReadOnlyList<Candle> candles, string timeframe, DateTimeOffset tickTimeUtc)
+    {
+        if (candles.Count == 0)
+            return false;
+        var duration = timeframe switch
+        {
+            "M1" => TimeSpan.FromMinutes(1),
+            "M5" => TimeSpan.FromMinutes(5),
+            "M15" => TimeSpan.FromMinutes(15),
+            "M30" => TimeSpan.FromMinutes(30),
+            "H4" => TimeSpan.FromHours(4),
+            "D1" => TimeSpan.FromDays(1),
+            _ => TimeSpan.FromHours(1)
+        };
+        return tickTimeUtc >= candles[^1].TimeUtc.Add(duration);
+    }
+
+    private static string NeedleRotation(int score) =>
+        FormattableString.Invariant($"{Math.Clamp(score, 0, 100) * 1.8d:0.##} 150 145");
 
     public ValueTask DisposeAsync()
     {

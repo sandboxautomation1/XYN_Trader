@@ -17,6 +17,7 @@ builder.Services
     .AddInteractiveServerComponents();
 builder.Services.AddSingleton<DemoMarketDataService>();
 builder.Services.AddSingleton<TechnicalAnalysisService>();
+builder.Services.AddSingleton<TechnicalDashboardService>();
 builder.Services.AddSingleton<TechnicalSignalService>();
 builder.Services.AddSingleton<ScenarioAssessmentService>();
 builder.Services.AddScoped<PositionReviewService>();
@@ -58,6 +59,14 @@ builder.Services.AddHttpClient("GdeltNews", (serviceProvider, client) =>
     client.Timeout = TimeSpan.FromSeconds(12);
     client.DefaultRequestHeaders.UserAgent.ParseAdd("XYN-Trader/0.1");
 });
+builder.Services.AddHttpClient("AlphaVantageNews", client =>
+{
+    client.BaseAddress = new Uri(NewsFeedService.AlphaVantageBaseAddress, UriKind.Absolute);
+    client.Timeout = TimeSpan.FromSeconds(15);
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("XYN-Trader/0.1");
+});
+// Alpha Vantage requires its API key in the query string; suppress request-URI info logs.
+builder.Logging.AddFilter("System.Net.Http.HttpClient.AlphaVantageNews", LogLevel.Warning);
 builder.Services.AddSingleton<NewsFeedService>();
 builder.Services.AddHttpClient<CandidateGeneratorClient>((serviceProvider, client) =>
 {
@@ -173,6 +182,40 @@ app.MapGet("/api/analysis", async (
 
     var analysis = analysisService.Analyze(market.Snapshot, timeframeCode);
     return Results.Ok(ApiEnvelope<AnalysisSnapshot>.Create(analysis, context.TraceIdentifier));
+});
+app.MapGet("/api/technical-dashboard", async (
+    HttpContext context,
+    Mt5MarketDataProvider marketProvider,
+    TechnicalDashboardService dashboardService,
+    string? timeframe,
+    CancellationToken cancellationToken) =>
+{
+    var timeframeCode = timeframe?.Trim().ToLowerInvariant() switch
+    {
+        "m1" or "1min" => "M1",
+        "m5" or "5min" => "M5",
+        "m15" or "15min" => "M15",
+        "m30" or "30min" => "M30",
+        "h4" or "4h" => "H4",
+        "d1" or "1day" => "D1",
+        "h1" or "1h" or null or "" => "H1",
+        _ => null
+    };
+    if (timeframeCode is null)
+        return Results.BadRequest(new { error = "Невалидна времева рамка. Допустими стойности: M1, M5, M15, M30, H1, H4, D1.", traceId = context.TraceIdentifier });
+
+    var market = await marketProvider.GetSnapshotAsync(timeframeCode, cancellationToken);
+    if (market.Snapshot is null)
+    {
+        var statusCode = market.ConnectionStatus == MarketConnectionStatus.Disconnected
+            ? StatusCodes.Status503ServiceUnavailable
+            : StatusCodes.Status502BadGateway;
+        return Results.Json(new { error = market.Message, source = market.Source, timeframe = timeframeCode, traceId = context.TraceIdentifier }, statusCode: statusCode);
+    }
+
+    var dashboard = dashboardService.Build(market.Snapshot, timeframeCode);
+    var result = new TechnicalDashboardResult(market.Source, market.Freshness, market.ReceivedAtUtc, dashboard);
+    return Results.Ok(ApiEnvelope<TechnicalDashboardResult>.Create(result, context.TraceIdentifier));
 });
 app.MapGet("/api/technical-signal", async (
     HttpContext context,

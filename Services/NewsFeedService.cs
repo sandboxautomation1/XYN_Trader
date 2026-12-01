@@ -1,7 +1,10 @@
+using DocumentFormat.OpenXml.Drawing;
+using Octokit;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using XYN_Trader.Models;
+using Path = System.IO.Path;
 
 namespace XYN_Trader.Services;
 
@@ -9,6 +12,8 @@ public sealed class NewsFeedService
 {
     public const string DefaultBaseAddress = "https://api.gdeltproject.org/api/v2/doc/doc";
     public const string SourceName = "GDELT DOC 2.0";
+    public const string AlphaVantageSourceName = "Alpha Vantage News & Sentiment";
+    public const string AlphaVantageBaseAddress = "https://www.alphavantage.co/query";
     private static readonly string DefaultQuery =
         "(gold OR XAUUSD OR \"precious metals\" OR \"Federal Reserve\" OR FOMC OR inflation OR CPI OR PCE OR payroll OR \"US dollar\") sourcelang:english";
     private static readonly string[] HighImpactTerms =
@@ -62,6 +67,9 @@ public sealed class NewsFeedService
     private readonly int _maxArticles;
     private readonly int _refreshMinutes;
     private readonly bool _enabled;
+    private readonly string? _alphaVantageApiKey;
+    private readonly string _alphaVantageTickers;
+    private readonly string _alphaVantageTopics;
     private readonly string _cachePath;
     private readonly string _rateLimitStatePath;
     private static readonly JsonSerializerOptions CacheJsonOptions = new(JsonSerializerDefaults.Web);
@@ -84,6 +92,9 @@ public sealed class NewsFeedService
         _maxArticles = ReadBoundedInt(configuration["NewsFeed:MaxArticles"], 12, 1, 50);
         _refreshMinutes = ReadBoundedInt(configuration["NewsFeed:RefreshMinutes"], 5, 1, 60);
         _enabled = !bool.TryParse(configuration["NewsFeed:Enabled"], out var enabled) || enabled;
+        _alphaVantageApiKey = configuration["NewsFeed:AlphaVantage:ApiKey"]?.Trim();
+        _alphaVantageTickers = configuration["NewsFeed:AlphaVantage:Tickers"]?.Trim() ?? "FOREX:USD";
+        _alphaVantageTopics = configuration["NewsFeed:AlphaVantage:Topics"]?.Trim() ?? "economy_macro";
         _cachePath = configuration["NewsFeed:CachePath"] ??
             Path.Combine(environment.ContentRootPath, "data", "news-cache.json");
         _rateLimitStatePath = _cachePath + ".ratelimit.json";
@@ -95,6 +106,8 @@ public sealed class NewsFeedService
             ? rateLimitState.RetryNotBeforeUtc
             : DateTimeOffset.MinValue;
         _consecutiveRateLimitCount = rateLimitState.ConsecutiveRateLimitCount;
+        if (_retryNotBeforeUtc > DateTimeOffset.UtcNow && _cachedSnapshot?.Source != AlphaVantageSourceName)
+            _cacheExpiresAtUtc = DateTimeOffset.MinValue;
     }
 
     public TimeSpan RefreshInterval => TimeSpan.FromMinutes(_refreshMinutes);
@@ -130,21 +143,27 @@ public sealed class NewsFeedService
         if (!_enabled)
             return NewsFeedSnapshot.Unavailable(SourceName, "Новинарският feed е изключен в NewsFeed:Enabled.");
 
-        if (DateTimeOffset.UtcNow < _retryNotBeforeUtc)
+        var now = DateTimeOffset.UtcNow;
+        if (!forceRefresh && now < _retryNotBeforeUtc && now < _cacheExpiresAtUtc)
             return GetRateLimitedSnapshot();
 
-        if (!forceRefresh && _cachedSnapshot is { IsStale: false } && DateTimeOffset.UtcNow < _cacheExpiresAtUtc)
+        if (!forceRefresh && _cachedSnapshot is { IsStale: false } && now < _cacheExpiresAtUtc)
             return _cachedSnapshot;
 
         await _refreshLock.WaitAsync(cancellationToken);
         try
         {
-            // GDELT may rate limit callers. A manual refresh must not bypass the
-            // cooldown, otherwise the button can turn one 429 into a request loop.
-            if (DateTimeOffset.UtcNow < _retryNotBeforeUtc)
-                return GetRateLimitedSnapshot();
+            // A manual refresh must not bypass GDELT's cooldown. During it, keep
+            // the feed alive through Alpha Vantage instead of retrying GDELT.
+            var refreshNow = DateTimeOffset.UtcNow;
+            if (refreshNow < _retryNotBeforeUtc)
+            {
+                if (!forceRefresh && refreshNow < _cacheExpiresAtUtc)
+                    return GetRateLimitedSnapshot();
+                return await RefreshAlphaVantageDuringGdeltCooldownAsync(cancellationToken);
+            }
 
-            if (!forceRefresh && _cachedSnapshot is { IsStale: false } && DateTimeOffset.UtcNow < _cacheExpiresAtUtc)
+            if (!forceRefresh && _cachedSnapshot is { IsStale: false } && refreshNow < _cacheExpiresAtUtc)
                 return _cachedSnapshot;
 
             try
@@ -164,10 +183,10 @@ public sealed class NewsFeedService
             }
             catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException or InvalidDataException)
             {
-                _logger.LogWarning(exception, "GDELT news refresh failed.");
                 var isRateLimited = exception is HttpRequestException { StatusCode: System.Net.HttpStatusCode.TooManyRequests };
                 if (isRateLimited)
                 {
+                    _logger.LogWarning("GDELT returned HTTP 429; switching the news feed to Alpha Vantage.");
                     var retryAfterUtc = exception is GdeltRateLimitException rateLimitException
                         ? rateLimitException.RetryAfterUtc
                         : null;
@@ -175,10 +194,10 @@ public sealed class NewsFeedService
                     _retryNotBeforeUtc = GetRateLimitRetryAtUtc(retryAfterUtc, DateTimeOffset.UtcNow);
                     _cacheExpiresAtUtc = _retryNotBeforeUtc;
                     PersistRateLimitState();
-                    if (_cachedSnapshot is not null)
-                        _cachedSnapshot = _cachedSnapshot with { IsStale = true };
-                    return GetRateLimitedSnapshot();
+                    return await RefreshAlphaVantageDuringGdeltCooldownAsync(cancellationToken);
                 }
+
+                _logger.LogWarning(exception, "GDELT news refresh failed.");
 
                 _cacheExpiresAtUtc = DateTimeOffset.UtcNow.Add(RefreshInterval);
                 if (_cachedSnapshot is not null)
@@ -206,14 +225,83 @@ public sealed class NewsFeedService
     {
         var remaining = Math.Max(1, (int)Math.Ceiling((_retryNotBeforeUtc - DateTimeOffset.UtcNow).TotalMinutes));
         if (_cachedSnapshot is null)
+        {
+            var fallbackStatus = string.IsNullOrWhiteSpace(_alphaVantageApiKey)
+                ? "Добавете NewsFeed:AlphaVantage:ApiKey, за да се използва резервният Alpha Vantage feed."
+                : "Резервният Alpha Vantage feed се обновява при следващото зареждане.";
             return NewsFeedSnapshot.Unavailable(SourceName,
-                $"GDELT временно ограничи заявките (HTTP 429). Следващ опит след около {remaining} мин.");
+                $"GDELT временно ограничи заявките (HTTP 429). Следващ опит след около {remaining} мин. {fallbackStatus}");
+        }
+
+        if (_cachedSnapshot.IsStale &&
+            _cachedSnapshot.Message?.Contains("Alpha Vantage не върна новини", StringComparison.Ordinal) == true)
+        {
+            return _cachedSnapshot;
+        }
+
+        if (_cachedSnapshot.Source == AlphaVantageSourceName)
+        {
+            var isStale = _cachedSnapshot.IsStale || DateTimeOffset.UtcNow >= _cacheExpiresAtUtc;
+            return _cachedSnapshot with
+            {
+                IsStale = isStale,
+                Message = $"GDELT временно ограничи заявките (HTTP 429); използва се Alpha Vantage News & Sentiment. Следващо обновяване след около {remaining} мин.{(isStale ? " Показан е последният запазен отговор." : string.Empty)}"
+            };
+        }
 
         return _cachedSnapshot with
         {
             IsStale = true,
-            Message = $"GDELT временно ограничи заявките (HTTP 429). Показани са последните запазени новини; следващ опит след около {remaining} мин."
+            Message = $"GDELT временно ограничи заявките (HTTP 429). Показани са последните запазени новини; следващ опит след около {remaining} мин.{(string.IsNullOrWhiteSpace(_alphaVantageApiKey) ? " Задайте NewsFeed:AlphaVantage:ApiKey, за да се използва резервният източник." : string.Empty)}"
         };
+    }
+
+    private async Task<NewsFeedSnapshot> RefreshAlphaVantageDuringGdeltCooldownAsync(CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(_alphaVantageApiKey))
+        {
+            _cacheExpiresAtUtc = DateTimeOffset.UtcNow.Add(RefreshInterval);
+            return GetRateLimitedSnapshot();
+        }
+
+        try
+        {
+            var snapshot = await FetchAlphaVantageAsync(cancellationToken);
+            _cachedSnapshot = snapshot with
+            {
+                Message = "GDELT върна HTTP 429; новините се зареждат от Alpha Vantage News & Sentiment."
+            };
+            _cacheExpiresAtUtc = DateTimeOffset.UtcNow.Add(RefreshInterval);
+            PersistCache(_cachedSnapshot);
+            _logger.LogInformation("News feed refreshed from Alpha Vantage while GDELT is rate limited.");
+            return _cachedSnapshot;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException or InvalidDataException)
+        {
+            // Alpha Vantage requires its key in the query string. Avoid logging
+            // the exception or request URI so the credential cannot leak.
+            _logger.LogWarning("Alpha Vantage fallback failed ({FailureType}).", exception.GetType().Name);
+            _cacheExpiresAtUtc = DateTimeOffset.UtcNow.Add(RefreshInterval);
+            if (_cachedSnapshot is not null)
+            {
+                _cachedSnapshot = _cachedSnapshot with
+                {
+                    IsStale = true,
+                    Message = $"GDELT е ограничен (HTTP 429), а Alpha Vantage не върна новини. Показани са последните запазени новини. {DescribeAlphaVantageFailure(exception)}"
+                };
+                return _cachedSnapshot;
+            }
+
+            var unavailable = NewsFeedSnapshot.Unavailable(
+                SourceName,
+                $"GDELT е ограничен (HTTP 429), а Alpha Vantage не върна новини. {DescribeAlphaVantageFailure(exception)}");
+            _cachedSnapshot = unavailable;
+            return unavailable;
+        }
     }
 
     private async Task<NewsFeedSnapshot> FetchAsync(CancellationToken cancellationToken)
@@ -270,6 +358,70 @@ public sealed class NewsFeedService
             NeutralCount: sentiment.Neutral);
     }
 
+    private async Task<NewsFeedSnapshot> FetchAlphaVantageAsync(CancellationToken cancellationToken)
+    {
+        var client = _httpClientFactory.CreateClient("AlphaVantageNews");
+        var query = new List<string>
+        {
+            "function=NEWS_SENTIMENT",
+            "sort=LATEST",
+            $"limit={Math.Clamp(_maxArticles * 4, 20, 1000)}",
+            $"time_from={DateTimeOffset.UtcNow.AddDays(-1).ToString("yyyyMMdd'T'HHmm", CultureInfo.InvariantCulture)}"
+        };
+        if (!string.IsNullOrWhiteSpace(_alphaVantageTickers))
+            query.Add($"tickers={Uri.EscapeDataString(_alphaVantageTickers)}");
+        if (!string.IsNullOrWhiteSpace(_alphaVantageTopics))
+            query.Add($"topics={Uri.EscapeDataString(_alphaVantageTopics)}");
+        query.Add($"apikey={Uri.EscapeDataString(_alphaVantageApiKey!)}");
+
+        using var response = await client.GetAsync($"?{string.Join('&', query)}", cancellationToken);
+        if (!response.IsSuccessStatusCode)
+            throw new HttpRequestException("Alpha Vantage returned a non-success status code.", null, response.StatusCode);
+
+        await using var body = await response.Content.ReadAsStreamAsync(cancellationToken);
+        using var document = await JsonDocument.ParseAsync(body, cancellationToken: cancellationToken);
+        var root = document.RootElement;
+        if (root.ValueKind != JsonValueKind.Object ||
+            root.TryGetProperty("Note", out _) ||
+            root.TryGetProperty("Information", out _) ||
+            root.TryGetProperty("Error Message", out _) ||
+            !root.TryGetProperty("feed", out var articleArray) ||
+            articleArray.ValueKind != JsonValueKind.Array)
+        {
+            throw new InvalidDataException("Alpha Vantage returned an unexpected news response.");
+        }
+
+        var now = DateTimeOffset.UtcNow;
+        var articles = articleArray.EnumerateArray()
+            .Select(ReadAlphaVantageArticle)
+            .Where(article => article is not null)
+            .Select(article => article!)
+            .Where(article => article.PublishedAtUtc <= now.AddMinutes(5) && article.PublishedAtUtc >= now.AddDays(-1))
+            .DistinctBy(article => article.Url, StringComparer.OrdinalIgnoreCase)
+            .OrderByDescending(article => article.PublishedAtUtc)
+            .Take(_maxArticles)
+            .ToArray();
+
+        var risk = CalculateRisk(articles, now);
+        var sentiment = CalculateSentiment(articles, now);
+        return new NewsFeedSnapshot(
+            Available: true,
+            Source: AlphaVantageSourceName,
+            UpdatedAtUtc: now,
+            RiskLevel: risk.Level,
+            RiskScore: risk.Score,
+            RiskSummary: risk.Summary,
+            IsStale: false,
+            Articles: articles,
+            Message: null,
+            SentimentLabel: sentiment.Label,
+            SentimentScore: sentiment.Score,
+            SentimentConfidence: sentiment.Confidence,
+            BullishCount: sentiment.Bullish,
+            BearishCount: sentiment.Bearish,
+            NeutralCount: sentiment.Neutral);
+    }
+
     private static NewsArticle? ReadArticle(JsonElement value)
     {
         var title = ReadString(value, "title");
@@ -293,6 +445,63 @@ public sealed class NewsFeedService
             title.Trim(), articleUri.ToString(), source.Trim(), publishedAt, impact.Label, impact.Tone,
             sentiment.Score, sentiment.Label, sentiment.Confidence, sentiment.Themes);
     }
+
+    private static NewsArticle? ReadAlphaVantageArticle(JsonElement value)
+    {
+        var title = ReadString(value, "title");
+        var url = ReadString(value, "url");
+        var date = ReadString(value, "time_published");
+        if (string.IsNullOrWhiteSpace(title) ||
+            !Uri.TryCreate(url, UriKind.Absolute, out var articleUri) ||
+            (articleUri.Scheme != Uri.UriSchemeHttp && articleUri.Scheme != Uri.UriSchemeHttps) ||
+            !TryReadAlphaVantageDate(date, out var publishedAt))
+        {
+            return null;
+        }
+
+        var source = ReadString(value, "source") ?? ReadString(value, "source_domain");
+        if (string.IsNullOrWhiteSpace(source))
+            source = articleUri.Host;
+
+        var impact = GetArticleImpact(title);
+        var providerSentiment = ReadAlphaVantageSentiment(value);
+        var titleAnalysis = AnalyzeGoldSentiment(title);
+        return new NewsArticle(
+            title.Trim(), articleUri.ToString(), source.Trim(), publishedAt, impact.Label, impact.Tone,
+            providerSentiment.Score, providerSentiment.Label, providerSentiment.Confidence, titleAnalysis.Themes);
+    }
+
+    private static (double Score, string Label, double Confidence) ReadAlphaVantageSentiment(JsonElement value)
+    {
+        var score = 0d;
+        if (value.TryGetProperty("overall_sentiment_score", out var scoreValue))
+        {
+            if (scoreValue.ValueKind == JsonValueKind.Number)
+                scoreValue.TryGetDouble(out score);
+            else if (scoreValue.ValueKind == JsonValueKind.String)
+                double.TryParse(scoreValue.GetString(), NumberStyles.Float, CultureInfo.InvariantCulture, out score);
+        }
+        score = double.IsFinite(score) ? Math.Clamp(score, -1, 1) : 0;
+
+        var providerLabel = ReadString(value, "overall_sentiment_label")?.ToLowerInvariant() ?? string.Empty;
+        var label = providerLabel.Contains("bullish", StringComparison.Ordinal)
+            ? "Възходящо"
+            : providerLabel.Contains("bearish", StringComparison.Ordinal)
+                ? "Низходящо"
+                : providerLabel.Contains("neutral", StringComparison.Ordinal)
+                    ? "Неутрално"
+                    : score >= 0.15 ? "Възходящо" : score <= -0.15 ? "Низходящо" : "Неутрално";
+        var confidence = Math.Clamp(0.35 + Math.Abs(score) * 0.5, 0.35, 0.85);
+        return (score, label, confidence);
+    }
+
+    private static bool TryReadAlphaVantageDate(string? value, out DateTimeOffset date) =>
+        DateTimeOffset.TryParseExact(
+            value,
+            ["yyyyMMdd'T'HHmmss", "yyyyMMdd'T'HHmm"],
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
+            out date);
 
     private static (double Score, string Label, double Confidence, IReadOnlyList<string> Themes) AnalyzeGoldSentiment(string title)
     {
@@ -474,6 +683,19 @@ public sealed class NewsFeedService
         InvalidDataException =>
             "GDELT отговори с неочаквана структура на новинарския feed.",
         _ => "GDELT новинарският feed не е достъпен."
+    };
+
+    private static string DescribeAlphaVantageFailure(Exception exception) => exception switch
+    {
+        HttpRequestException { StatusCode: { } statusCode } =>
+            $"Alpha Vantage върна HTTP {(int)statusCode} ({statusCode}). Проверете API ключа и достъпа до услугата.",
+        HttpRequestException =>
+            "Неуспешна мрежова връзка с www.alphavantage.co.",
+        TaskCanceledException =>
+            "Alpha Vantage не отговори в рамките на зададения мрежови timeout.",
+        JsonException or InvalidDataException =>
+            "Alpha Vantage върна неочакван отговор. Проверете ключа и достъпа до News & Sentiment API.",
+        _ => "Alpha Vantage News & Sentiment не е достъпен."
     };
 
     private static NewsFeedSnapshot? LoadPersistedCache(string path)

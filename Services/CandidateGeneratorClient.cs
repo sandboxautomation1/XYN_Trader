@@ -96,7 +96,8 @@ public sealed class CandidateGeneratorClient(HttpClient httpClient)
         IReadOnlyList<Candle> candles,
         bool runLearningCycle = true,
         CancellationToken cancellationToken = default,
-        string interval = "1h")
+        string interval = "1h",
+        int? completedBackfillDays = null)
     {
         var request = new LearningIngestRequest(
             "XAUUSD",
@@ -107,7 +108,8 @@ public sealed class CandidateGeneratorClient(HttpClient httpClient)
                 candle.High,
                 candle.Low,
                 candle.Close)).ToArray(),
-            runLearningCycle);
+            runLearningCycle,
+            completedBackfillDays);
 
         try
         {
@@ -353,7 +355,8 @@ public sealed class CandidateGeneratorClient(HttpClient httpClient)
         string Symbol,
         string Interval,
         IReadOnlyList<CandidateGeneratorCandle> Candles,
-        bool RunLearningCycle);
+        bool RunLearningCycle,
+        int? CompletedBackfillDays);
 
     private sealed record UserSignalJournalResponse(
         [property: JsonPropertyName("entry")] UserSignalJournalEntry? Entry);

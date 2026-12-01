@@ -12,9 +12,9 @@
 
 <section class="metric-grid" aria-label="Новинарски риск">
     <article class="metric-card"><div class="metric-label">ЕВРИСТИЧЕН РИСК</div><div class="metric-value"><i class="dot @RiskTone"></i> @(Feed is { Available: true } ? Feed.RiskLevel : "Недостъпен")</div><div class="metric-foot"><span>Не е икономически календар</span><span>@(Feed?.RiskScore ?? 0)/100</span></div></article>
-    <article class="metric-card"><div class="metric-label">РЕЛЕВАНТНИ ЗАГЛАВИЯ</div><div class="metric-value">@(Feed?.Articles.Count.ToString("00") ?? "—")</div><div class="metric-foot"><span>Прозорец: последните 24 часа</span><span>@NewsFeedService.SourceName</span></div></article>
+    <article class="metric-card"><div class="metric-label">РЕЛЕВАНТНИ ЗАГЛАВИЯ</div><div class="metric-value">@(Feed?.Articles.Count.ToString("00") ?? "—")</div><div class="metric-foot"><span>Прозорец: последните 24 часа</span><span>@(Feed?.Source ?? NewsFeedService.SourceName)</span></div></article>
     <article class="metric-card"><div class="metric-label">ПОСЛЕДНО ОБНОВЯВАНЕ</div><div class="metric-value">@(Feed?.UpdatedAtUtc?.ToString("HH:mm 'UTC'") ?? "—")</div><div class="metric-foot"><span>@(Feed?.IsStale == true ? "Запазен отговор · остарял" : "Автоматично обновяване")</span><span>на 5 минути</span></div></article>
-    <article class="metric-card"><div class="metric-label">SENTIMENT ЗА ЗЛАТО</div><div class="metric-value"><i class="dot @SentimentTone"></i> @(Feed?.SentimentLabel ?? "Неизвестен")</div><div class="metric-foot"><span>Оценка @(Feed?.SentimentScore.ToString("+0.00;-0.00;0.00") ?? "—")</span><span>увереност @(Feed?.SentimentConfidence.ToString("P0") ?? "—")</span></div></article>
+    <article class="metric-card"><div class="metric-label">@(IsAlphaVantageFeed ? "SENTIMENT ВЪВ FEED-А" : "SENTIMENT ЗА ЗЛАТО")</div><div class="metric-value"><i class="dot @SentimentTone"></i> @(Feed?.SentimentLabel ?? "Неизвестен")</div><div class="metric-foot"><span>Оценка @(Feed?.SentimentScore.ToString("+0.00;-0.00;0.00") ?? "—")</span><span>увереност @(Feed?.SentimentConfidence.ToString("P0") ?? "—")</span></div></article>
 </section>
 
 <section class="sentiment-panel" aria-label="Новинарски sentiment за златото">
@@ -22,7 +22,7 @@
     <div class="sentiment-meter" aria-label="Скала от низходящ към възходящ sentiment"><span class="sentiment-marker" style="left: @SentimentPosition%"></span></div>
     <div class="sentiment-meter-labels"><span>Низходящо</span><span>Неутрално</span><span>Възходящо</span></div>
     <div class="sentiment-counts"><span><b class="bullish-text">@Feed?.BullishCount</b> възходящи</span><span><b class="bearish-text">@Feed?.BearishCount</b> низходящи</span><span><b>@Feed?.NeutralCount</b> неутрални</span></div>
-    <p>Оценката съчетава посоката на фразите за златото, доходността, долара, лихвите и търсенето. Тя описва заглавията във feed-а; не е обучен NLP модел или прогноза за доходност.</p>
+    <p>@(IsAlphaVantageFeed ? "Оценката използва sentiment данните от Alpha Vantage News & Sentiment и времево претегляне. Тя описва подбраните новинарски статии; не е прогноза за доходност." : "Оценката съчетава посоката на фразите за златото, доходността, долара, лихвите и търсенето. Тя описва заглавията във feed-а; не е обучен NLP модел или прогноза за доходност.")</p>
 </section>
 
 <section class="market-status-panel @(Feed is { Available: true, IsStale: false } ? "market-connected" : Feed?.Available == true ? "market-stale" : "market-error")" role="status" aria-live="polite">
@@ -31,10 +31,10 @@
 </section>
 
 <section class="panel news-page-panel">
-    <div class="panel-header"><div><div class="panel-kicker">ПОСЛЕДНИ ЗАГЛАВИЯ</div><h2>Злато и макроикономика</h2></div><a href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer">За GDELT ↗</a></div>
+    <div class="panel-header"><div><div class="panel-kicker">ПОСЛЕДНИ ЗАГЛАВИЯ</div><h2>Злато и макроикономика</h2></div><a href="@SourceUrl" target="_blank" rel="noopener noreferrer">За @SourceLabel ↗</a></div>
     @if (Feed is not { Available: true })
     {
-        <div class="empty-state"><strong>@(IsRefreshing ? "Зареждане на новини…" : "Няма връзка с новинарския доставчик")</strong><span>@(Feed?.Message ?? "Изчакване на първия отговор от GDELT…")</span></div>
+        <div class="empty-state"><strong>@(IsRefreshing ? "Зареждане на новини…" : "Няма връзка с новинарския доставчик")</strong><span>@(Feed?.Message ?? "Изчакване на първия отговор от новинарския feed…")</span></div>
     }
     else if (Feed.Articles.Count == 0)
     {
@@ -68,6 +68,10 @@
     private readonly CancellationTokenSource _lifetime = new();
     private NewsFeedSnapshot? Feed { get; set; }
     private bool IsRefreshing { get; set; }
+
+    private bool IsAlphaVantageFeed => Feed?.Source == NewsFeedService.AlphaVantageSourceName;
+    private string SourceUrl => IsAlphaVantageFeed ? "https://www.alphavantage.co/" : "https://www.gdeltproject.org/";
+    private string SourceLabel => IsAlphaVantageFeed ? "Alpha Vantage" : "GDELT";
 
     private string RiskTone => Feed?.RiskLevel switch
     {

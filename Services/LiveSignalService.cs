@@ -7,12 +7,16 @@ public sealed class LiveSignalService(
     CandidateGeneratorClient generator)
 {
     private const int MinimumClosedCandles = 100;
+    private const int FeatureWarmupCandles = 2000;
     private static readonly TimeSpan MaximumCandleAge = TimeSpan.FromHours(4);
 
     public async Task<CandidateGenerationResult> GetCandidatesAsync(
         CancellationToken cancellationToken = default)
     {
-        var market = await marketProvider.GetSnapshotAsync("H1", cancellationToken);
+        var market = await marketProvider.GetSignalSnapshotAsync(
+            "H1",
+            FeatureWarmupCandles,
+            cancellationToken);
         return await GenerateFromSnapshotAsync(market, cancellationToken);
     }
 

@@ -4,6 +4,7 @@
 @inject LiveSignalService SignalService
 @inject CandidateGeneratorClient LearningClient
 @inject Mt5MarketDataProvider Mt5
+@inject IConfiguration Configuration
 
 <PageTitle>Сигнали — XYN Trader</PageTitle>
 
@@ -83,6 +84,7 @@
                 var probability = signal.ModelProbabilityPositiveOutcome is { } modelProbability
                     ? Math.Clamp(modelProbability * 100d, 0d, 100d)
                     : (double?)null;
+                var expectedValue = GetExpectedValue(signal, riskResult);
 
                 <article class="signal-card">
                     <div class="signal-card-header">
@@ -141,6 +143,39 @@
                                 <span>@(Generation?.ModelStatus == "policy_mismatch" ? $"Policy не съвпада · {signal.HorizonHours}h" : $"Няма AI оценка · {signal.HorizonHours}h")</span>
                             }
                         </div>
+                    </div>
+
+                    <div class="signal-expected-value">
+                        <small>ОЧАКВАНА ДОХОДНОСТ · R-MULTIPLE</small>
+                        @if (expectedValue is { } ev)
+                        {
+                            <strong>Брутна @FormatSignedR(ev.GrossR)</strong>
+                            @if (RiskCalculation?.Calculation is { } evAccount && ev.GrossMoney is { } grossMoney)
+                            {
+                                <span>Моделът оценява @FormatSignedMoney(grossMoney, evAccount.AccountCurrency) за @evAccount.PnlLots.ToString("0.##") lot.</span>
+                            }
+                            @if (ev.NetR is { } netR && ev.NetMoney is { } netMoney && RiskCalculation?.Calculation is { } netAccount)
+                            {
+                                <span class="signal-expected-net">Нетна оценка: @FormatSignedR(netR) · @FormatSignedMoney(netMoney, netAccount.AccountCurrency)</span>
+                            }
+                            else
+                            {
+                                <span class="signal-expected-cost-note">Нетна стойност няма без актуален spread от MT5 и зададени round-trip комисиона и slippage в TradingCosts.</span>
+                            }
+                            @if (ev.ExpectedDurationHours is { } expectedDuration)
+                            {
+                                <span>Очаквана продължителност: @expectedDuration.ToString("0.0") ч. · @ExpectedValueMethodLabel(signal.ModelExpectedValueMethod)</span>
+                            }
+                        }
+                        else
+                        {
+                            <strong>Няма R прогноза</strong>
+                            <span>Активният артефакт оценява само TP1 преди SL. Нужен е модел с return_r, който превъзхожда базовата оценка.</span>
+                            @if (signal.ModelExpectedDurationHours is { } durationOnly)
+                            {
+                                <span>Очаквана продължителност: @durationOnly.ToString("0.0") ч.</span>
+                            }
+                        }
                     </div>
 
                     <div class="signal-pnl-summary">
@@ -374,6 +409,10 @@
                     {
                         <p>Калибрация: @(horizon.Value.IsCalibrated ? CalibrationMethodLabel(horizon.Value.CalibrationMethod) : "недостигнат минимум данни") · @horizon.Value.CalibrationRows OOF реда · Brier @horizon.Value.RawHoldoutBrierScore.Value.ToString("0.000") → @horizon.Value.HoldoutBrierScore?.ToString("0.000") · ECE @horizon.Value.HoldoutExpectedCalibrationError?.ToString("0.000")</p>
                     }
+                    @if (horizon.Value.HoldoutReturnBaselineRmseR is { } returnBaselineRmse)
+                    {
+                        <p>R RMSE на holdout: регресия @horizon.Value.HoldoutReturnRmseR?.ToString("0.000") R · p×R @horizon.Value.HoldoutFormulaEvRmseR?.ToString("0.000") R · база @returnBaselineRmse.ToString("0.000") R</p>
+                    }
                     <small>@horizon.Value.Message</small>
                     @if (!string.IsNullOrWhiteSpace(horizon.Value.ModelVersion))
                     {
@@ -400,7 +439,18 @@
                     <div class="candidate-activation-copy">
                         <span class="candidate-activation-kicker">НАЙ-ДОБЪР ДОПУСТИМ КАНДИДАТ · @recommended.Horizon</span>
                         <strong>@recommended.Horizon · @recommended.ModelVersion</strong>
-                        <small>AUC @recommended.HoldoutAuc.ToString("0.000") · Brier @recommended.HoldoutBrierScore.ToString("0.000") / база @recommended.BaselineBrierScore.ToString("0.000") · Brier Skill @recommended.BrierSkillScore.ToString("P1")</small>
+                        <dl class="candidate-metrics" aria-label="Метрики на обучен кандидат">
+                            <div><dt>Holdout AUC</dt><dd>@MetricValue(recommended.HoldoutAuc)</dd></div>
+                            <div><dt>Holdout Brier score</dt><dd>@MetricValue(recommended.HoldoutBrierScore)</dd></div>
+                            <div><dt>Expected Calibration Error</dt><dd>@MetricValue(recommended.HoldoutExpectedCalibrationError)</dd></div>
+                            <div><dt>Raw Brier Score</dt><dd>@RawBrierScoreValue(recommended.RawHoldoutBrierScore)</dd></div>
+                            <div><dt>Calibration Rows</dt><dd>@(recommended.CalibrationRows?.ToString() ?? "—")</dd></div>
+                            <div><dt>Expected R RMSE</dt><dd>@MetricValue(recommended.ExpectedValueHoldoutRmseR) R</dd></div>
+                            <div><dt>R Baseline RMSE</dt><dd>@MetricValue(recommended.HoldoutReturnBaselineRmseR) R</dd></div>
+                            <div><dt>Expected R²</dt><dd>@MetricValue(recommended.ExpectedValueHoldoutR2)</dd></div>
+                        </dl>
+                        <small>Метод за очаквана доходност: @ExpectedValueMethodLabel(recommended.ExpectedValueMethod)</small>
+                        <small>Базов Brier @recommended.BaselineBrierScore.ToString("0.000") · Brier Skill @recommended.BrierSkillScore.ToString("P1")</small>
                         <small>@recommended.MaturedLabels узрели етикета · @(recommended.IsCalibrated ? CalibrationMethodLabel(recommended.CalibrationMethod) : "без калибрация")</small>
                         <span>Избран е сред запазените кандидати за този хоризонт по Brier Skill и AUC. Активирането сменя само модела за този хоризонт.</span>
                     </div>
@@ -487,6 +537,17 @@
                 : Array.Empty<LearningCandidateRecommendation>();
         }
     }
+
+    private static string MetricValue(double? value) => value?.ToString("0.000") ?? "—";
+
+    private static string ExpectedValueMethodLabel(string? method) => method switch
+    {
+        "return_r_regression" => "регресия на реализиран R",
+        "probability_class_means" => "вероятност × среден R по клас",
+        _ => "няма валидиран модел",
+    };
+
+    private static string RawBrierScoreValue(double? value) => value?.ToString("0.000000") ?? "—";
 
     private IReadOnlyList<UserSignalJournalEntry> SavedJournalEntries =>
         UserProfile?.Profile?.SignalJournal ?? [];
@@ -640,6 +701,59 @@
 
     private SignalRiskCalculatorItem? GetRiskResult(string signalId) =>
         RiskCalculation?.Calculation?.Results.FirstOrDefault(result => result.SignalId == signalId);
+
+    private ExpectedValueSummary? GetExpectedValue(
+        GeneratedSignalCandidate signal,
+        SignalRiskCalculatorItem? risk)
+    {
+        if (signal.ModelExpectedValueGrossR is not { } expectedValueR || !double.IsFinite(expectedValueR))
+            return null;
+
+        var grossR = (decimal)expectedValueR;
+        var riskPrice = Math.Abs(GetEntryPrice(signal) - signal.StopLoss);
+        var riskCash = risk?.StopLossPnl is { } stopLossPnl ? Math.Abs(stopLossPnl) : (decimal?)null;
+        var grossMoney = riskCash is { } grossRisk ? grossR * grossRisk : (decimal?)null;
+        var commissionPerLot = ReadTradingCost("TradingCosts:RoundTripCommissionPerLot");
+        var slippagePerSide = ReadTradingCost("TradingCosts:SlippagePricePerSide");
+        var liveTick = LiveQuote is { Available: true, Freshness: MarketFreshness.Fresh, Tick: { } tick }
+            ? tick
+            : null;
+
+        if (commissionPerLot is null || slippagePerSide is null || liveTick is null ||
+            riskPrice <= 0m || riskCash is not { } riskAmount || riskAmount <= 0m ||
+            RiskCalculation?.Calculation is not { } calculation ||
+            liveTick.Ask <= 0m || liveTick.Bid <= 0m || liveTick.Ask < liveTick.Bid)
+        {
+            return new ExpectedValueSummary(
+                grossR,
+                grossMoney,
+                null,
+                null,
+                signal.ModelExpectedDurationHours);
+        }
+
+        var spreadPrice = liveTick.Ask - liveTick.Bid;
+        var priceCostsR = (spreadPrice + 2m * slippagePerSide.Value) / riskPrice;
+        var commissionR = commissionPerLot.Value * calculation.PnlLots / riskAmount;
+        var netR = grossR - priceCostsR - commissionR;
+        return new ExpectedValueSummary(
+            grossR,
+            grossMoney,
+            netR,
+            netR * riskAmount,
+            signal.ModelExpectedDurationHours);
+    }
+
+    private decimal? ReadTradingCost(string key)
+    {
+        var configuredValue = Configuration[key];
+        return decimal.TryParse(configuredValue, NumberStyles.Number, CultureInfo.InvariantCulture, out var value) && value >= 0m
+            ? value
+            : null;
+    }
+
+    private static string FormatSignedR(decimal value) =>
+        $"{(value > 0m ? "+" : value < 0m ? "−" : "")}{Math.Abs(value).ToString("0.00")} R";
 
     private static string FormatSignedMoney(decimal? amount, string currency) => amount is not { } value
         ? "—"
@@ -900,6 +1014,13 @@
         _lifetime.Dispose();
         return ValueTask.CompletedTask;
     }
+
+    private sealed record ExpectedValueSummary(
+        decimal GrossR,
+        decimal? GrossMoney,
+        decimal? NetR,
+        decimal? NetMoney,
+        double? ExpectedDurationHours);
 
     private async Task ActivateBestCandidateAsync(string horizon)
     {

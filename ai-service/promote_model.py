@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import shutil
 from datetime import datetime, timezone
@@ -67,6 +68,25 @@ def promote(
         raise ValueError(
             f"Holdout Brier score {float(brier):.4f} exceeds the approved maximum {maximum_brier:.4f}."
         )
+    expected_value_method = candidate.get("expected_value_method")
+    try:
+        expected_value_rmse = float(candidate["expected_value_holdout_rmse_r"])
+        expected_value_baseline_rmse = float(candidate["holdout_return_baseline_rmse_r"])
+    except (KeyError, TypeError, ValueError):
+        raise ValueError("A validated expected-R estimate is required before promotion.") from None
+    if (
+        expected_value_method not in {"return_r_regression", "probability_class_means"}
+        or not math.isfinite(expected_value_rmse)
+        or not math.isfinite(expected_value_baseline_rmse)
+        or expected_value_rmse < 0
+        or expected_value_baseline_rmse <= 0
+    ):
+        raise ValueError("Candidate has no valid expected-R model and holdout metrics.")
+    if expected_value_rmse >= expected_value_baseline_rmse:
+        raise ValueError(
+            f"Expected-R holdout RMSE {expected_value_rmse:.4f} R does not beat the "
+            f"constant-return baseline {expected_value_baseline_rmse:.4f} R."
+        )
     if destination.exists() and not replace_existing:
         raise FileExistsError("An active model already exists; pass --replace only after reviewing the replacement.")
 
@@ -85,6 +105,7 @@ def promote(
     candidate["promotion_thresholds"] = {
         "minimum_holdout_auc": minimum_auc,
         "maximum_holdout_brier_score": maximum_brier,
+        "expected_value_maximum_rmse_r": expected_value_baseline_rmse,
     }
     temporary_path = destination.with_suffix(destination.suffix + ".tmp")
     joblib.dump(candidate, temporary_path)
@@ -106,6 +127,9 @@ def promote(
         "holdout_auc": float(auc),
         "maximum_holdout_brier_score": maximum_brier,
         "holdout_brier_score": float(brier),
+        "expected_value_method": expected_value_method,
+        "expected_value_holdout_rmse_r": expected_value_rmse,
+        "holdout_return_baseline_rmse_r": expected_value_baseline_rmse,
         "dataset_sha256": candidate.get("dataset_sha256"),
         "candidate_artifact": str(candidate_path),
         "active_artifact": str(destination),

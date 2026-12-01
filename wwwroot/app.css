@@ -1635,6 +1635,7 @@ p {
     padding: 3px 5px;
     border-radius: 3px;
     font: 7px var(--mono);
+    font-weight: bold;
     letter-spacing: 0.04em;
     white-space: nowrap;
 }
@@ -1670,7 +1671,7 @@ p {
     }
 
     .status.closed_tp {
-        color: #bfe887;
+        color: #fbfff3;
         border: 1px solid #3a4b2e;
         background: #242e1e;
     }
@@ -1684,7 +1685,7 @@ p {
     .status.expired {
         color: #a2a69b;
         border: 1px solid #3a3d37;
-        background: #252722;
+        background: #747a6f;
     }
 
 .model-note {
@@ -2084,6 +2085,32 @@ p {
     color: #979d8c;
     font-size: 8px;
     line-height: 1.45;
+}
+
+.candidate-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 5px;
+    margin: 3px 0;
+}
+
+.candidate-metrics > div {
+    min-width: 0;
+    padding: 6px;
+    border: 1px solid #30372a;
+    border-radius: 4px;
+}
+
+.candidate-metrics dt {
+    color: #8d9580;
+    font: 7px var(--mono);
+    line-height: 1.35;
+}
+
+.candidate-metrics dd {
+    margin: 4px 0 0;
+    color: #d3ddc2;
+    font: 10px var(--mono);
 }
 
 .candidate-activation-controls {
@@ -3416,6 +3443,40 @@ p {
     background: #151713;
 }
 
+.signal-expected-value {
+    display: grid;
+    gap: 5px;
+    margin-top: 10px;
+    padding: 10px;
+    border: 1px solid #2b3028;
+    border-radius: 5px;
+    background: #151713;
+}
+
+.signal-expected-value > small {
+    color: #808779;
+    font: 7px var(--mono);
+    letter-spacing: .06em;
+}
+
+.signal-expected-value > strong {
+    color: #dce0d4;
+    font: 14px var(--mono);
+}
+
+.signal-expected-value > span {
+    color: #858b7d;
+    font: 8px/1.45 var(--mono);
+}
+
+.signal-expected-value > .signal-expected-net {
+    color: #b7cf91;
+}
+
+.signal-expected-value > .signal-expected-cost-note {
+    color: #b59666;
+}
+
 .signal-metric > strong {
     color: #dce0d4;
     font: 14px var(--mono);
@@ -3969,6 +4030,8 @@ body {
 .signal-level small,
 .signal-metric small,
 .signal-metric > span,
+.signal-expected-value > span,
+.signal-expected-value > small,
 .signal-pnl-heading small,
 .signal-pnl-summary > span small,
 .signal-pnl-summary > small:last-child,
@@ -4010,6 +4073,7 @@ body {
 .signal-entry-zone strong,
 .signal-level strong,
 .signal-metric > strong,
+.signal-expected-value > strong,
 .signal-pnl-heading strong,
 .signal-pnl-summary > span strong,
 .scenario-card h3,
@@ -4044,6 +4108,7 @@ body {
 .signal-entry,
 .signal-level,
 .signal-metric,
+.signal-expected-value,
 .signal-pnl-summary,
 .signal-disclosure,
 .signal-order-form,
@@ -4070,13 +4135,13 @@ body {
 .signal-row,
 .indicator-panel,
 .stat-card {
-    background: #ffffff !important;
+    background: #ffffff00 !important;
     border-color: #dfe6dc !important;
     color: #29372c !important;
     box-shadow: 0 5px 18px #31452b08;
 }
 
-:is(.connection-pill, .demo-banner, .live-quote-strip, .live-entry-alert, .market-status-panel, .metric-card, .panel, .market-chart-unavailable, .position-card, .position-protection-editor, .position-limit-editor, .stat-card, .signal-card, .signal-entry, .signal-level, .signal-metric, .signal-pnl-summary, .signal-disclosure, .signal-order-form, .signal-factor-group, .signal-factor-group li, .scenario-card, .scenario-levels > div, .prediction-card, .generated-signal-fields > div, .sentiment-panel, .news-page-item, .news-item, .calendar-event, .calendar-day, .saved-journal-entry, .learning-horizon, .candidate-activation-card, .user-profile-panel, .saved-journal-panel, .context-score, .signal-row, .indicator-panel) :is(h1, h2, h3, h4, strong, b, span, small, p, label, time, dt, dd, summary, a) {
+:is(.connection-pill, .demo-banner, .live-quote-strip, .live-entry-alert, .market-status-panel, .metric-card, .panel, .market-chart-unavailable, .position-card, .position-protection-editor, .position-limit-editor, .stat-card, .signal-card, .signal-entry, .signal-level, .signal-metric, .signal-expected-value, .signal-pnl-summary, .signal-disclosure, .signal-order-form, .signal-factor-group, .signal-factor-group li, .scenario-card, .scenario-levels > div, .prediction-card, .generated-signal-fields > div, .sentiment-panel, .news-page-item, .news-item, .calendar-event, .calendar-day, .saved-journal-entry, .learning-horizon, .candidate-activation-card, .user-profile-panel, .saved-journal-panel, .context-score, .signal-row, .indicator-panel) :is(h1, h2, h3, h4, strong, b, span, small, p, label, time, dt, dd, summary, a) {
     color: #29372c !important;
 }
 
@@ -4174,7 +4239,7 @@ body {
 .status.triggered,
 .status.closed_tp,
 .status.active {
-    background: #edf5e8 !important;
+    background: #edf5e8;
     color: #286c42 !important;
 }
 
@@ -4415,6 +4480,10 @@ body {
 
     .signal-metric {
         min-height: 70px;
+        padding: 8px;
+    }
+
+    .signal-expected-value {
         padding: 8px;
     }
 
