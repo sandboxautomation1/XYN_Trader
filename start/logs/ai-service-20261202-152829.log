@@ -1,0 +1,220 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261202152829
+Username: DESKTOP-ADBRT2P\KamboJah
+RunAs User: DESKTOP-ADBRT2P\KamboJah
+Configuration Name: 
+Machine: DESKTOP-ADBRT2P (Microsoft Windows NT 10.0.26300.0)
+Host Application: powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start-ai-service.ps1
+Process ID: 7388
+PSVersion: 5.1.26100.9818
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9818
+BuildVersion: 10.0.26100.9818
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is E:\Projects_MT5\XYN_Trader\start\logs\ai-service-20261202-152829.log
+Checked 7 packages in 1.29s
+INFO:     Started server process [2368]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8001 (Press CTRL+C to quit)
+INFO:     127.0.0.1:63724 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'alias' attribute with value 'symbol' was provided to the `Field()` function, which has no effect in the context it was used. 'alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'validation_alias' attribute with value 'symbol' was provided to the `Field()` function, which has no effect in the context it was used. 'validation_alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'serialization_alias' attribute with value 'symbol' was provided to the `Field()` function, which has no effect in the context it was used. 'serialization_alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'alias' attribute with value 'interval' was provided to the `Field()` function, which has no effect in the context it was used. 'alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'validation_alias' attribute with value 'interval' was provided to the `Field()` function, which has no effect in the context it was used. 'validation_alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'serialization_alias' attribute with value 'interval' was provided to the `Field()` function, which has no effect in the context it was used. 'serialization_alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'alias' attribute with value 'candles' was provided to the `Field()` function, which has no effect in the context it was used. 'alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'validation_alias' attribute with value 'candles' was provided to the `Field()` function, which has no effect in the context it was used. 'validation_alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'serialization_alias' attribute with value 'candles' was provided to the `Field()` function, which has no effect in the context it was used. 'serialization_alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'alias' attribute with value 'runLearningCycle' was provided to the `Field()` function, which has no effect in the context it was used. 'alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'validation_alias' attribute with value 'runLearningCycle' was provided to the `Field()` function, which has no effect in the context it was used. 'validation_alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'serialization_alias' attribute with value 'runLearningCycle' was provided to the `Field()` function, which has no effect in the context it was used. 'serialization_alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'alias' attribute with value 'completedBackfillDays' was provided to the `Field()` function, which has no effect in the context it was used. 'alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'validation_alias' attribute with value 'completedBackfillDays' was provided to the `Field()` function, which has no effect in the context it was used. 'validation_alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'serialization_alias' attribute with value 'completedBackfillDays' was provided to the `Field()` function, which has no effect in the context it was used. 'serialization_alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+INFO:     127.0.0.1:63724 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63724 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\joblib\externals\loky\backend\context.py:136: UserWarning: Could not find the number of physical cores for the following reason:
+[WinError 2] The system cannot find the file specified
+Returning the number of logical cores instead. You can silence this warning by setting LOKY_MAX_CPU_COUNT to the number of cores you want to use.
+  warnings.warn(
+  File "E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\joblib\externals\loky\backend\context.py", line 257, in _count_physical_cores
+    cpu_info = subprocess.run(
+        "wmic CPU Get NumberOfCores /Format:csv".split(),
+        capture_output=True,
+        text=True,
+    )
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\subprocess.py", line 1554, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                       ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+                             # no special security
+                             ^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+                             cwd,
+                             ^^^^
+                             startupinfo)
+                             ^^^^^^^^^^^^
+E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'alias' attribute with value 'symbol' was provided to the `Field()` function, which has no effect in the context it was used. 'alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'validation_alias' attribute with value 'symbol' was provided to the `Field()` function, which has no effect in the context it was used. 'validation_alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'serialization_alias' attribute with value 'symbol' was provided to the `Field()` function, which has no effect in the context it was used. 'serialization_alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'alias' attribute with value 'interval' was provided to the `Field()` function, which has no effect in the context it was used. 'alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'validation_alias' attribute with value 'interval' was provided to the `Field()` function, which has no effect in the context it was used. 'validation_alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'serialization_alias' attribute with value 'interval' was provided to the `Field()` function, which has no effect in the context it was used. 'serialization_alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'alias' attribute with value 'candles' was provided to the `Field()` function, which has no effect in the context it was used. 'alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'validation_alias' attribute with value 'candles' was provided to the `Field()` function, which has no effect in the context it was used. 'validation_alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+E:\Projects_MT5\XYN_Trader\ai-service\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'serialization_alias' attribute with value 'candles' was provided to the `Field()` function, which has no effect in the context it was used. 'serialization_alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+INFO:     127.0.0.1:49720 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57491 - "GET /api/v1/user/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57490 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64801 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64393 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64393 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53836 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53848 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53094 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49781 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49781 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49781 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49316 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49316 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49316 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57250 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57250 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55113 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55113 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55113 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60741 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60741 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60741 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58360 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58360 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58360 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60575 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60575 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60575 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60290 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60290 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60290 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49162 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49162 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49162 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56475 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56475 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56475 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63127 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63127 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55191 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54440 - "GET /api/v1/user/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54439 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54441 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56350 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56350 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56350 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59863 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59863 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59863 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62637 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59370 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49673 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49673 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49673 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52566 - "GET /api/v1/user/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52565 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62518 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50553 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63621 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60959 - "GET /api/v1/user/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50553 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63621 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59810 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62945 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62803 - "GET /api/v1/user/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62802 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62805 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50108 - "GET /api/v1/user/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50109 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62805 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65119 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50196 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58130 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58130 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58130 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52258 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52258 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62036 - "GET /api/v1/user/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62035 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62037 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58148 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58148 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58148 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59344 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59344 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59344 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62427 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62534 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55479 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55479 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55479 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64536 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64536 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64536 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63200 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63200 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63200 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51469 - "GET /api/v1/user/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51470 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51471 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58806 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58806 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58806 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50292 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50292 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59470 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59470 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59470 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65069 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65069 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65069 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK

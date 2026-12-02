@@ -1,0 +1,1557 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261201173245
+Username: DESKTOP-ADBRT2P\KamboJah
+RunAs User: DESKTOP-ADBRT2P\KamboJah
+Configuration Name: 
+Machine: DESKTOP-ADBRT2P (Microsoft Windows NT 10.0.26300.0)
+Host Application: powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start-mt5-bridge.ps1
+Process ID: 4428
+PSVersion: 5.1.26100.9818
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9818
+BuildVersion: 10.0.26100.9818
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is E:\Projects_MT5\XYN_Trader\start\logs\mt5-bridge-20261201-173245.log
+PS>TerminatingError(Invoke-RestMethod): "The operation has timed out."
+PS>TerminatingError(Get-NetTCPConnection): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: No matching MSFT_NetTCPConnection objects found by CIM query for instances of the ROOT/StandardCimv2/MSFT_NetTCPConnection class on the  CIM server: SELECT * FROM MSFT_NetTCPConnection  WHERE ((LocalPort = 8000)) AND ((State = 2)). Verify query parameters and retry."
+Resolved 83 packages in 6ms
+Checked 79 packages in 498ms
+INFO:     Started server process [12460]
+INFO:     Waiting for application startup.
+INFO:mt5_bridge.mt5_handler:MT5 initialized successfully
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+UTC conversion enabled (Server Time -> UTC)
+INFO:     127.0.0.1:58128 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58129 - "GET /positions HTTP/1.1" 200 OK
+INFO:mt5_bridge.mt5_handler:Server timezone offset estimated: 7200s (using XAUUSD, raw_diff=7197.5s)
+WARNING:mt5_bridge.mt5_handler:Close position failed: filling=default 10030 \u3067\u5931\u6557: Unsupported filling mode
+INFO:mt5_bridge.mt5_handler:Position 2468106066 closed successfully (filling=1)
+INFO:     127.0.0.1:58129 - "POST /close HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58129 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58129 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58128 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59953 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59952 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59953 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59953 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58128 - "GET /rates/XAUUSD?timeframe=M5&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58128 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58128 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59953 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59953 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59953 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58128 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58128 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58128 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58128 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51081 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51081 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58128 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58128 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51081 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51092 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51094 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51093 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58128 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+INFO:     127.0.0.1:51094 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:51095 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+INFO:     127.0.0.1:51081 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+INFO:     127.0.0.1:51093 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+INFO:     127.0.0.1:51096 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51098 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:51092 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51097 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51099 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:51097 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51097 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51098 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51099 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51097 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51097 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51099 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51097 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51098 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51099 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51092 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51096 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51093 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51097 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+INFO:     127.0.0.1:51094 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+INFO:     127.0.0.1:51092 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:51098 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51096 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:51095 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51081 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51099 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58128 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:58128 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58128 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58128 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58128 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58128 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58128 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51099 - "GET /rates/XAUUSD?timeframe=H1&count=2000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58128 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51099 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51099 - "POST /signal-calculator HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51099 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51099 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51099 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51099 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51099 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51099 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51099 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51099 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57095 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57095 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57095 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57098 - "GET /rates/XAUUSD?timeframe=H1&count=2000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57098 - "POST /signal-calculator HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57098 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57098 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57098 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57095 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64867 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64868 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57098 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64869 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57095 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64870 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+INFO:     127.0.0.1:64871 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64868 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:64867 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+INFO:     127.0.0.1:57098 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:64872 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64869 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:64873 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:64873 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57098 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64872 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64869 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64867 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+INFO:     127.0.0.1:57098 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+INFO:     127.0.0.1:64871 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+INFO:     127.0.0.1:57095 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:54157 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:64868 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64873 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64869 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64872 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64867 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64870 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53225 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53224 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53226 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53228 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53227 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+INFO:     127.0.0.1:53225 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:53229 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+INFO:     127.0.0.1:53226 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+INFO:     127.0.0.1:53233 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:53225 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53224 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53228 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53227 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53231 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53232 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62590 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62589 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62592 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62593 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+INFO:     127.0.0.1:62591 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62589 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:62590 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+INFO:     127.0.0.1:62592 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62595 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62597 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:62594 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62593 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62591 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62598 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:62596 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50489 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50488 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50487 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50491 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50490 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50489 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+INFO:     127.0.0.1:50488 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+INFO:     127.0.0.1:50487 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:50492 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50494 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+INFO:     127.0.0.1:50495 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:50490 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50491 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50496 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50493 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58397 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58398 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58401 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58400 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58399 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+INFO:     127.0.0.1:58402 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:58397 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58403 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:58398 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+INFO:     127.0.0.1:58405 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+INFO:     127.0.0.1:58401 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58406 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:58399 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58400 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58404 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51871 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51872 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51874 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51870 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51873 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+INFO:     127.0.0.1:51871 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:51872 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+INFO:     127.0.0.1:51875 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51874 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51879 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:51873 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51876 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51878 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:51870 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51877 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64213 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64215 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64214 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64216 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+INFO:     127.0.0.1:64217 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64215 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:64213 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+INFO:     127.0.0.1:64214 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+INFO:     127.0.0.1:64220 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+INFO:     127.0.0.1:64216 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:64221 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:64218 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64219 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64215 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64217 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64219 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64221 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64215 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64217 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64218 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+INFO:     127.0.0.1:64215 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+INFO:     127.0.0.1:64217 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:64218 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:64222 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:64219 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64216 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64220 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64221 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64213 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64214 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51157 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51158 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51160 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51161 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51159 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+INFO:     127.0.0.1:51158 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51160 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51163 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:51157 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+INFO:     127.0.0.1:51161 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:51164 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:51159 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:51162 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51166 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51164 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51162 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51166 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51159 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+INFO:     127.0.0.1:51161 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:51164 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+INFO:     127.0.0.1:51159 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:51158 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:51166 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51163 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51160 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51162 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51157 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57746 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57744 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57745 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57747 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57748 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+INFO:     127.0.0.1:57748 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+INFO:     127.0.0.1:57747 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:57746 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57751 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:57744 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57745 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57750 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:57749 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57752 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57753 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57750 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57752 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57749 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57745 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57753 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+INFO:     127.0.0.1:57750 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:57752 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:57749 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:57746 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:57744 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57753 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57751 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57745 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57747 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57748 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49937 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49940 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49941 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49944 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49943 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+INFO:     127.0.0.1:49937 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+INFO:     127.0.0.1:49941 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+INFO:     127.0.0.1:49945 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49940 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:49944 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+INFO:     127.0.0.1:49948 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:49946 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49943 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49947 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49949 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59580 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59579 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+INFO:     127.0.0.1:59581 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59582 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59580 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:59579 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:59583 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+INFO:     127.0.0.1:59581 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:59582 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:59585 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59584 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59580 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59583 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59579 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59586 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64723 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64724 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64722 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64726 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64725 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+INFO:     127.0.0.1:64723 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64726 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+INFO:     127.0.0.1:64727 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64725 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:64724 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64722 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+INFO:     127.0.0.1:64730 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:64731 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:64729 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64728 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64722 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64728 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64729 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64731 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+INFO:     127.0.0.1:64730 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64722 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:64724 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+INFO:     127.0.0.1:64730 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:64723 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:64725 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64727 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64728 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64726 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64729 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64731 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52659 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52657 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52657 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64731 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64728 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52659 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52657 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52657 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64730 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64725 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64723 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64731 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+INFO:     127.0.0.1:64724 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+INFO:     127.0.0.1:64730 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:64722 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+INFO:     127.0.0.1:61890 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:64723 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64725 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64724 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:61887 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61888 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64731 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61889 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52659 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52657 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52657 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52657 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52659 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52657 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52657 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52659 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52659 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52659 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52659 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52657 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57148 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57149 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57150 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57152 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57151 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+INFO:     127.0.0.1:57149 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:57148 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+INFO:     127.0.0.1:57155 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:57154 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+INFO:     127.0.0.1:57152 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:57150 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57157 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:57158 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57156 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57151 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52657 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52659 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52659 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52659 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52659 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52657 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52657 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52659 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52657 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52657 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52657 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /rates/XAUUSD?timeframe=H1&count=2000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "POST /signal-calculator HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63182 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63183 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63184 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63185 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+INFO:     127.0.0.1:63186 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:63184 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+INFO:     127.0.0.1:63187 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+INFO:     127.0.0.1:63182 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63188 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:63185 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63189 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63192 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63183 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63192 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63183 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63192 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63189 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63185 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63183 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63188 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+INFO:     127.0.0.1:63185 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:63187 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63189 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63182 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63192 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+INFO:     127.0.0.1:63188 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:63189 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:63192 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:63187 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63182 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64131 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64131 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64132 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64132 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64132 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64131 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64131 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64131 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64131 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64131 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64131 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64131 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53869 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53869 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64131 - "GET /rates/XAUUSD?timeframe=M5&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53869 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53869 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53869 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53869 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53869 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53869 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53869 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53869 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53869 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53869 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53869 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53869 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53869 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53869 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53869 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53869 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53869 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53869 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53869 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53869 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53869 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53869 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53869 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61099 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61100 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61099 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61099 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64175 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64174 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61099 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64509 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64511 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64512 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64510 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64508 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+INFO:     127.0.0.1:64511 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+INFO:     127.0.0.1:64512 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+INFO:     127.0.0.1:64514 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:64509 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64515 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:64513 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64510 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64516 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64508 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64517 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50515 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50514 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50514 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50515 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50514 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50515 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50514 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50515 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53107 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53106 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53108 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53110 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53109 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+INFO:     127.0.0.1:53107 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+INFO:     127.0.0.1:53110 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:53108 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+INFO:     127.0.0.1:53106 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53114 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:53112 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53113 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:53111 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53109 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53115 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50515 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50514 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50514 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50515 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50515 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50514 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50514 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50515 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61162 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61163 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61165 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61164 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61166 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+INFO:     127.0.0.1:61164 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+INFO:     127.0.0.1:61169 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+INFO:     127.0.0.1:61168 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:61163 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61162 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61170 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:61165 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61167 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61166 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61171 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50515 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50514 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50514 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50515 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50514 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50515 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50515 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59834 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59836 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50514 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59838 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59835 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59837 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+INFO:     127.0.0.1:59834 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+INFO:     127.0.0.1:59836 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59835 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+INFO:     127.0.0.1:59838 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:59842 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:59839 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59840 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59841 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:59837 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57392 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50514 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50515 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61101 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57274 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57274 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57275 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57275 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57274 - "GET /rates/XAUUSD?timeframe=M5&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57275 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57274 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57275 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57274 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57274 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57275 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57274 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57275 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57582 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57583 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+INFO:     127.0.0.1:57274 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+INFO:     127.0.0.1:57583 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57582 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57275 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+INFO:     127.0.0.1:57584 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:57585 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:57586 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:57587 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57588 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57587 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57586 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57588 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57588 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57587 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57584 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57586 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57588 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57587 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57585 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for US10Y
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for US10Y
+INFO:     127.0.0.1:57584 - "GET /tick/US10Y HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:57275 - "GET /rates/US10Y?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+ERROR:mt5_bridge.mt5_handler:Failed to get rates for DXY
+ERROR:mt5_bridge.mt5_handler:Failed to get tick for DXY
+INFO:     127.0.0.1:57274 - "GET /rates/DXY?timeframe=H1&count=300 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:57587 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57586 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57582 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57585 - "GET /tick/DXY HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:57588 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57583 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57582 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57582 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57582 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57581 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58824 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58824 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58825 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58825 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58825 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58824 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58824 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58824 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65294 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65294 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65295 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65295 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65295 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65294 - "GET /rates/XAUUSD?timeframe=M5&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65294 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65294 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65295 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65295 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65294 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65295 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65295 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65295 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65295 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65295 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65295 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65295 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65295 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65295 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51140 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51140 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51141 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51141 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51141 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51140 - "GET /rates/XAUUSD?timeframe=M5&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62876 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62876 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62877 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62877 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62877 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62876 - "GET /rates/XAUUSD?timeframe=M5&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52474 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52474 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52475 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52475 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52475 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52474 - "GET /rates/XAUUSD?timeframe=M5&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59352 - "GET /tick/XAUUSD HTTP/1.1" 200 OK

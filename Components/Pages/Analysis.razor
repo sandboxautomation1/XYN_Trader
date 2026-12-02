@@ -82,7 +82,7 @@ else
                     </defs>
                     <path d="M55 145 A95 95 0 0 1 245 145" fill="none" stroke="#eceeea" stroke-width="18" stroke-linecap="round" />
                     <path d="M55 145 A95 95 0 0 1 245 145" fill="none" stroke="url(#signalGaugeGradient)" stroke-width="15" stroke-linecap="round" />
-                    <line x1="150" y1="145" x2="59" y2="145" class="ta-gauge-needle" transform="rotate(@NeedleRotation(dashboard.Score) 150 145)" />
+                    <line x1="150" y1="145" x2="59" y2="145" class="ta-gauge-needle @SignalTone(dashboard.OverallSignal)" style="--needle-rotation: @NeedleRotation(dashboard.Score)" />
                     <circle cx="150" cy="145" r="10" class="ta-gauge-hub" />
                     <circle cx="150" cy="145" r="4" class="ta-gauge-hub-dot" />
                 </svg>
@@ -128,7 +128,7 @@ else
                             @foreach (var average in dashboard.MovingAverages)
                             {
                                 <tr>
-                                    <th scope="row">MA@average.Period</th>
+                                    <th scope="row">MA@(average.Period)</th>
                                     <td>@ValueText(average.Simple)</td><td><span class="ta-action @SignalTone(average.SimpleSignal)">@SignalText(average.SimpleSignal)</span></td>
                                     <td>@ValueText(average.Exponential)</td><td><span class="ta-action @SignalTone(average.ExponentialSignal)">@SignalText(average.ExponentialSignal)</span></td>
                                 </tr>
@@ -507,7 +507,7 @@ else
     }
 
     private static string NeedleRotation(int score) =>
-        FormattableString.Invariant($"{Math.Clamp(score, 0, 100) * 1.8d:0.##} 150 145");
+        FormattableString.Invariant($"{Math.Clamp(score, 0, 100) * 1.8d:0.##}deg");
 
     public ValueTask DisposeAsync()
     {

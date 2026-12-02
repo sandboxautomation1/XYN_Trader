@@ -17,11 +17,11 @@ builder.Services
     .AddInteractiveServerComponents();
 builder.Services.AddSingleton<DemoMarketDataService>();
 builder.Services.AddSingleton<TechnicalAnalysisService>();
+builder.Services.AddSingleton<BearishTrendAnalysisService>();
 builder.Services.AddSingleton<TechnicalDashboardService>();
 builder.Services.AddSingleton<TechnicalSignalService>();
 builder.Services.AddSingleton<ScenarioAssessmentService>();
 builder.Services.AddScoped<PositionReviewService>();
-builder.Services.AddSingleton<PositionProfitTargetStore>();
 builder.Services.AddSingleton<PricePredictionService>();
 builder.Services.AddHttpClient("BlsCalendar", (serviceProvider, client) =>
 {
@@ -113,7 +113,6 @@ builder.Services.AddHttpClient("MT5LearningHistory", (serviceProvider, client) =
     PooledConnectionIdleTimeout = TimeSpan.FromSeconds(15)
 });
 builder.Services.AddHostedService<SignalLearningCollectorService>();
-builder.Services.AddHostedService<PositionProfitTargetMonitorService>();
 
 var app = builder.Build();
 

@@ -99,3 +99,9 @@ public sealed record PositionReviewsResult(
 }
 
 public sealed record PositionActionResult(bool Succeeded, string Message);
+
+public sealed record PositionCashProtectionResult(
+    bool Succeeded,
+    decimal? StopLossPrice,
+    decimal? TakeProfitPrice,
+    string Message);

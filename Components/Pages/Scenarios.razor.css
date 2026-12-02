@@ -82,11 +82,11 @@
     color: #b6e36b;
 }
 
-.scenario-status.waiting {
-    border-color: #414234;
-    background: #24241b;
-    color: #d1c38c;
-}
+    .scenario-status.waiting {
+        border-color: #414234;
+        background: #778477 !important;
+        color: #ffffff !important;
+    }
 
 .scenario-status.unavailable {
     border-color: #554a31;

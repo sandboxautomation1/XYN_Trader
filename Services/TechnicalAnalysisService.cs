@@ -209,6 +209,25 @@ public sealed class TechnicalAnalysisService
         return result;
     }
 
+    public static double? CalculateLatestRsi14(IReadOnlyList<Candle> candles) =>
+        CalculateRsi(candles.Select(candle => (double)candle.Close).ToArray(), RsiPeriod);
+
+    public static (double Line, double Signal, double Histogram)? CalculateLatestMacd12_26_9(IReadOnlyList<Candle> candles)
+    {
+        var value = CalculateMacd(
+            candles.Select(candle => (double)candle.Close).ToArray(),
+            MacdFastPeriod,
+            MacdSlowPeriod,
+            MacdSignalPeriod);
+        return value is null ? null : (value.Line, value.Signal, value.Histogram);
+    }
+
+    public static (double Adx, double PlusDi, double MinusDi)? CalculateLatestAdx14(IReadOnlyList<Candle> candles)
+    {
+        var value = CalculateAdx(candles, AdxPeriod);
+        return value is null ? null : (value.Adx, value.PlusDi, value.MinusDi);
+    }
+
     private static bool IsValidCandle(Candle candle) =>
         candle.Low <= Math.Min(candle.Open, candle.Close) &&
         candle.High >= Math.Max(candle.Open, candle.Close) &&

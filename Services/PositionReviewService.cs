@@ -165,6 +165,52 @@ public sealed class PositionReviewService(
         return await marketProvider.ModifyPositionProtectionAsync(ticket, stopLoss, takeProfit, cancellationToken);
     }
 
+    public async Task<PositionActionResult> ModifyPositionProtectionByProfitAsync(
+        long ticket,
+        decimal? stopLossAmount,
+        decimal? takeProfitAmount,
+        CancellationToken cancellationToken = default)
+    {
+        if (stopLossAmount is <= 0m || takeProfitAmount is <= 0m)
+            return new PositionActionResult(false, "Сумите трябва да са положителни. Използвай празно поле или 0, за да премахнеш нивото.");
+        if (stopLossAmount is null && takeProfitAmount is null)
+            return new PositionActionResult(false, "Въведи поне една сума. Празно поле или 0 оставя текущото ниво без промяна.");
+
+        var positions = await marketProvider.GetOpenPositionsAsync(cancellationToken);
+        if (!positions.Available)
+            return new PositionActionResult(false, positions.Message ?? "Не успях да обновя позициите от MT5.");
+
+        var position = positions.Positions.FirstOrDefault(item => item.Ticket == ticket);
+        if (position is null)
+            return new PositionActionResult(false, "Позицията вече не е отворена. Обнови таблото.");
+        if (!position.HasSymbolPrecisionMetadata)
+            return new PositionActionResult(false, "MT5 bridge не върна точността и минималното разстояние за символа. Обнови mt5-bridge и рестартирай го.");
+        if (position.Type is not ("BUY" or "SELL"))
+            return new PositionActionResult(false, "Посоката на позицията не е разпозната.");
+
+        var quote = await marketProvider.GetLatestTickAsync(position.Symbol, cancellationToken);
+        if (!quote.Available || quote.Tick is null || quote.Freshness != MarketFreshness.Fresh)
+            return new PositionActionResult(false, quote.Message ?? "Няма актуална MT5 котировка; нивата не са променени.");
+
+        var result = await marketProvider.ModifyPositionProtectionByProfitAsync(
+            ticket,
+            stopLossAmount,
+            takeProfitAmount,
+            cancellationToken);
+        if (!result.Succeeded)
+            return new PositionActionResult(false, result.Message);
+
+        var stopText = result.StopLossPrice is { } stopLoss
+            ? FormatPrice(stopLoss, position.Digits)
+            : "премахнат";
+        var targetText = result.TakeProfitPrice is { } takeProfit
+            ? FormatPrice(takeProfit, position.Digits)
+            : "премахнат";
+        return new PositionActionResult(
+            true,
+            $"MT5 зададе ценовите нива на {position.Symbol}, позиция #{ticket}: SL {stopText}; TP {targetText}.");
+    }
+
     public async Task<PositionActionResult> ClosePositionAfterReviewAsync(
         long ticket,
         CancellationToken cancellationToken = default)

@@ -1,5 +1,6 @@
 import sys
 import logging
+import math
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -873,6 +874,174 @@ class MT5Handler:
 
         message = last_error or "Close position failed"
         return False, message
+
+    def modify_position_by_profit(
+        self,
+        ticket: int,
+        stop_loss_amount: Optional[float],
+        take_profit_amount: Optional[float],
+        update_sl: bool = True,
+        update_tp: bool = True,
+    ) -> tuple[bool, str, Optional[dict]]:
+        """Convert account-currency targets to price levels and apply them in MT5."""
+        if not update_sl and not update_tp:
+            return False, "Nothing to update", None
+        if (stop_loss_amount is not None and stop_loss_amount <= 0) or (
+            take_profit_amount is not None and take_profit_amount <= 0
+        ):
+            return False, "Profit targets must be positive amounts", None
+
+        if not self.connected and not self.initialize():
+            return False, "Failed to connect to MT5", None
+
+        positions = mt5.positions_get(ticket=ticket)
+        if positions is None or len(positions) == 0:
+            return False, f"Position {ticket} not found", None
+
+        pos = positions[0]
+        info = mt5.symbol_info(pos.symbol)
+        if info is None:
+            return False, f"Could not get symbol information for {pos.symbol}", None
+
+        sl_price = float(pos.sl or 0.0)
+        tp_price = float(pos.tp or 0.0)
+        if update_sl:
+            if stop_loss_amount is None:
+                sl_price = 0.0
+            else:
+                sl_price, error = self._price_for_position_profit(pos, -stop_loss_amount, info)
+                if sl_price is None:
+                    return False, error or "Could not calculate Stop Loss price", None
+        if update_tp:
+            if take_profit_amount is None:
+                tp_price = 0.0
+            else:
+                tp_price, error = self._price_for_position_profit(pos, take_profit_amount, info)
+                if tp_price is None:
+                    return False, error or "Could not calculate Take Profit price", None
+
+        tick = mt5.symbol_info_tick(pos.symbol)
+        if tick is None:
+            return False, f"Could not get a current quote for {pos.symbol}", None
+
+        is_buy = pos.type == mt5.POSITION_TYPE_BUY
+        executable_price = float(tick.bid if is_buy else tick.ask)
+        point = float(getattr(info, "point", 0.0) or 0.0)
+        minimum_distance = point * int(getattr(info, "trade_stops_level", 0) or 0)
+        if update_sl and sl_price > 0:
+            valid_sl = (
+                sl_price < executable_price and executable_price - sl_price >= minimum_distance
+                if is_buy
+                else sl_price > executable_price and sl_price - executable_price >= minimum_distance
+            )
+            if not valid_sl:
+                return False, "The calculated Stop Loss is on the wrong side of the current price or inside the broker's minimum stop distance", None
+        if update_tp and tp_price > 0:
+            valid_tp = (
+                tp_price > executable_price and tp_price - executable_price >= minimum_distance
+                if is_buy
+                else tp_price < executable_price and executable_price - tp_price >= minimum_distance
+            )
+            if not valid_tp:
+                return False, "The calculated Take Profit is on the wrong side of the current price or inside the broker's minimum stop distance", None
+
+        success, message = self.modify_position(
+            ticket,
+            sl_price if update_sl else None,
+            tp_price if update_tp else None,
+            update_sl,
+            update_tp,
+        )
+        if not success:
+            return False, message, None
+
+        return True, "Success", {"sl_price": sl_price, "tp_price": tp_price}
+
+    def _price_for_position_profit(self, pos, target_profit: float, info) -> tuple[Optional[float], Optional[str]]:
+        """Find the closest valid symbol tick whose MT5-calculated P/L reaches the target."""
+        if target_profit == 0:
+            return None, "Target amount must be greater than zero"
+
+        entry_price = float(pos.price_open)
+        if entry_price <= 0:
+            return None, "Position has an invalid open price"
+
+        digits = int(getattr(info, "digits", 2) or 0)
+        tick_size = float(
+            getattr(info, "trade_tick_size", 0.0)
+            or getattr(info, "point", 0.0)
+            or 10 ** -digits
+        )
+        if tick_size <= 0:
+            return None, "Symbol has an invalid trade tick size"
+
+        is_buy = pos.type == mt5.POSITION_TYPE_BUY
+        price_direction = (1 if is_buy else -1) * (1 if target_profit > 0 else -1)
+        target_sign = 1 if target_profit > 0 else -1
+
+        def estimated_profit(close_price: float) -> tuple[Optional[float], Optional[str]]:
+            value = mt5.order_calc_profit(
+                int(pos.type),
+                pos.symbol,
+                float(pos.volume),
+                entry_price,
+                close_price,
+            )
+            if value is None or not math.isfinite(float(value)):
+                return None, f"MT5 could not calculate profit for {pos.symbol}: {mt5.last_error()}"
+            return float(value), None
+
+        def reaches_target(profit: float) -> bool:
+            return (profit - target_profit) * target_sign >= 0
+
+        low_distance = 0.0
+        high_distance = tick_size
+        bracketed = False
+        for _ in range(80):
+            candidate_price = entry_price + price_direction * high_distance
+            if candidate_price <= 0:
+                candidate_price = max(tick_size, 10 ** -digits)
+            profit, error = estimated_profit(candidate_price)
+            if profit is None:
+                return None, error
+            if reaches_target(profit):
+                bracketed = True
+                break
+            if candidate_price == max(tick_size, 10 ** -digits):
+                return None, "The requested Stop Loss amount cannot be represented by a positive price"
+            low_distance = high_distance
+            high_distance *= 2
+
+        if not bracketed:
+            return None, "Could not find a price for the requested profit amount"
+
+        for _ in range(80):
+            middle_distance = (low_distance + high_distance) / 2
+            candidate_price = entry_price + price_direction * middle_distance
+            profit, error = estimated_profit(candidate_price)
+            if profit is None:
+                return None, error
+            if reaches_target(profit):
+                high_distance = middle_distance
+            else:
+                low_distance = middle_distance
+
+        distance_in_ticks = high_distance / tick_size
+        tick_count = max(
+            1,
+            math.floor(distance_in_ticks + 1e-10)
+            if target_profit < 0
+            else math.ceil(distance_in_ticks - 1e-10),
+        )
+        price = round(entry_price + price_direction * tick_count * tick_size, digits)
+        if price <= 0:
+            return None, "The calculated price is outside the symbol's valid range"
+        rounded_profit, error = estimated_profit(price)
+        if rounded_profit is None:
+            return None, error
+        if target_profit < 0 and rounded_profit < target_profit:
+            return None, "The requested Stop Loss amount is smaller than the loss for the nearest valid price tick"
+        return price, None
 
     def modify_position(self, ticket: int, sl: Optional[float], tp: Optional[float], update_sl: bool, update_tp: bool) -> tuple[bool, str]:
         """Adjust stop loss / take profit for an existing position."""

@@ -769,7 +769,6 @@ p {
     padding: 9px 11px;
     border: 1px solid #39472d;
     border-radius: 5px;
-    background: #1c2118;
     color: var(--green);
     font-size: 9px;
 }
@@ -4231,17 +4230,17 @@ body {
     color: #ffffff !important;
 }
 
-.nav-item.active,
-.signal-card-actions .journal-favorite.active,
-.timeframe-switch button.selected,
-.scenario-status.confirmed,
-.scenario-signal.buy,
-.status.triggered,
-.status.closed_tp,
-.status.active {
-    background: #edf5e8;
-    color: #286c42 !important;
-}
+    .nav-item.active,
+    .signal-card-actions .journal-favorite.active,
+    .timeframe-switch button.selected,
+    .scenario-status.confirmed,
+    .scenario-signal.buy,
+    .status.triggered,
+    .status.closed_tp,
+    .status.active {
+        background: #5f8238 !important;
+        color: #ffffff !important;
+    }
 
 .positive,
 .green,
@@ -4252,11 +4251,11 @@ body {
 .direction-buy,
 .scenario-signal.buy,
 .scenario-status.confirmed {
-    color: #267447 !important;
+    color: #267447;
 }
 
 :is(.panel, .metric-card, .stat-card, .signal-card, .position-card, .scenario-card, .prediction-card, .generated-signal-fields, .sentiment-panel, .news-page-item, .news-item, .calendar-event) :is(.positive, .green, .buy, .bullish-text, .sentiment-tag.bullish, .direction-buy, .scenario-status.confirmed) {
-    color: #267447 !important;
+    color: #267447;
 }
 
 .negative,
@@ -4516,5 +4515,173 @@ body {
 
     .signal-disclosure > summary small {
         font-size: 7px;
+    }
+}
+
+.bearish-trend-panel {
+    margin-bottom: 13px;
+    padding: 15px;
+}
+
+.bearish-trend-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.bearish-trend-heading h2 {
+    margin: 4px 0 0;
+    color: #e7e9e1;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.bearish-trend-asof {
+    color: #8e9587;
+    font: 9px var(--mono);
+}
+
+.bearish-trend-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 18px;
+    margin-bottom: 10px;
+    padding: 11px 12px;
+    border: 1px solid #34382f;
+    border-radius: 6px;
+    background: #191c17;
+}
+
+.bearish-trend-summary strong,
+.bearish-trend-summary span {
+    font-size: 10px;
+}
+
+.bearish-trend-summary.confirmed strong {
+    color: #81d99a;
+}
+
+.bearish-trend-summary.unconfirmed strong {
+    color: #e0b56d;
+}
+
+.bearish-trend-summary.stale strong {
+    color: #e28b82;
+}
+
+.bearish-trend-summary span {
+    color: #9da294;
+    text-align: right;
+}
+
+.bearish-condition-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bearish-condition {
+    display: grid;
+    grid-template-columns: 19px minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 8px;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid #2e322a;
+    border-radius: 6px;
+    background: #171915;
+}
+
+.bearish-condition-icon {
+    display: grid;
+    width: 18px;
+    height: 18px;
+    place-items: center;
+    border-radius: 50%;
+    background: #292c25;
+    color: #a4aa9a;
+    font: 11px var(--mono);
+}
+
+.bearish-condition-copy {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.bearish-condition-copy strong {
+    color: #dfe2d8;
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.bearish-condition-copy small {
+    color: #92988a;
+    font-size: 9px;
+    line-height: 1.45;
+}
+
+.bearish-condition-status {
+    padding-top: 2px;
+    color: #9da294;
+    font: 8px var(--mono);
+    text-align: right;
+    white-space: nowrap;
+}
+
+.bearish-condition.confirmed .bearish-condition-icon,
+.bearish-condition.confirmed .bearish-condition-status {
+    color: #81d99a;
+}
+
+.bearish-condition.not-confirmed .bearish-condition-icon,
+.bearish-condition.not-confirmed .bearish-condition-status {
+    color: #e28b82;
+}
+
+.bearish-condition.pending .bearish-condition-icon,
+.bearish-condition.pending .bearish-condition-status {
+    color: #e0b56d;
+}
+
+.bearish-trend-note {
+    margin-top: 10px;
+    color: #808779;
+    font-size: 9px;
+    line-height: 1.55;
+}
+
+.bearish-trend-empty {
+    display: grid;
+    gap: 5px;
+    padding: 12px;
+    border-radius: 6px;
+    background: #191c17;
+    color: #a1a696;
+    font-size: 10px;
+}
+
+.bearish-trend-empty strong {
+    color: #dfe2d8;
+}
+
+@media (max-width: 720px) {
+    .bearish-condition-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .bearish-trend-summary {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .bearish-trend-summary span {
+        text-align: left;
     }
 }

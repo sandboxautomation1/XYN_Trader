@@ -4,12 +4,12 @@
 @implements IAsyncDisposable
 @inject Mt5MarketDataProvider MarketProvider
 @inject TechnicalAnalysisService TechnicalAnalysis
+@inject BearishTrendAnalysisService BearishTrendAnalysis
 @inject LiveSignalService SignalService
 @inject ScenarioAssessmentService ScenarioAssessment
 @inject NewsFeedService NewsFeed
 @inject EconomicCalendarService EconomicCalendar
 @inject PositionReviewService PositionReview
-@inject PositionProfitTargetStore PositionProfitTargets
 @inject IJSRuntime JS
 
 <PageTitle>Табло — XYN Trader</PageTitle>
@@ -17,6 +17,8 @@
 @{
     var liveMarket = LiveMarket?.Snapshot;
     var analysis = liveMarket is null ? null : TechnicalAnalysis.Analyze(liveMarket, SelectedTimeframe);
+    var bearishTrend = liveMarket is null ? null : BearishTrendAnalysis.Analyze(liveMarket, SelectedTimeframe);
+    var isTrendDataFresh = CurrentFreshness == MarketFreshness.Fresh;
     var signals = (CandidateGeneration?.Candidates ?? []).Take(3).ToArray();
     IReadOnlyList<Candle> chartCandles = liveMarket?.Candles.TakeLast(60).ToArray() ?? [];
 }
@@ -45,6 +47,46 @@
         <span>Котировка UTC <strong>@(liveMarket?.UpdatedAtUtc.ToString("yyyy-MM-dd HH:mm:ss 'UTC'") ?? "недостъпна")</strong></span>
         <span>Свежест <strong>@FreshnessLabel</strong></span>
     </div>
+</section>
+
+<section class="panel bearish-trend-panel" aria-label="Проверка за низходящ импулс на златото">
+    <div class="bearish-trend-heading">
+        <div>
+            <div class="panel-kicker">XAUUSD · ПРОВЕРКА НА ТРЕНДА · @SelectedTimeframe</div>
+            <h2>Проверка на низходящ импулс</h2>
+        </div>
+        <span class="bearish-trend-asof">@(bearishTrend?.UpdatedAtUtc.ToString("HH:mm:ss 'UTC'") ?? "няма данни")</span>
+    </div>
+    @if (bearishTrend is { } trend)
+    {
+        var summaryTone = isTrendDataFresh && trend.IsConfirmed ? "confirmed"
+            : isTrendDataFresh ? "unconfirmed" : "stale";
+        var summaryText = !isTrendDataFresh ? "НЕПОТВЪРДЕНО · КОТИРОВКАТА Е ОСТАРЯЛА"
+            : trend.IsConfirmed ? "НИЗХОДЯЩИЯТ ИМПУЛС Е ПОТВЪРДЕН"
+            : "НИЗХОДЯЩИЯТ ИМПУЛС НЕ Е ПОТВЪРДЕН";
+        <div class="bearish-trend-summary @summaryTone" role="status" aria-live="polite">
+            <strong>@summaryText</strong>
+            <span>Изпълнени са @trend.ConfirmedCount от @trend.Conditions.Count условия · цена @trend.Price.ToString("N2") · @trend.Timeframe</span>
+        </div>
+        <ol class="bearish-condition-list">
+            @foreach (var condition in trend.Conditions)
+            {
+                <li class="bearish-condition @ConditionClass(condition.Status)">
+                    <span class="bearish-condition-icon" aria-hidden="true">@ConditionIcon(condition.Status)</span>
+                    <div class="bearish-condition-copy">
+                        <strong>@condition.Title</strong>
+                        <small>@condition.Detail</small>
+                    </div>
+                    <span class="bearish-condition-status">@ConditionLabel(condition.Status)</span>
+                </li>
+            }
+        </ol>
+        <div class="bearish-trend-note">Пробивът и ретестът се оценяват по затваряне на MT5 свещи; локалните върхове и подкрепа се потвърждават с по две свещи от всяка страна. Обемът е Tick Volume спрямо средното на 20 предходни свещи. За ADX е използван праг 25. Условията се изчисляват за избраната времева рамка.</div>
+    }
+    else
+    {
+        <div class="bearish-trend-empty"><strong>Проверката още не е налична</strong><span>Свържете MetaTrader 5, за да се оценят условията по реални свещи за XAUUSD.</span></div>
+    }
 </section>
 
 <section class="metric-grid signal-summary-grid" aria-label="Обобщение на сигналите и потвърдените сценарии">
@@ -95,7 +137,7 @@
         </button>
     </div>
     <div class="position-disclaimer">
-        Ценовите SL и TP по-долу се променят директно в MT5. Праговете по сума са отделна функция на приложението: при достигането им се изпраща пазарна заявка за затваряне, докато приложението и MT5 bridge са включени.
+        Ценовите SL и TP се записват директно в MT5. Паричните цели се преобразуват в цени според обема и инструмента на позицията.
         @if (PositionData?.RetrievedAtUtc is { } positionsUpdated)
         {
             <span> · Проверено @positionsUpdated.ToString("HH:mm:ss 'UTC'")</span>
@@ -170,16 +212,15 @@
                     </div>
                     @{
                         var limitForm = GetPositionLimitForm(position.Ticket);
-                        var activeLimits = PositionProfitTargets.Get(position.Ticket);
                     }
-                    <div class="position-limit-editor" aria-label="Автоматично затваряне по сума">
+                    <div class="position-limit-editor" aria-label="Парични цели, преобразувани в ценови нива в MT5">
                         <div class="position-editor-heading">
-                            <strong>Автоматично затваряне по P/L</strong>
-                            <span>Суми във валутата на MT5 сметката.</span>
+                            <strong>Парична цел → ценови нива в MT5</strong>
+                            <span>Празно поле или 0 запазва текущото ниво; за премахване използвай ценовия редактор.</span>
                         </div>
                         <label>
                             <span>TAKE PROFIT · @LimitCurrency(openPositions.AccountCurrency)</span>
-                            <input type="number" min="0" step="any" inputmode="decimal" placeholder="напр. 1000"
+                            <input type="number" min="0" step="any" inputmode="decimal" placeholder="напр. 100"
                                    @bind="limitForm.TakeProfitText" @bind:event="oninput"
                                    aria-label="Take Profit сума за позиция @position.Ticket" />
                         </label>
@@ -190,19 +231,12 @@
                                    aria-label="Stop Loss сума за позиция @position.Ticket" />
                         </label>
                         <button class="position-action-button save-limits"
-                                @onclick="() => SetPositionProfitLimitsAsync(position.Ticket)"
+                                @onclick="() => SetPositionProfitLimitsAsync(review)"
                                 disabled="@(ActionInProgressTicket is not null)">
-                            @(ActionInProgressTicket == position.Ticket ? "Запазване…" : "Задай")
+                            @(ActionInProgressTicket == position.Ticket ? "Изпращане към MT5…" : "Задай SL / TP в MT5")
                         </button>
                         <span class="position-limit-status">
-                            @if (activeLimits is null)
-                            {
-                                <text>Автоматичните прагове не са зададени.</text>
-                            }
-                            else
-                            {
-                                <text>Активно затваряне: TP @(activeLimits.TakeProfitAmount is { } tp ? FormatMoney(tp, openPositions.AccountCurrency) : "изкл.") · SL @(activeLimits.StopLossAmount is { } sl ? FormatMoney(sl, openPositions.AccountCurrency) : "изкл.")</text>
-                            }
+                            Сумите се преобразуват в ценови нива и се записват в MT5.
                         </span>
                     </div>
                     <div class="position-review-body">
@@ -437,6 +471,30 @@
         { Available: true } => "актуални",
         { Available: false } => "недостъпни",
         _ => "зареждане…"
+    };
+
+    private static string ConditionClass(TrendConditionStatus status) => status switch
+    {
+        TrendConditionStatus.Confirmed => "confirmed",
+        TrendConditionStatus.NotConfirmed => "not-confirmed",
+        TrendConditionStatus.Pending => "pending",
+        _ => "unavailable"
+    };
+
+    private static string ConditionIcon(TrendConditionStatus status) => status switch
+    {
+        TrendConditionStatus.Confirmed => "✓",
+        TrendConditionStatus.NotConfirmed => "×",
+        TrendConditionStatus.Pending => "…",
+        _ => "—"
+    };
+
+    private static string ConditionLabel(TrendConditionStatus status) => status switch
+    {
+        TrendConditionStatus.Confirmed => "ИЗПЪЛНЕНО",
+        TrendConditionStatus.NotConfirmed => "НЕ ИЗПЪЛНЕНО",
+        TrendConditionStatus.Pending => "ИЗЧАКВА",
+        _ => "НЯМА ДАННИ"
     };
 
     private string ScenarioCountFoot => ScenarioReport is not null
@@ -709,8 +767,7 @@
             LatestTick = marketResult.Snapshot is { } snapshot
                 ? new MarketTick(snapshot.Price, snapshot.Bid ?? snapshot.Price, snapshot.Ask ?? snapshot.Price, snapshot.UpdatedAtUtc)
                 : null;
-            if (SelectedTimeframe == "H1")
-                CandidateGeneration = await SignalService.GenerateFromSnapshotAsync(marketResult);
+            CandidateGeneration = await SignalService.GetCandidatesAsync(_lifetime.Token);
             _ = RefreshScenarioAssessmentAsync(_lifetime.Token);
         }
         finally
@@ -761,12 +818,7 @@
         if (PositionLimitForms.TryGetValue(ticket, out var form))
             return form;
 
-        var savedLimits = PositionProfitTargets.Get(ticket);
-        form = new PositionLimitForm
-        {
-            TakeProfitText = FormatLimitInput(savedLimits?.TakeProfitAmount),
-            StopLossText = FormatLimitInput(savedLimits?.StopLossAmount)
-        };
+        form = new PositionLimitForm();
         PositionLimitForms[ticket] = form;
         return form;
     }
@@ -824,15 +876,16 @@
             PositionProtectionForms.Remove(review.Position.Ticket);
     }
 
-    private Task SetPositionProfitLimitsAsync(long ticket)
+    private async Task SetPositionProfitLimitsAsync(OpenPositionReview review)
     {
+        var ticket = review.Position.Ticket;
         PositionActionNotice = null;
         if (PositionData is not { Available: true } currentPositions ||
-            currentPositions.Reviews.All(review => review.Position.Ticket != ticket))
+            currentPositions.Reviews.All(item => item.Position.Ticket != ticket))
         {
             PositionActionSucceeded = false;
             PositionActionNotice = "Позицията вече не е налична в MT5. Обнови списъка и опитай отново.";
-            return Task.CompletedTask;
+            return;
         }
 
         var form = GetPositionLimitForm(ticket);
@@ -840,30 +893,37 @@
             !TryParseLimit(form.StopLossText, out var stopLoss))
         {
             PositionActionSucceeded = false;
-            PositionActionNotice = "Въведи неотрицателни суми. Поле с 0 или празно поле изключва този праг.";
-            return Task.CompletedTask;
+            PositionActionNotice = "Въведи поне една положителна сума. Празно поле или 0 оставя текущото ниво без промяна.";
+            return;
         }
-
-        ActionInProgressTicket = ticket;
-        try
-        {
-            PositionProfitTargets.Set(ticket, takeProfit, stopLoss);
-            PositionActionSucceeded = true;
-            PositionActionNotice = takeProfit is null && stopLoss is null
-                ? $"Автоматичните прагове за позиция #{ticket} са изключени."
-                : $"Праговете за позиция #{ticket} са зададени: TP {(takeProfit is { } tp ? FormatMoney(tp, currentPositions.AccountCurrency) : "изкл.")}, SL {(stopLoss is { } sl ? FormatMoney(sl, currentPositions.AccountCurrency) : "изкл.")}.";
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        if (takeProfit is null && stopLoss is null)
         {
             PositionActionSucceeded = false;
-            PositionActionNotice = "Не успях да запазя праговете. Провери достъпа до папката data.";
-        }
-        finally
-        {
-            ActionInProgressTicket = null;
+            PositionActionNotice = "Въведи поне една положителна сума. Празно поле или 0 оставя текущото ниво без промяна.";
+            return;
         }
 
-        return Task.CompletedTask;
+        var targetText = takeProfit is { } tp
+            ? FormatMoney(tp, currentPositions.AccountCurrency)
+            : "запази текущото ниво";
+        var stopText = stopLoss is { } sl
+            ? $"загуба до {FormatMoney(sl, currentPositions.AccountCurrency)}"
+            : "запази текущото ниво";
+        var accepted = await JS.InvokeAsync<bool>(
+            "confirm",
+            $"Да преобразувам ли сумите за {review.Position.Symbol}, позиция #{ticket}, в ценови нива и да ги запиша в MT5? TP: {targetText}; SL: {stopText}.");
+        if (!accepted)
+            return;
+
+        var succeeded = await ExecutePositionActionAsync(
+            ticket,
+            () => PositionReview.ModifyPositionProtectionByProfitAsync(
+                ticket,
+                stopLoss,
+                takeProfit,
+                _lifetime.Token));
+        if (succeeded)
+            PositionLimitForms.Remove(ticket);
     }
 
     private static bool TryParseLimit(string value, out decimal? amount)
@@ -897,9 +957,6 @@
         price = parsed == 0m ? null : parsed;
         return true;
     }
-
-    private static string FormatLimitInput(decimal? amount) =>
-        amount?.ToString("0.##", CultureInfo.InvariantCulture) ?? string.Empty;
 
     private static string FormatPriceInput(decimal price, int digits) =>
         price > 0m ? price.ToString($"F{Math.Clamp(digits, 0, 8)}", CultureInfo.InvariantCulture) : string.Empty;

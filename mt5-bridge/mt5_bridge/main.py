@@ -546,6 +546,13 @@ class ModifyRequest(BaseModel):
     update_sl: bool = False
     update_tp: bool = False
 
+class ModifyByProfitRequest(BaseModel):
+    ticket: int
+    stop_loss_amount: Optional[float] = None
+    take_profit_amount: Optional[float] = None
+    update_sl: bool = True
+    update_tp: bool = True
+
 @app.post("/order")
 def send_order(order: OrderRequest):
     ticket, error = mt5_handler.send_order(
@@ -581,6 +588,19 @@ def modify_position(req: ModifyRequest):
     if not success:
         raise HTTPException(status_code=500, detail=f"Failed to modify position: {message}")
     return {"status": "ok"}
+
+@app.post("/modify-by-profit")
+def modify_position_by_profit(req: ModifyByProfitRequest):
+    success, message, prices = mt5_handler.modify_position_by_profit(
+        req.ticket,
+        req.stop_loss_amount,
+        req.take_profit_amount,
+        req.update_sl,
+        req.update_tp,
+    )
+    if not success:
+        raise HTTPException(status_code=400, detail=message)
+    return {"status": "ok", **(prices or {})}
 
 def main():
     parser = argparse.ArgumentParser(description="MT5 Bridge CLI")

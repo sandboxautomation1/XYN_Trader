@@ -437,6 +437,59 @@ public sealed class Mt5MarketDataProvider
             "MT5 обнови ценовите Stop Loss и Take Profit.",
             cancellationToken);
 
+    public async Task<PositionCashProtectionResult> ModifyPositionProtectionByProfitAsync(
+        long ticket,
+        decimal? stopLossAmount,
+        decimal? takeProfitAmount,
+        CancellationToken cancellationToken = default)
+    {
+        var request = new
+        {
+            ticket,
+            stop_loss_amount = stopLossAmount,
+            take_profit_amount = takeProfitAmount,
+            update_sl = stopLossAmount is not null,
+            update_tp = takeProfitAmount is not null
+        };
+
+        try
+        {
+            using var response = await _httpClient.PostAsJsonAsync("modify-by-profit", request, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                var detail = await ReadErrorDetailAsync(response, cancellationToken);
+                return new PositionCashProtectionResult(
+                    false,
+                    null,
+                    null,
+                    detail ?? $"MT5 bridge върна HTTP {(int)response.StatusCode} при преобразуването на сумите в цени.");
+            }
+
+            await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+            using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
+            var root = document.RootElement;
+            var stopLossPrice = ReadDecimal(root, "sl_price");
+            var takeProfitPrice = ReadDecimal(root, "tp_price");
+            return new PositionCashProtectionResult(
+                true,
+                stopLossPrice is > 0m ? stopLossPrice : null,
+                takeProfitPrice is > 0m ? takeProfitPrice : null,
+                "MT5 записа ценовите нива.");
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return new PositionCashProtectionResult(false, null, null, "Изтече времето за преобразуване и промяна на нивата в MT5.");
+        }
+        catch (HttpRequestException)
+        {
+            return new PositionCashProtectionResult(false, null, null, "MT5 bridge не е достъпен; ценовите нива не бяха променени.");
+        }
+        catch (JsonException)
+        {
+            return new PositionCashProtectionResult(false, null, null, "MT5 bridge върна невалиден отговор за преобразуването на сумите.");
+        }
+    }
+
     public Task<PositionActionResult> ClosePositionAsync(
         long ticket,
         CancellationToken cancellationToken = default) =>

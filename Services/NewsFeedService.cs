@@ -92,7 +92,10 @@ public sealed class NewsFeedService
         _maxArticles = ReadBoundedInt(configuration["NewsFeed:MaxArticles"], 12, 1, 50);
         _refreshMinutes = ReadBoundedInt(configuration["NewsFeed:RefreshMinutes"], 5, 1, 60);
         _enabled = !bool.TryParse(configuration["NewsFeed:Enabled"], out var enabled) || enabled;
-        _alphaVantageApiKey = configuration["NewsFeed:AlphaVantage:ApiKey"]?.Trim();
+        var alphaVantageApiKey = configuration["AlphaVantage:ApiKey"]?.Trim();
+        _alphaVantageApiKey = string.IsNullOrWhiteSpace(alphaVantageApiKey)
+            ? configuration["NewsFeed:AlphaVantage:ApiKey"]?.Trim()
+            : alphaVantageApiKey;
         _alphaVantageTickers = configuration["NewsFeed:AlphaVantage:Tickers"]?.Trim() ?? "FOREX:USD";
         _alphaVantageTopics = configuration["NewsFeed:AlphaVantage:Topics"]?.Trim() ?? "economy_macro";
         _cachePath = configuration["NewsFeed:CachePath"] ??
@@ -227,7 +230,7 @@ public sealed class NewsFeedService
         if (_cachedSnapshot is null)
         {
             var fallbackStatus = string.IsNullOrWhiteSpace(_alphaVantageApiKey)
-                ? "Добавете NewsFeed:AlphaVantage:ApiKey, за да се използва резервният Alpha Vantage feed."
+                ? "Добавете AlphaVantage:ApiKey, за да се използва резервният Alpha Vantage feed."
                 : "Резервният Alpha Vantage feed се обновява при следващото зареждане.";
             return NewsFeedSnapshot.Unavailable(SourceName,
                 $"GDELT временно ограничи заявките (HTTP 429). Следващ опит след около {remaining} мин. {fallbackStatus}");
@@ -252,7 +255,7 @@ public sealed class NewsFeedService
         return _cachedSnapshot with
         {
             IsStale = true,
-            Message = $"GDELT временно ограничи заявките (HTTP 429). Показани са последните запазени новини; следващ опит след около {remaining} мин.{(string.IsNullOrWhiteSpace(_alphaVantageApiKey) ? " Задайте NewsFeed:AlphaVantage:ApiKey, за да се използва резервният източник." : string.Empty)}"
+            Message = $"GDELT временно ограничи заявките (HTTP 429). Показани са последните запазени новини; следващ опит след около {remaining} мин.{(string.IsNullOrWhiteSpace(_alphaVantageApiKey) ? " Задайте AlphaVantage:ApiKey, за да се използва резервният източник." : string.Empty)}"
         };
     }
 

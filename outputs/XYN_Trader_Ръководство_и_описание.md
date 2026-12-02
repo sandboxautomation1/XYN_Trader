@@ -435,7 +435,7 @@ XYN Trader е аналитична платформа за наблюдение 
 
 - Feed-ът се проверява автоматично на всеки 5 минути по подразбиране.
 - Последният успешен отговор се пази в `data/news-cache.json`.
-- При HTTP 429 от GDELT новините се зареждат от Alpha Vantage News & Sentiment, ако е зададен `NewsFeed:AlphaVantage:ApiKey`.
+- При HTTP 429 от GDELT новините се зареждат от Alpha Vantage News & Sentiment, ако е зададен `AlphaVantage:ApiKey`.
 - При временна липса на доставчика кешираните заглавия могат да се покажат с обозначение „остарели“.
 - Липсата на заглавия не означава липса на пазарен риск.
 
@@ -582,7 +582,7 @@ dotnet run --project XYN_Trader.csproj
 - `NewsFeed:Timespan` — времеви прозорец.
 - `NewsFeed:MaxArticles` — максимален брой статии.
 - `NewsFeed:RefreshMinutes` — интервал на обновяване.
-- `NewsFeed:AlphaVantage:ApiKey` — API ключ с достъп до News & Sentiment; пазете го в environment variable `NewsFeed__AlphaVantage__ApiKey` или локална конфигурация. Доставчикът отбелязва `NEWS_SENTIMENT` като premium API.
+- `AlphaVantage:ApiKey` — API ключ с достъп до News & Sentiment; пазете го в environment variable `AlphaVantage__ApiKey` или локална конфигурация. Доставчикът отбелязва `NEWS_SENTIMENT` като premium API. За обратна съвместимост се приема и старият път `NewsFeed:AlphaVantage:ApiKey`.
 - `NewsFeed:AlphaVantage:Tickers` — филтър за тикери на резервния източник (по подразбиране `FOREX:USD`).
 - `NewsFeed:AlphaVantage:Topics` — филтър за новинарски теми на резервния източник.
 - `EconomicCalendar:Enabled` — включване или изключване на официалните календарни графици.
