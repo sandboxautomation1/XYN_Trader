@@ -14,4 +14,3 @@ ai-service/models/candidates/
 start/*.*
 *.user
 *.suo
-appsettings.json

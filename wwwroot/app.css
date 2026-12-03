@@ -4552,7 +4552,6 @@ body {
     padding: 11px 12px;
     border: 1px solid #34382f;
     border-radius: 6px;
-    background: #191c17;
 }
 
 .bearish-trend-summary strong,
@@ -4595,7 +4594,6 @@ body {
     padding: 10px;
     border: 1px solid #2e322a;
     border-radius: 6px;
-    background: #171915;
 }
 
 .bearish-condition-icon {
@@ -4604,7 +4602,6 @@ body {
     height: 18px;
     place-items: center;
     border-radius: 50%;
-    background: #292c25;
     color: #a4aa9a;
     font: 11px var(--mono);
 }
