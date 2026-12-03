@@ -6,7 +6,9 @@ public sealed record CrossMarketTrendReading(
     decimal Price,
     double Ema20,
     double Ema50,
-    DateTimeOffset UpdatedAtUtc);
+    DateTimeOffset UpdatedAtUtc,
+    string Source = "MT5",
+    string? SeriesId = null);
 
 public sealed record CrossMarketTrendContext(
     CrossMarketTrendReading? DollarIndex,

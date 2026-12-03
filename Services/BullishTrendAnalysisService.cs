@@ -339,13 +339,13 @@ public sealed class BullishTrendAnalysisService
 
     private static TrendCondition AnalyzeMacroContext(CrossMarketTrendContext? context)
     {
-        const string title = "DXY и доходността по US Treasuries подкрепят златото";
+        const string title = "Слаб USD и падаща US10Y подкрепят златото";
         if (context is null)
         {
             return new TrendCondition(
                 title,
                 TrendConditionStatus.Unavailable,
-                "Изчакват се данните за DXY и US10Y от MT5. Този контекст не блокира техническото потвърждение.");
+                "Изчакват се дневните USD и US10Y данни от FRED. Този контекст не блокира техническото потвърждение.");
         }
 
         var dxy = context.DollarIndex;
@@ -357,17 +357,20 @@ public sealed class BullishTrendAnalysisService
             return new TrendCondition(
                 title,
                 TrendConditionStatus.Unavailable,
-                $"Липсва макроданна от MT5: {dxyReason}{(dxyReason is not null && yieldReason is not null ? "; " : string.Empty)}{yieldReason}. Контекстът е допълнителен и не блокира техническото потвърждение.");
+                $"Липсва макроданна от FRED: {dxyReason}{(dxyReason is not null && yieldReason is not null ? "; " : string.Empty)}{yieldReason}. Контекстът е допълнителен и не блокира техническото потвърждение.");
         }
 
         var dollarWeak = dxy.Price < (decimal)dxy.Ema20 && dxy.Ema20 <= dxy.Ema50;
         var yieldsFalling = treasuryYield.Price < (decimal)treasuryYield.Ema20 && treasuryYield.Ema20 <= treasuryYield.Ema50;
         var aligned = dollarWeak && yieldsFalling;
+        var dollarLabel = dxy.SeriesId == FredMarketDataProvider.DollarIndexDefaultSeriesId
+            ? "USD broad index (proxy за ICE DXY)"
+            : $"USD индекс {dxy.SeriesId}";
         return new TrendCondition(
             title,
             Status(aligned),
-            $"DXY {Format(dxy.Price)} · EMA20 {Format(dxy.Ema20)} · EMA50 {Format(dxy.Ema50)} ({(dollarWeak ? "отслабва" : "не отслабва")}) · " +
-            $"US10Y {Format(treasuryYield.Price)} · EMA20 {Format(treasuryYield.Ema20)} · EMA50 {Format(treasuryYield.Ema50)} ({(yieldsFalling ? "доходността спада" : "доходността не спада")}) · рамка {dxy.Timeframe}.");
+            $"{dollarLabel} {Format(dxy.Price)} · EMA20 {Format(dxy.Ema20)} · EMA50 {Format(dxy.Ema50)} ({(dollarWeak ? "отслабва" : "не отслабва")}) · " +
+            $"US10Y ({treasuryYield.SeriesId}) {Format(treasuryYield.Price)} · EMA20 {Format(treasuryYield.Ema20)} · EMA50 {Format(treasuryYield.Ema50)} ({(yieldsFalling ? "доходността спада" : "доходността не спада")}) · FRED {dxy.Timeframe} · наблюдения {dxy.UpdatedAtUtc:yyyy-MM-dd}/{treasuryYield.UpdatedAtUtc:yyyy-MM-dd} UTC.");
     }
 
     private static BullishBreakout? FindRecentBullishBreakout(

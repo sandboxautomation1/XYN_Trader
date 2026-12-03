@@ -5,6 +5,10 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
+from runtime_config import configure_joblib_cpu_limit
+
+configure_joblib_cpu_limit()
+
 import joblib
 import lightgbm as lgb
 import numpy as np

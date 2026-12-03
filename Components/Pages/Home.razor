@@ -18,7 +18,10 @@
 @{
     var liveMarket = LiveMarket?.Snapshot;
     var analysis = liveMarket is null ? null : TechnicalAnalysis.Analyze(liveMarket, SelectedTimeframe);
-    var bearishTrend = liveMarket is null ? null : BearishTrendAnalysis.Analyze(liveMarket, SelectedTimeframe);
+    var bearishTrend = liveMarket is null ? null : BearishTrendAnalysis.Analyze(
+        liveMarket,
+        SelectedTimeframe,
+        ScenarioReport?.CrossMarketContext);
     var bullishTrend = liveMarket is null ? null : BullishTrendAnalysis.Analyze(
         liveMarket,
         SelectedTimeframe,
@@ -86,7 +89,7 @@
                 </li>
             }
         </ol>
-        <div class="trend-check-note">Потвърждението изисква структура, EMA, ADX и RSI. MACD и обемът са допълнителни потвърждения; DXY и US10Y се оценяват като контекст от MT5 на рамката на сценарния модул. Нивата се потвърждават с по две затворени свещи от всяка страна; ADX използва праг 20, като стойности над 25 показват по-силен тренд.</div>
+        <div class="trend-check-note">Потвърждението изисква структура, EMA, ADX и RSI. MACD и обемът са допълнителни потвърждения; дневният USD broad index (proxy за ICE DXY) и US10Y се взимат от FRED като допълнителен контекст. Виж <a href="https://fred.stlouisfed.org/series/DTWEXBGS" target="_blank" rel="noopener noreferrer">DTWEXBGS</a>, <a href="https://fred.stlouisfed.org/series/DGS10" target="_blank" rel="noopener noreferrer">DGS10</a> и <a href="https://fred.stlouisfed.org/docs/api/terms_of_use.html" target="_blank" rel="noopener noreferrer">условията на FRED API</a>. Техническите нива се потвърждават с по две затворени свещи от всяка страна; ADX използва праг 20, като стойности над 25 показват по-силен тренд.</div>
     }
     else
     {
@@ -126,7 +129,7 @@
                 </li>
             }
         </ol>
-        <div class="trend-check-note">Пробивът и ретестът се оценяват по затваряне на MT5 свещи; локалните върхове и подкрепа се потвърждават с по две свещи от всяка страна. Обемът е Tick Volume спрямо средното на 20 предходни свещи. За ADX е използван праг 25. Условията се изчисляват за избраната времева рамка.</div>
+        <div class="trend-check-note">Пробивът и ретестът се оценяват по затваряне на MT5 свещи; локалните върхове и подкрепа се потвърждават с по две свещи от всяка страна. Обемът е Tick Volume спрямо средното на 20 предходни свещи. USD broad index (proxy за ICE DXY) и US10Y се взимат като дневен контекст от FRED. За ADX е използван праг 25. Техническите условия са за избраната времева рамка.</div>
     }
     else
     {

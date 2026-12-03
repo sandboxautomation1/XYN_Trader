@@ -89,6 +89,14 @@ builder.Services.AddHttpClient<Mt5MarketDataProvider>((serviceProvider, client) 
     // Uvicorn keeps idle HTTP connections for 60 seconds. Expire pooled client connections first.
     PooledConnectionIdleTimeout = TimeSpan.FromSeconds(15)
 });
+builder.Services.AddHttpClient("FredMarketData", client =>
+{
+    client.BaseAddress = new Uri("https://api.stlouisfed.org/", UriKind.Absolute);
+    client.Timeout = TimeSpan.FromSeconds(15);
+});
+// FRED requires its API key in the query string; suppress request-URI info logs.
+builder.Logging.AddFilter("System.Net.Http.HttpClient.FredMarketData", LogLevel.Warning);
+builder.Services.AddSingleton<FredMarketDataProvider>();
 builder.Services.AddHttpClient("TwelveData", client =>
 {
     client.BaseAddress = new Uri(TwelveDataMarketDataProvider.ApiBaseAddress, UriKind.Absolute);

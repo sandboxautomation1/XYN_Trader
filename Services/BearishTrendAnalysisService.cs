@@ -12,7 +12,10 @@ public sealed class BearishTrendAnalysisService
     private const int VolumeLookback = 20;
     private const double MinimumAdx = 25d;
 
-    public BearishTrendAssessment Analyze(MarketSnapshot market, string timeframe)
+    public BearishTrendAssessment Analyze(
+        MarketSnapshot market,
+        string timeframe,
+        CrossMarketTrendContext? crossMarketContext = null)
     {
         ArgumentNullException.ThrowIfNull(market);
 
@@ -20,7 +23,7 @@ public sealed class BearishTrendAnalysisService
             .Where(IsValidCandle)
             .OrderBy(candle => candle.TimeUtc)
             .ToArray();
-        var checks = new List<TrendCondition>(7);
+        var checks = new List<TrendCondition>(8);
 
         var ema20 = Last(TechnicalAnalysisService.CalculateEma(candles, 20));
         var ema50 = Last(TechnicalAnalysisService.CalculateEma(candles, 50));
@@ -90,6 +93,7 @@ public sealed class BearishTrendAnalysisService
 
         checks.Add(AnalyzeBreakoutVolume(candles, supportBreak));
         checks.Add(AnalyzeRetest(candles, supportBreak));
+        checks.Add(AnalyzeMacroContext(crossMarketContext));
 
         return new BearishTrendAssessment(
             timeframe.ToUpperInvariant(),
@@ -137,6 +141,42 @@ public sealed class BearishTrendAnalysisService
             "Пробивът е подкрепен от по-висок обем",
             Status(confirmed),
             $"Обем при пробива {breakoutVolume:N0} · средно за 20 свещи {averageVolume:N0} · {ratio:N2}×");
+    }
+
+    private static TrendCondition AnalyzeMacroContext(CrossMarketTrendContext? context)
+    {
+        const string title = "Силен USD и растяща US10Y подкрепят натиска върху златото";
+        if (context is null)
+        {
+            return new TrendCondition(
+                title,
+                TrendConditionStatus.Unavailable,
+                "Изчакват се дневните USD и US10Y данни от FRED. Този контекст не блокира техническото потвърждение.");
+        }
+
+        var dxy = context.DollarIndex;
+        var treasuryYield = context.TreasuryYield;
+        if (dxy is null || treasuryYield is null)
+        {
+            var dxyReason = dxy is null ? context.DollarIndexUnavailableReason ?? "няма USD индекс" : null;
+            var yieldReason = treasuryYield is null ? context.TreasuryYieldUnavailableReason ?? "няма US10Y" : null;
+            return new TrendCondition(
+                title,
+                TrendConditionStatus.Unavailable,
+                $"Липсва макроданна от FRED: {dxyReason}{(dxyReason is not null && yieldReason is not null ? "; " : string.Empty)}{yieldReason}. Контекстът е допълнителен и не блокира техническото потвърждение.");
+        }
+
+        var dollarStrong = dxy.Price > (decimal)dxy.Ema20 && dxy.Ema20 >= dxy.Ema50;
+        var yieldsRising = treasuryYield.Price > (decimal)treasuryYield.Ema20 && treasuryYield.Ema20 >= treasuryYield.Ema50;
+        var aligned = dollarStrong && yieldsRising;
+        var dollarLabel = dxy.SeriesId == FredMarketDataProvider.DollarIndexDefaultSeriesId
+            ? "USD broad index (proxy за ICE DXY)"
+            : $"USD индекс {dxy.SeriesId}";
+        return new TrendCondition(
+            title,
+            Status(aligned),
+            $"{dollarLabel} {Format(dxy.Price)} · EMA20 {Format(dxy.Ema20)} · EMA50 {Format(dxy.Ema50)} ({(dollarStrong ? "засилва се" : "не се засилва")}) · " +
+            $"US10Y ({treasuryYield.SeriesId}) {Format(treasuryYield.Price)} · EMA20 {Format(treasuryYield.Ema20)} · EMA50 {Format(treasuryYield.Ema50)} ({(yieldsRising ? "доходността расте" : "доходността не расте")}) · FRED {dxy.Timeframe} · наблюдения {dxy.UpdatedAtUtc:yyyy-MM-dd}/{treasuryYield.UpdatedAtUtc:yyyy-MM-dd} UTC.");
     }
 
     private static TrendCondition AnalyzeRetest(IReadOnlyList<Candle> candles, SupportBreak? supportBreak)

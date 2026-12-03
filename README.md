@@ -18,6 +18,8 @@ Each BAT resolves its script path relative to its own location, so the project c
 
 The economic calendar identifies its BLS requests with the `XYN-Trader/0.1` User-Agent. BLS may block automated requests without owner contact information, so set `EconomicCalendar:BlsContact` in the local, git-ignored `appsettings.json` to a public contact such as `mailto:you@example.com` (or set `EconomicCalendar__BlsContact` as an environment variable). The contact is appended to the BLS User-Agent and is not sent to the other calendar providers.
 
+The scenario module and both gold impulse checks use daily cross-market context from FRED. Register a free FRED API key and set `Fred:ApiKey` in the local, git-ignored `appsettings.json` or the `Fred__ApiKey` environment variable. The default dollar series, `DTWEXBGS`, is the Federal Reserve's Nominal Broad U.S. Dollar Index and is a proxy for ICE DXY; `DGS10` is the 10-year Treasury constant-maturity yield. These daily observations are supplemental context and do not replace MT5 candles for XAUUSD. See the [FRED API terms](https://fred.stlouisfed.org/docs/api/terms_of_use.html).
+
 If starting the web app manually after the two services are already running:
 
 ```powershell

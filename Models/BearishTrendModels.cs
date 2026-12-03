@@ -19,8 +19,10 @@ public sealed record BearishTrendAssessment(
     decimal Price,
     IReadOnlyList<TrendCondition> Conditions)
 {
+    public const int CoreConditionCount = 7;
+
     public int ConfirmedCount => Conditions.Count(condition => condition.Status == TrendConditionStatus.Confirmed);
 
-    public bool IsConfirmed => Conditions.Count == 7 &&
-        Conditions.All(condition => condition.Status == TrendConditionStatus.Confirmed);
+    public bool IsConfirmed => Conditions.Count == CoreConditionCount + 1 &&
+        Conditions.Take(CoreConditionCount).All(condition => condition.Status == TrendConditionStatus.Confirmed);
 }

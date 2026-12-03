@@ -7,6 +7,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated, Literal
 
+from runtime_config import configure_joblib_cpu_limit
+
+configure_joblib_cpu_limit()
+
 import joblib
 import pandas as pd
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Path as ApiPath

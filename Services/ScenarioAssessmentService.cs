@@ -4,11 +4,12 @@ using XYN_Trader.Models;
 namespace XYN_Trader.Services;
 
 /// <summary>
-/// Evaluates the workbook's XAUUSD scenarios against recent MT5 candles.
+/// Evaluates XAUUSD scenarios against recent MT5 candles and daily FRED cross-market context.
 /// Signals here are informational; this service never submits orders.
 /// </summary>
 public sealed class ScenarioAssessmentService(
     Mt5MarketDataProvider marketProvider,
+    FredMarketDataProvider fredMarketDataProvider,
     IConfiguration configuration)
 {
     private const int CandleCount = 300;
@@ -129,27 +130,24 @@ public sealed class ScenarioAssessmentService(
         var symbol = GetSetting("Scenarios:Symbol", configuration["MT5Bridge:Symbol"] ?? "XAUUSD");
         var generalTimeframe = NormalizeTimeframe(configuration["Scenarios:GeneralTimeframe"], "H1");
         var shortTimeframe = NormalizeTimeframe(configuration["Scenarios:ShortTermTimeframe"], "M5");
-        var dxySymbol = GetSetting("Scenarios:DxySymbol", "DXY");
-        var yieldSymbol = GetSetting("Scenarios:YieldSymbol", "US10Y");
-
         var generalTask = marketProvider.GetSignalSnapshotAsync(symbol, generalTimeframe, CandleCount, cancellationToken);
         var shortTask = marketProvider.GetSignalSnapshotAsync(symbol, shortTimeframe, CandleCount, cancellationToken);
         var dailyTask = marketProvider.GetSignalSnapshotAsync(symbol, "D1", CandleCount, cancellationToken);
-        var dxyTask = marketProvider.GetSignalSnapshotAsync(dxySymbol, generalTimeframe, CandleCount, cancellationToken);
-        var yieldTask = marketProvider.GetSignalSnapshotAsync(yieldSymbol, generalTimeframe, CandleCount, cancellationToken);
-        await Task.WhenAll(generalTask, shortTask, dailyTask, dxyTask, yieldTask);
+        var crossMarketTask = fredMarketDataProvider.GetCrossMarketContextAsync(cancellationToken);
+        await Task.WhenAll(generalTask, shortTask, dailyTask, crossMarketTask);
 
         var generalResult = await generalTask;
         var shortResult = await shortTask;
         var dailyResult = await dailyTask;
-        var dxyResult = await dxyTask;
-        var yieldResult = await yieldTask;
+        var crossMarketContext = await crossMarketTask;
 
         var general = TryCreateContext(generalResult, generalTimeframe, out var generalMessage);
         var shortTerm = TryCreateContext(shortResult, shortTimeframe, out var shortMessage);
         var daily = TryCreateContext(dailyResult, "D1", out var dailyMessage);
-        var dxy = TryCreateContext(dxyResult, generalTimeframe, out var dxyMessage);
-        var yield = TryCreateContext(yieldResult, generalTimeframe, out var yieldMessage);
+        var dxy = crossMarketContext.DollarIndex;
+        var dxyMessage = crossMarketContext.DollarIndexUnavailableReason ?? string.Empty;
+        var treasuryYield = crossMarketContext.TreasuryYield;
+        var yieldMessage = crossMarketContext.TreasuryYieldUnavailableReason ?? string.Empty;
 
         var assessments = new List<ScenarioAssessmentResult>(12);
         if (general is null)
@@ -166,7 +164,7 @@ public sealed class ScenarioAssessmentService(
             assessments.Add(EvaluateDivergence(GeneralScenarios[5], general));
             assessments.Add(EvaluateMeanReversion(GeneralScenarios[6], general));
             assessments.Add(EvaluateCrossMarketBreakout(
-                GeneralScenarios[7], general, dxy, dxyMessage, yield, yieldMessage));
+                GeneralScenarios[7], general, dxy, dxyMessage, treasuryYield, yieldMessage));
             assessments.Add(EvaluateSpikeStabilization(GeneralScenarios[8], general));
         }
 
@@ -197,37 +195,8 @@ public sealed class ScenarioAssessmentService(
 
         return new ScenarioAssessmentReport(DateTimeOffset.UtcNow, symbol, assessments)
         {
-            CrossMarketContext = CreateCrossMarketContext(dxy, dxyMessage, yield, yieldMessage)
+            CrossMarketContext = crossMarketContext
         };
-    }
-
-    private static CrossMarketTrendContext CreateCrossMarketContext(
-        MarketContext? dxy,
-        string dxyMessage,
-        MarketContext? treasuryYield,
-        string yieldMessage) =>
-        new(
-            ToCrossMarketReading(dxy),
-            dxy is null ? dxyMessage : null,
-            ToCrossMarketReading(treasuryYield),
-            treasuryYield is null ? yieldMessage : null);
-
-    private static CrossMarketTrendReading? ToCrossMarketReading(MarketContext? context)
-    {
-        if (context is null)
-            return null;
-
-        var ema20 = context.Latest(context.Ema20);
-        var ema50 = context.Latest(context.Ema50);
-        return !double.IsFinite(ema20) || !double.IsFinite(ema50)
-            ? null
-            : new CrossMarketTrendReading(
-                context.Market.Symbol,
-                context.Timeframe,
-                context.Market.Price,
-                ema20,
-                ema50,
-                context.Market.UpdatedAtUtc);
     }
 
     private static ScenarioAssessmentResult EvaluateTrendContinuation(
@@ -410,33 +379,37 @@ public sealed class ScenarioAssessmentService(
     private static ScenarioAssessmentResult EvaluateCrossMarketBreakout(
         ScenarioDefinition definition,
         MarketContext gold,
-        MarketContext? dxy,
+        CrossMarketTrendReading? dxy,
         string dxyMessage,
-        MarketContext? yield,
+        CrossMarketTrendReading? yield,
         string yieldMessage)
     {
         if (dxy is null || yield is null)
-            return Pending(definition, gold, "Няма MT5 данни за DXY/US10Y", "WAIT",
-                $"Този сценарий изисква XAUUSD, DXY и US10Y от MT5. DXY: {dxyMessage} US10Y: {yieldMessage}");
+            return Pending(definition, gold, "Няма FRED данни за USD/US10Y", "WAIT",
+                $"Този сценарий използва XAUUSD от MT5 и дневни USD/US10Y серии от FRED. USD: {dxyMessage} US10Y: {yieldMessage}");
 
         var range = gold.RangeBeforeLast(20);
         var last = gold.Bars[^1];
         var bullish = (double)last.Close > range.High &&
-            dxy.Price < dxy.Latest(dxy.Ema20) && dxy.Latest(dxy.Ema20) <= dxy.Latest(dxy.Ema50) &&
-            yield.Price < yield.Latest(yield.Ema20) && yield.Latest(yield.Ema20) <= yield.Latest(yield.Ema50);
+            dxy.Price < (decimal)dxy.Ema20 && dxy.Ema20 <= dxy.Ema50 &&
+            yield.Price < (decimal)yield.Ema20 && yield.Ema20 <= yield.Ema50;
         var bearish = (double)last.Close < range.Low &&
-            dxy.Price > dxy.Latest(dxy.Ema20) && dxy.Latest(dxy.Ema20) >= dxy.Latest(dxy.Ema50) &&
-            yield.Price > yield.Latest(yield.Ema20) && yield.Latest(yield.Ema20) >= yield.Latest(yield.Ema50);
+            dxy.Price > (decimal)dxy.Ema20 && dxy.Ema20 >= dxy.Ema50 &&
+            yield.Price > (decimal)yield.Ema20 && yield.Ema20 >= yield.Ema50;
+        var dollarLabel = dxy.SeriesId == FredMarketDataProvider.DollarIndexDefaultSeriesId
+            ? $"USD broad index (proxy за ICE DXY, {dxy.Source} {dxy.SeriesId})"
+            : $"USD индекс ({dxy.Source} {dxy.SeriesId})";
+        var yieldLabel = $"US10Y ({yield.Source} {yield.SeriesId})";
 
         if (bullish)
             return Confirmed(definition, gold, "BUY",
-                "XAUUSD затваря над 20-свещната съпротива; DXY и US10Y са под EMA 20 и EMA 20 е под EMA 50.");
+                $"XAUUSD затваря над 20-свещната съпротива; {dollarLabel} и {yieldLabel} са под EMA 20, а EMA 20 е под EMA 50.");
         if (bearish)
             return Confirmed(definition, gold, "SELL",
-                "XAUUSD затваря под 20-свещната подкрепа; DXY и US10Y са над EMA 20 и EMA 20 е над EMA 50.");
+                $"XAUUSD затваря под 20-свещната подкрепа; {dollarLabel} и {yieldLabel} са над EMA 20, а EMA 20 е над EMA 50.");
 
         return Pending(definition, gold, "Изчаква външно потвърждение", "WAIT",
-            "XAUUSD няма пробив, подкрепен едновременно от обратната посока на DXY и US10Y.");
+            "XAUUSD няма пробив, подкрепен едновременно от обратната посока на USD broad index и US10Y според дневните данни от FRED.");
     }
 
     private static ScenarioAssessmentResult EvaluateSpikeStabilization(

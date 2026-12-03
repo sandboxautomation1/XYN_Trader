@@ -12,6 +12,10 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
+from runtime_config import configure_joblib_cpu_limit
+
+configure_joblib_cpu_limit()
+
 import joblib
 import numpy as np
 import pandas as pd

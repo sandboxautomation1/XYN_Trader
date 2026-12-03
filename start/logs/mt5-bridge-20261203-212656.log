@@ -1,0 +1,113 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261203212656
+Username: DESKTOP-ADBRT2P\KamboJah
+RunAs User: DESKTOP-ADBRT2P\KamboJah
+Configuration Name: 
+Machine: DESKTOP-ADBRT2P (Microsoft Windows NT 10.0.26300.0)
+Host Application: powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start-mt5-bridge.ps1
+Process ID: 20716
+PSVersion: 5.1.26100.9818
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9818
+BuildVersion: 10.0.26100.9818
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is E:\Projects_MT5\XYN_Trader\start\logs\mt5-bridge-20261203-212656.log
+PS>TerminatingError(Invoke-RestMethod): "The operation has timed out."
+PS>TerminatingError(Get-NetTCPConnection): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: No matching MSFT_NetTCPConnection objects found by CIM query for instances of the ROOT/StandardCimv2/MSFT_NetTCPConnection class on the  CIM server: SELECT * FROM MSFT_NetTCPConnection  WHERE ((LocalPort = 8000)) AND ((State = 2)). Verify query parameters and retry."
+Resolved 83 packages in 1ms
+Checked 79 packages in 510ms
+INFO:     Started server process [21496]
+INFO:     Waiting for application startup.
+INFO:mt5_bridge.mt5_handler:MT5 initialized successfully
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+UTC conversion enabled (Server Time -> UTC)
+INFO:     127.0.0.1:60469 - "GET /health HTTP/1.1" 200 OK
+INFO:mt5_bridge.mt5_handler:Server timezone offset estimated: 7200s (using XAUUSD, raw_diff=7199.1s)
+INFO:     127.0.0.1:60469 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60470 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60470 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60470 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60469 - "GET /rates/XAUUSD?timeframe=M5&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60469 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60470 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60469 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60469 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60470 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60470 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60469 - "GET /rates/XAUUSD?timeframe=H1&count=2000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60470 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60470 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60469 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50856 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60469 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50856 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60470 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50859 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50858 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50857 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50859 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50858 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50857 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50858 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50857 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50858 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50858 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50857 - "GET /rates/XAUUSD?timeframe=H1&count=2000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50857 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50859 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50858 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50856 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50858 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60470 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60469 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50859 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50857 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50857 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50857 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50857 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50859 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60470 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60470 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60470 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50859 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60470 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50857 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50857 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50857 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50857 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50859 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60470 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60470 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60470 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60470 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50857 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50859 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56661 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56660 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56662 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50859 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60470 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50857 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56663 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56664 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56665 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56665 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56665 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56664 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56665 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56663 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56663 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56663 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+PS>TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+**********************
+Windows PowerShell transcript end
+End time: 20261203212940
+**********************
