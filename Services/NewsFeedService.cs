@@ -283,7 +283,7 @@ public sealed class NewsFeedService
         {
             throw;
         }
-        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException or InvalidDataException)
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException or InvalidDataException or AlphaVantageProviderException)
         {
             // Alpha Vantage requires its key in the query string. Avoid logging
             // the exception or request URI so the credential cannot leak.
@@ -384,6 +384,15 @@ public sealed class NewsFeedService
         await using var body = await response.Content.ReadAsStreamAsync(cancellationToken);
         using var document = await JsonDocument.ParseAsync(body, cancellationToken: cancellationToken);
         var root = document.RootElement;
+        if (root.ValueKind == JsonValueKind.Object &&
+            root.TryGetProperty("Information", out var information) &&
+            information.ValueKind == JsonValueKind.String &&
+            information.GetString()?.Contains("premium endpoint", StringComparison.OrdinalIgnoreCase) == true)
+        {
+            throw new AlphaVantageProviderException(
+                "Alpha Vantage NEWS_SENTIMENT е premium endpoint. Текущият API акаунт няма абонаментен достъп до News & Sentiment.");
+        }
+
         if (root.ValueKind != JsonValueKind.Object ||
             root.TryGetProperty("Note", out _) ||
             root.TryGetProperty("Information", out _) ||
@@ -690,6 +699,7 @@ public sealed class NewsFeedService
 
     private static string DescribeAlphaVantageFailure(Exception exception) => exception switch
     {
+        AlphaVantageProviderException providerError => providerError.Message,
         HttpRequestException { StatusCode: { } statusCode } =>
             $"Alpha Vantage върна HTTP {(int)statusCode} ({statusCode}). Проверете API ключа и достъпа до услугата.",
         HttpRequestException =>
@@ -766,5 +776,9 @@ public sealed class NewsFeedService
         : HttpRequestException("GDELT rate limited the request.", null, System.Net.HttpStatusCode.TooManyRequests)
     {
         public DateTimeOffset? RetryAfterUtc { get; } = retryAfterUtc;
+    }
+
+    private sealed class AlphaVantageProviderException(string message) : Exception(message)
+    {
     }
 }

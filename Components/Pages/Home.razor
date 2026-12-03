@@ -5,6 +5,7 @@
 @inject Mt5MarketDataProvider MarketProvider
 @inject TechnicalAnalysisService TechnicalAnalysis
 @inject BearishTrendAnalysisService BearishTrendAnalysis
+@inject BullishTrendAnalysisService BullishTrendAnalysis
 @inject LiveSignalService SignalService
 @inject ScenarioAssessmentService ScenarioAssessment
 @inject NewsFeedService NewsFeed
@@ -18,6 +19,10 @@
     var liveMarket = LiveMarket?.Snapshot;
     var analysis = liveMarket is null ? null : TechnicalAnalysis.Analyze(liveMarket, SelectedTimeframe);
     var bearishTrend = liveMarket is null ? null : BearishTrendAnalysis.Analyze(liveMarket, SelectedTimeframe);
+    var bullishTrend = liveMarket is null ? null : BullishTrendAnalysis.Analyze(
+        liveMarket,
+        SelectedTimeframe,
+        ScenarioReport?.CrossMarketContext);
     var isTrendDataFresh = CurrentFreshness == MarketFreshness.Fresh;
     var signals = (CandidateGeneration?.Candidates ?? []).Take(3).ToArray();
     IReadOnlyList<Candle> chartCandles = liveMarket?.Candles.TakeLast(60).ToArray() ?? [];
@@ -49,43 +54,83 @@
     </div>
 </section>
 
-<section class="panel bearish-trend-panel" aria-label="Проверка за низходящ импулс на златото">
-    <div class="bearish-trend-heading">
+<section class="panel trend-check-panel" aria-label="Проверка за възходящ импулс на златото">
+    <div class="trend-check-heading">
         <div>
             <div class="panel-kicker">XAUUSD · ПРОВЕРКА НА ТРЕНДА · @SelectedTimeframe</div>
-            <h2>Проверка на низходящ импулс</h2>
+            <h2>Проверка на възходящ импулс</h2>
         </div>
-        <span class="bearish-trend-asof">@(bearishTrend?.UpdatedAtUtc.ToString("HH:mm:ss 'UTC'") ?? "няма данни")</span>
+        <span class="trend-check-asof">@(bullishTrend?.UpdatedAtUtc.ToString("HH:mm:ss 'UTC'") ?? "няма данни")</span>
     </div>
-    @if (bearishTrend is { } trend)
+    @if (bullishTrend is { } trend)
     {
         var summaryTone = isTrendDataFresh && trend.IsConfirmed ? "confirmed"
             : isTrendDataFresh ? "unconfirmed" : "stale";
         var summaryText = !isTrendDataFresh ? "НЕПОТВЪРДЕНО · КОТИРОВКАТА Е ОСТАРЯЛА"
-            : trend.IsConfirmed ? "НИЗХОДЯЩИЯТ ИМПУЛС Е ПОТВЪРДЕН"
-            : "НИЗХОДЯЩИЯТ ИМПУЛС НЕ Е ПОТВЪРДЕН";
-        <div class="bearish-trend-summary @summaryTone" role="status" aria-live="polite">
+            : trend.IsConfirmed ? "ВЪЗХОДЯЩИЯТ ИМПУЛС Е ПОТВЪРДЕН"
+            : "ВЪЗХОДЯЩИЯТ ИМПУЛС НЕ Е ПОТВЪРДЕН";
+        <div class="trend-check-summary @summaryTone" role="status" aria-live="polite">
             <strong>@summaryText</strong>
-            <span>Изпълнени са @trend.ConfirmedCount от @trend.Conditions.Count условия · цена @trend.Price.ToString("N2") · @trend.Timeframe</span>
+            <span>Изпълнени са @trend.ConfirmedCoreCount/4 основни проверки · общо @trend.ConfirmedCount/@trend.Conditions.Count · цена @trend.Price.ToString("N2") · @trend.Timeframe</span>
         </div>
-        <ol class="bearish-condition-list">
+        <ol class="trend-check-condition-list">
             @foreach (var condition in trend.Conditions)
             {
-                <li class="bearish-condition @ConditionClass(condition.Status)">
-                    <span class="bearish-condition-icon" aria-hidden="true">@ConditionIcon(condition.Status)</span>
-                    <div class="bearish-condition-copy">
+                <li class="trend-check-condition @ConditionClass(condition.Status)">
+                    <span class="trend-check-condition-icon" aria-hidden="true">@ConditionIcon(condition.Status)</span>
+                    <div class="trend-check-condition-copy">
                         <strong>@condition.Title</strong>
                         <small>@condition.Detail</small>
                     </div>
-                    <span class="bearish-condition-status">@ConditionLabel(condition.Status)</span>
+                    <span class="trend-check-condition-status">@ConditionLabel(condition.Status)</span>
                 </li>
             }
         </ol>
-        <div class="bearish-trend-note">Пробивът и ретестът се оценяват по затваряне на MT5 свещи; локалните върхове и подкрепа се потвърждават с по две свещи от всяка страна. Обемът е Tick Volume спрямо средното на 20 предходни свещи. За ADX е използван праг 25. Условията се изчисляват за избраната времева рамка.</div>
+        <div class="trend-check-note">Потвърждението изисква структура, EMA, ADX и RSI. MACD и обемът са допълнителни потвърждения; DXY и US10Y се оценяват като контекст от MT5 на рамката на сценарния модул. Нивата се потвърждават с по две затворени свещи от всяка страна; ADX използва праг 20, като стойности над 25 показват по-силен тренд.</div>
     }
     else
     {
-        <div class="bearish-trend-empty"><strong>Проверката още не е налична</strong><span>Свържете MetaTrader 5, за да се оценят условията по реални свещи за XAUUSD.</span></div>
+        <div class="trend-check-empty"><strong>Проверката още не е налична</strong><span>Свържете MetaTrader 5, за да се оценят условията по реални свещи за XAUUSD.</span></div>
+    }
+</section>
+
+<section class="panel trend-check-panel" aria-label="Проверка за низходящ импулс на златото">
+    <div class="trend-check-heading">
+        <div>
+            <div class="panel-kicker">XAUUSD · ПРОВЕРКА НА ТРЕНДА · @SelectedTimeframe</div>
+            <h2>Проверка на низходящ импулс</h2>
+        </div>
+        <span class="trend-check-asof">@(bearishTrend?.UpdatedAtUtc.ToString("HH:mm:ss 'UTC'") ?? "няма данни")</span>
+    </div>
+    @if (bearishTrend is { } bearishAssessment)
+    {
+        var summaryTone = isTrendDataFresh && bearishAssessment.IsConfirmed ? "confirmed"
+            : isTrendDataFresh ? "unconfirmed" : "stale";
+        var summaryText = !isTrendDataFresh ? "НЕПОТВЪРДЕНО · КОТИРОВКАТА Е ОСТАРЯЛА"
+            : bearishAssessment.IsConfirmed ? "НИЗХОДЯЩИЯТ ИМПУЛС Е ПОТВЪРДЕН"
+            : "НИЗХОДЯЩИЯТ ИМПУЛС НЕ Е ПОТВЪРДЕН";
+        <div class="trend-check-summary @summaryTone" role="status" aria-live="polite">
+            <strong>@summaryText</strong>
+            <span>Изпълнени са @bearishAssessment.ConfirmedCount от @bearishAssessment.Conditions.Count условия · цена @bearishAssessment.Price.ToString("N2") · @bearishAssessment.Timeframe</span>
+        </div>
+        <ol class="trend-check-condition-list">
+            @foreach (var condition in bearishAssessment.Conditions)
+            {
+                <li class="trend-check-condition @ConditionClass(condition.Status)">
+                    <span class="trend-check-condition-icon" aria-hidden="true">@ConditionIcon(condition.Status)</span>
+                    <div class="trend-check-condition-copy">
+                        <strong>@condition.Title</strong>
+                        <small>@condition.Detail</small>
+                    </div>
+                    <span class="trend-check-condition-status">@ConditionLabel(condition.Status)</span>
+                </li>
+            }
+        </ol>
+        <div class="trend-check-note">Пробивът и ретестът се оценяват по затваряне на MT5 свещи; локалните върхове и подкрепа се потвърждават с по две свещи от всяка страна. Обемът е Tick Volume спрямо средното на 20 предходни свещи. За ADX е използван праг 25. Условията се изчисляват за избраната времева рамка.</div>
+    }
+    else
+    {
+        <div class="trend-check-empty"><strong>Проверката още не е налична</strong><span>Свържете MetaTrader 5, за да се оценят условията по реални свещи за XAUUSD.</span></div>
     }
 </section>
 

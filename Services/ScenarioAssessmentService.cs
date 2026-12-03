@@ -195,7 +195,39 @@ public sealed class ScenarioAssessmentService(
         assessments.Add(EvaluatePostTrendConsolidation(
             AdditionalScenarios[5], general, generalTimeframe, generalMessage));
 
-        return new ScenarioAssessmentReport(DateTimeOffset.UtcNow, symbol, assessments);
+        return new ScenarioAssessmentReport(DateTimeOffset.UtcNow, symbol, assessments)
+        {
+            CrossMarketContext = CreateCrossMarketContext(dxy, dxyMessage, yield, yieldMessage)
+        };
+    }
+
+    private static CrossMarketTrendContext CreateCrossMarketContext(
+        MarketContext? dxy,
+        string dxyMessage,
+        MarketContext? treasuryYield,
+        string yieldMessage) =>
+        new(
+            ToCrossMarketReading(dxy),
+            dxy is null ? dxyMessage : null,
+            ToCrossMarketReading(treasuryYield),
+            treasuryYield is null ? yieldMessage : null);
+
+    private static CrossMarketTrendReading? ToCrossMarketReading(MarketContext? context)
+    {
+        if (context is null)
+            return null;
+
+        var ema20 = context.Latest(context.Ema20);
+        var ema50 = context.Latest(context.Ema50);
+        return !double.IsFinite(ema20) || !double.IsFinite(ema50)
+            ? null
+            : new CrossMarketTrendReading(
+                context.Market.Symbol,
+                context.Timeframe,
+                context.Market.Price,
+                ema20,
+                ema50,
+                context.Market.UpdatedAtUtc);
     }
 
     private static ScenarioAssessmentResult EvaluateTrendContinuation(

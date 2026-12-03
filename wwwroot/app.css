@@ -4518,12 +4518,12 @@ body {
     }
 }
 
-.bearish-trend-panel {
+.trend-check-panel {
     margin-bottom: 13px;
     padding: 15px;
 }
 
-.bearish-trend-heading {
+.trend-check-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -4531,19 +4531,19 @@ body {
     margin-bottom: 12px;
 }
 
-.bearish-trend-heading h2 {
+.trend-check-heading h2 {
     margin: 4px 0 0;
     color: #e7e9e1;
     font-size: 14px;
     font-weight: 600;
 }
 
-.bearish-trend-asof {
+.trend-check-asof {
     color: #8e9587;
     font: 9px var(--mono);
 }
 
-.bearish-trend-summary {
+.trend-check-summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -4554,29 +4554,29 @@ body {
     border-radius: 6px;
 }
 
-.bearish-trend-summary strong,
-.bearish-trend-summary span {
+.trend-check-summary strong,
+.trend-check-summary span {
     font-size: 10px;
 }
 
-.bearish-trend-summary.confirmed strong {
+.trend-check-summary.confirmed strong {
     color: #81d99a;
 }
 
-.bearish-trend-summary.unconfirmed strong {
+.trend-check-summary.unconfirmed strong {
     color: #e0b56d;
 }
 
-.bearish-trend-summary.stale strong {
+.trend-check-summary.stale strong {
     color: #e28b82;
 }
 
-.bearish-trend-summary span {
+.trend-check-summary span {
     color: #9da294;
     text-align: right;
 }
 
-.bearish-condition-list {
+.trend-check-condition-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 7px;
@@ -4585,7 +4585,7 @@ body {
     list-style: none;
 }
 
-.bearish-condition {
+.trend-check-condition {
     display: grid;
     grid-template-columns: 19px minmax(0, 1fr) auto;
     align-items: start;
@@ -4596,7 +4596,7 @@ body {
     border-radius: 6px;
 }
 
-.bearish-condition-icon {
+.trend-check-condition-icon {
     display: grid;
     width: 18px;
     height: 18px;
@@ -4606,25 +4606,25 @@ body {
     font: 11px var(--mono);
 }
 
-.bearish-condition-copy {
+.trend-check-condition-copy {
     display: grid;
     gap: 4px;
     min-width: 0;
 }
 
-.bearish-condition-copy strong {
+.trend-check-condition-copy strong {
     color: #dfe2d8;
     font-size: 10px;
     line-height: 1.4;
 }
 
-.bearish-condition-copy small {
+.trend-check-condition-copy small {
     color: #92988a;
     font-size: 9px;
     line-height: 1.45;
 }
 
-.bearish-condition-status {
+.trend-check-condition-status {
     padding-top: 2px;
     color: #9da294;
     font: 8px var(--mono);
@@ -4632,29 +4632,29 @@ body {
     white-space: nowrap;
 }
 
-.bearish-condition.confirmed .bearish-condition-icon,
-.bearish-condition.confirmed .bearish-condition-status {
+.trend-check-condition.confirmed .trend-check-condition-icon,
+.trend-check-condition.confirmed .trend-check-condition-status {
     color: #81d99a;
 }
 
-.bearish-condition.not-confirmed .bearish-condition-icon,
-.bearish-condition.not-confirmed .bearish-condition-status {
+.trend-check-condition.not-confirmed .trend-check-condition-icon,
+.trend-check-condition.not-confirmed .trend-check-condition-status {
     color: #e28b82;
 }
 
-.bearish-condition.pending .bearish-condition-icon,
-.bearish-condition.pending .bearish-condition-status {
+.trend-check-condition.pending .trend-check-condition-icon,
+.trend-check-condition.pending .trend-check-condition-status {
     color: #e0b56d;
 }
 
-.bearish-trend-note {
+.trend-check-note {
     margin-top: 10px;
     color: #808779;
     font-size: 9px;
     line-height: 1.55;
 }
 
-.bearish-trend-empty {
+.trend-check-empty {
     display: grid;
     gap: 5px;
     padding: 12px;
@@ -4664,21 +4664,21 @@ body {
     font-size: 10px;
 }
 
-.bearish-trend-empty strong {
+.trend-check-empty strong {
     color: #dfe2d8;
 }
 
 @media (max-width: 720px) {
-    .bearish-condition-list {
+    .trend-check-condition-list {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .bearish-trend-summary {
+    .trend-check-summary {
         align-items: flex-start;
         flex-direction: column;
     }
 
-    .bearish-trend-summary span {
+    .trend-check-summary span {
         text-align: left;
     }
 }

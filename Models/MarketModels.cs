@@ -86,7 +86,10 @@ public sealed record ScenarioAssessmentResult(
 public sealed record ScenarioAssessmentReport(
     DateTimeOffset GeneratedAtUtc,
     string Symbol,
-    IReadOnlyList<ScenarioAssessmentResult> Scenarios);
+    IReadOnlyList<ScenarioAssessmentResult> Scenarios)
+{
+    public CrossMarketTrendContext? CrossMarketContext { get; init; }
+}
 
 public sealed record PriceForecast(
     string Horizon,

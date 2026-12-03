@@ -18,6 +18,7 @@ builder.Services
 builder.Services.AddSingleton<DemoMarketDataService>();
 builder.Services.AddSingleton<TechnicalAnalysisService>();
 builder.Services.AddSingleton<BearishTrendAnalysisService>();
+builder.Services.AddSingleton<BullishTrendAnalysisService>();
 builder.Services.AddSingleton<TechnicalDashboardService>();
 builder.Services.AddSingleton<TechnicalSignalService>();
 builder.Services.AddSingleton<ScenarioAssessmentService>();
