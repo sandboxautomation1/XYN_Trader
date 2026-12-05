@@ -17,6 +17,8 @@ public sealed class Mt5MarketDataProvider
     private readonly HttpClient _httpClient;
     private readonly string _symbol;
 
+    public string Symbol => _symbol;
+
     public Mt5MarketDataProvider(HttpClient httpClient, IConfiguration configuration)
     {
         _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));

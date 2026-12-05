@@ -1593,7 +1593,6 @@ p {
 
     .direction-mark.sell {
         color: var(--red);
-        background: #302221;
         border: 1px solid #4b302e;
     }
 
@@ -3839,6 +3838,103 @@ p {
     opacity: .48;
 }
 
+.dashboard-order-panel {
+    min-width: 0;
+    padding: 15px 14px;
+}
+
+.dashboard-order-quote {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.dashboard-order-quote > div {
+    display: grid;
+    gap: 4px;
+    padding: 9px;
+    border: 1px solid #343a2f;
+    border-radius: 4px;
+}
+
+.dashboard-order-quote > div span {
+    color: #858d7b;
+    font: 8px var(--mono);
+}
+
+.dashboard-order-quote > div strong {
+    color: #dce5d2;
+    font: 15px var(--mono);
+}
+
+.dashboard-order-quote > small {
+    grid-column: 1 / -1;
+    color: #838b79;
+    font: 8px/1.5 var(--mono);
+}
+
+.dashboard-order-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dashboard-order-note {
+    line-height: 1.5;
+}
+
+.dashboard-order-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.dashboard-order-button {
+    min-height: 36px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    color: #f3f5ef;
+    cursor: pointer;
+    font: 9px var(--mono);
+    font-weight: 700;
+}
+
+.dashboard-order-button.buy {
+    border-color: #537b42;
+    background: #31502a;
+}
+
+.dashboard-order-button.sell {
+    border-color: #8c4c42;
+    background: #5b302c;
+}
+
+.dashboard-order-button:disabled {
+    cursor: not-allowed;
+    opacity: .5;
+}
+
+.dashboard-order-notice {
+    margin-top: 10px;
+    padding: 8px 9px;
+    border-radius: 4px;
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+.dashboard-order-notice.success {
+    border: 1px solid #45633b;
+    background: #192318;
+    color: #b7d59d;
+}
+
+.dashboard-order-notice.error {
+    border: 1px solid #74443d;
+    background: #251816;
+    color: #df9e91;
+}
+
 .signal-journal-details {
     margin-top: 9px;
     padding-top: 9px;
@@ -4283,7 +4379,7 @@ body {
 
 .status,
 .scenario-status {
-    background: #f3f6f0 !important;
+    background: #ff0000 !important;
 }
 
 .position-advice.advice-close,

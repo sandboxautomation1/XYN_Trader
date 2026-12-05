@@ -1,0 +1,176 @@
+{
+  "model_version": "lgbm-48h-20261204T174320Z-d33a76af20eb",
+  "schema_version": "xauusd-lgbm-v4",
+  "horizon": "48h",
+  "policy_version": "swing-zones-atr-v2",
+  "policy_sha256": "b976ecf695cf86a4250ea456f1add9ead747dc281d5cd504859d4659f6be784b",
+  "outcome_candle_interval": "1h",
+  "dataset_sha256": "d33a76af20eb9405cc3b36e929b292861a08f99004caf517c8575524b77b945f",
+  "dataset_rows": 3483,
+  "dataset_positive_rows": 680,
+  "dataset_negative_rows": 2803,
+  "training_rows_after_purge": 2781,
+  "calibration_rows": 2224,
+  "holdout_rows": 697,
+  "purge_embargo_hours": 48,
+  "holdout_start_utc": "2026-02-03T16:00:00+00:00",
+  "last_training_timestamp_utc": "2026-01-30T07:00:00+00:00",
+  "training_to_holdout_start_gap_hours": 105.0,
+  "dataset_coverage": {
+    "time_range_utc": {
+      "start": "2022-02-28T00:00:00+00:00",
+      "end": "2026-12-04T13:00:00+00:00"
+    },
+    "years": {
+      "2022": 662,
+      "2023": 681,
+      "2024": 780,
+      "2025": 621,
+      "2026": 739
+    },
+    "months": {
+      "2022-02": 6,
+      "2022-03": 73,
+      "2022-04": 44,
+      "2022-05": 74,
+      "2022-06": 84,
+      "2022-07": 41,
+      "2022-08": 58,
+      "2022-09": 74,
+      "2022-10": 61,
+      "2022-11": 68,
+      "2022-12": 79,
+      "2023-01": 53,
+      "2023-02": 41,
+      "2023-03": 61,
+      "2023-04": 83,
+      "2023-05": 69,
+      "2023-06": 68,
+      "2023-07": 67,
+      "2023-08": 46,
+      "2023-09": 53,
+      "2023-10": 41,
+      "2023-11": 52,
+      "2023-12": 47,
+      "2024-01": 82,
+      "2024-02": 72,
+      "2024-03": 55,
+      "2024-04": 57,
+      "2024-05": 79,
+      "2024-06": 71,
+      "2024-07": 62,
+      "2024-08": 70,
+      "2024-09": 56,
+      "2024-10": 55,
+      "2024-11": 66,
+      "2024-12": 55,
+      "2025-01": 43,
+      "2025-02": 48,
+      "2025-03": 47,
+      "2025-04": 47,
+      "2025-05": 71,
+      "2025-06": 59,
+      "2025-07": 77,
+      "2025-08": 49,
+      "2025-09": 44,
+      "2025-10": 38,
+      "2025-11": 60,
+      "2025-12": 38,
+      "2026-01": 37,
+      "2026-02": 63,
+      "2026-03": 63,
+      "2026-04": 60,
+      "2026-05": 72,
+      "2026-06": 62,
+      "2026-07": 97,
+      "2026-08": 60,
+      "2026-09": 86,
+      "2026-10": 71,
+      "2026-11": 51,
+      "2026-12": 17
+    },
+    "sessions_utc_approx": {
+      "asian": 1253,
+      "london": 878,
+      "new_york": 1122,
+      "rollover": 230
+    },
+    "direction": {
+      "bearish": 1839,
+      "bullish": 1644
+    },
+    "volatility_regime_by_training_atr_quartiles": {
+      "low_cutoff": 4.102967642267302,
+      "high_cutoff": 7.343987757989087,
+      "counts": {
+        "high": 1398,
+        "low": 696,
+        "normal": 1389
+      }
+    },
+    "trend_regime": {
+      "trending": 1618,
+      "ranging": 1865
+    },
+    "outcomes": {
+      "positive": 680,
+      "negative": 2803
+    },
+    "outcomes_by_direction": {
+      "bullish": {
+        "positive": 307,
+        "negative": 1337
+      },
+      "bearish": {
+        "positive": 373,
+        "negative": 1466
+      }
+    }
+  },
+  "training_positive_rate": 0.19489392304926287,
+  "holdout_positive_rate": 0.1951219512195122,
+  "holdout_auc": 0.49864344133375277,
+  "expected_value_target": "Direction-adjusted realized R to TP1/SL or horizon close; gross of spread, fees and slippage.",
+  "expected_value_method": "return_r_regression",
+  "expected_value_selection": {
+    "method": "return_r_regression",
+    "rows": 557,
+    "start_utc": "2025-03-05T01:00:00+00:00",
+    "baseline_rmse_r": 1.7417267603186035,
+    "regression_rmse_r": 1.7253221714958025,
+    "formula_rmse_r": 1.7406739025788134
+  },
+  "outcome_statistics": {
+    "tp1_first": {
+      "rows": 542,
+      "mean_return_r": 3.1282295053470053,
+      "mean_duration_hours": 10.092250922509225
+    },
+    "non_tp1": {
+      "rows": 2239,
+      "mean_return_r": -0.9915141234257999,
+      "mean_duration_hours": 8.639124609200536
+    }
+  },
+  "holdout_return_mae_r": 1.2922940709703699,
+  "holdout_return_rmse_r": 1.678391273532006,
+  "holdout_return_r2": -0.00748884583160625,
+  "holdout_return_baseline_rmse_r": 1.6721418002154933,
+  "holdout_formula_ev_mae_r": 1.3027875851302235,
+  "holdout_formula_ev_rmse_r": 1.6731248691825185,
+  "holdout_formula_ev_r2": -0.0011762303323943346,
+  "expected_value_holdout_mae_r": 1.2922940709703699,
+  "expected_value_holdout_rmse_r": 1.678391273532006,
+  "expected_value_holdout_r2": -0.00748884583160625,
+  "calibration_method": "isotonic",
+  "is_calibrated": true,
+  "raw_holdout_brier_score": 0.1593360660668026,
+  "holdout_brier_score": 0.15706814744699113,
+  "raw_holdout_expected_calibration_error": 0.046097770348351226,
+  "holdout_expected_calibration_error": 0.028345707889104087,
+  "baseline_brier_score": 0.15704942736864888,
+  "beats_prevalence_baseline_brier": false,
+  "positive_outcome": "TP1 reached before stop loss within the horizon; same-bar entry/exit or TP/SL collisions and horizon expiry are negative",
+  "approval_status": "candidate_requires_review",
+  "artifact": "E:\\Projects_MT5\\XYN_Trader\\ai-service\\models\\candidates\\lightgbm_48h_d33a76af20eb.joblib"
+}

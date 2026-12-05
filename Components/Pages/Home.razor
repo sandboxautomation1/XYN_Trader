@@ -171,7 +171,7 @@
     </article>
     <article class="metric-card"><div class="metric-label">ПАЗАРЕН РЕЖИМ · MT5</div><div class="metric-value">@(analysis?.Regime ?? "Няма данни")</div><div class="metric-foot"><span>Технически баланс</span><span>@(analysis is null ? "—" : $"{analysis.TechnicalScore}/100")</span></div></article>
     <article class="metric-card"><div class="metric-label">СИГНАЛИ</div><div class="metric-value">@(CandidateGeneration?.Available == true ? CandidateGeneration.Candidates.Count.ToString("00") : "—")</div><div class="metric-foot"><span>@(CandidateGeneration?.Available == true ? "H1 swing-zones" : "няма генератор")</span><span>@(CandidateGeneration?.PolicyVersion ?? "неактивен")</span></div></article>
-    <article class="metric-card"><div class="metric-label">НОВИНАРСКА АКТИВНОСТ</div><div class="metric-value risk-value"><i class="dot @NewsRiskTone"></i>@(NewsData is { Available: true } ? NewsData.RiskLevel : "Недостъпна")</div><div class="metric-foot"><span>@(NewsData?.Articles.Count ?? 0) заглавия · 24ч</span><span>@(NewsData?.RiskScore ?? 0)/100</span></div></article>
+    <article class="metric-card"><div class="metric-label">ОТВОРЕНИ ПОЗИЦИИ</div><div class="metric-value">@(PositionData is { Available: true } positions ? positions.Reviews.Count.ToString("00") : "—")</div><div class="metric-foot"><span>Активни сделки в MT5</span><span>@(PositionData is { Available: true } ? "свързано" : "недостъпни")</span></div></article>
 </section>
 
 <section class="panel positions-panel" aria-label="Отворени позиции от MetaTrader 5">
@@ -414,26 +414,42 @@
         }
     </article>
 
-    <article class="panel news-feed-panel">
-        <div class="panel-header"><div><div class="panel-kicker">НОВИНИ · @(NewsData?.Source ?? NewsFeedService.SourceName)</div><h2>Злато и макроикономика</h2></div><a href="/news">Всички →</a></div>
-        @if (NewsData is not { Available: true } news)
+    <article class="panel dashboard-order-panel" aria-label="Отваряне на пазарна позиция в MetaTrader 5">
+        <div class="panel-header">
+            <div><div class="panel-kicker">ПАЗАРНА ПОРЪЧКА · LIVE MT5</div><h2>Отвори позиция</h2></div>
+            <span class="timeframe-chip">@MarketProvider.Symbol</span>
+        </div>
+        <div class="dashboard-order-quote" role="status" aria-live="polite">
+            <div><span>BUY · ASK</span><strong>@DashboardQuoteText(LatestTick?.Ask)</strong></div>
+            <div><span>SELL · BID</span><strong>@DashboardQuoteText(LatestTick?.Bid)</strong></div>
+            <small>@(LatestTick is { } quote ? $"Котировка UTC {quote.UpdatedAtUtc:HH:mm:ss} · {FreshnessLabel}" : "Няма налична котировка от MT5")</small>
+        </div>
+        <div class="signal-order-fields dashboard-order-fields">
+            <label>
+                <span>Обем (lot)</span>
+                <input type="number" min="0.01" max="1000" step="0.01" @bind="DashboardOrderVolume" @bind:event="oninput" disabled="@(OpeningDashboardOrderType is not null)" />
+            </label>
+            <label>
+                <span>Stop Loss · цена</span>
+                <input type="number" min="0" step="any" placeholder="по избор" @bind="DashboardOrderStopLoss" @bind:event="oninput" disabled="@(OpeningDashboardOrderType is not null)" />
+            </label>
+            <label>
+                <span>Take Profit · цена</span>
+                <input type="number" min="0" step="any" placeholder="по избор" @bind="DashboardOrderTakeProfit" @bind:event="oninput" disabled="@(OpeningDashboardOrderType is not null)" />
+            </label>
+        </div>
+        <small class="signal-order-form-note dashboard-order-note">SL и TP са по избор. Поръчката се изпълнява по пазарна цена от MT5; проверете обема и нивата преди потвърждение.</small>
+        <div class="dashboard-order-actions">
+            <button class="dashboard-order-button buy" @onclick='() => OpenDashboardPositionAsync("BUY")' disabled="@(OpeningDashboardOrderType is not null)">
+                @(OpeningDashboardOrderType == "BUY" ? "Изпращане…" : "Купи на ASK")
+            </button>
+            <button class="dashboard-order-button sell" @onclick='() => OpenDashboardPositionAsync("SELL")' disabled="@(OpeningDashboardOrderType is not null)">
+                @(OpeningDashboardOrderType == "SELL" ? "Изпращане…" : "Продай на BID")
+            </button>
+        </div>
+        @if (DashboardOrderNotice is not null)
         {
-            <div class="empty-state news-empty"><strong>Новинарският feed не е достъпен</strong><span>@(NewsData?.Message ?? "Зареждане на заглавия…")</span></div>
-        }
-        else if (news.Articles.Count == 0)
-        {
-            <div class="empty-state news-empty"><strong>Няма релевантни заглавия</strong><span>Рискът остава неизвестен, докато feed-ът няма статии.</span></div>
-        }
-        else
-        {
-            @foreach (var article in news.Articles.Take(4))
-            {
-                <a class="news-item" href="@article.Url" target="_blank" rel="noopener noreferrer">
-                    <strong>@article.Title</strong>
-                    <span>@article.Source · @article.PublishedAtUtc.ToString("HH:mm 'UTC'") <b class="@article.ImpactTone">@article.Impact</b></span>
-                </a>
-            }
-            <div class="analysis-foot"><span>@news.RiskSummary</span><span>@(news.IsStale ? "Запазени данни · остарели" : $"Обновено {news.UpdatedAtUtc?.ToString("HH:mm 'UTC'")}")</span></div>
+            <div class="dashboard-order-notice @(DashboardOrderSucceeded ? "success" : "error")" role="status">@DashboardOrderNotice</div>
         }
     </article>
 
@@ -490,6 +506,12 @@
     private long? ActionInProgressTicket { get; set; }
     private string? PositionActionNotice { get; set; }
     private bool PositionActionSucceeded { get; set; }
+    private string DashboardOrderVolume { get; set; } = "0.01";
+    private string DashboardOrderStopLoss { get; set; } = string.Empty;
+    private string DashboardOrderTakeProfit { get; set; } = string.Empty;
+    private string? OpeningDashboardOrderType { get; set; }
+    private string? DashboardOrderNotice { get; set; }
+    private bool DashboardOrderSucceeded { get; set; }
     private readonly Dictionary<long, PositionLimitForm> PositionLimitForms = [];
     private readonly Dictionary<long, PositionProtectionForm> PositionProtectionForms = [];
     private readonly SemaphoreSlim ScenarioAssessmentRefreshGate = new(1, 1);
@@ -562,14 +584,6 @@
         public string StopLossText { get; set; } = string.Empty;
         public string TakeProfitText { get; set; } = string.Empty;
     }
-
-    private string NewsRiskTone => NewsData?.RiskLevel switch
-    {
-        "Висок" => "red",
-        "Умерен" => "amber",
-        "Нисък" => "green",
-        _ => "muted"
-    };
 
     private string StatusClass => LiveMarket switch
     {
@@ -860,6 +874,123 @@
             IsRefreshingPositions = false;
         }
     }
+
+    private async Task OpenDashboardPositionAsync(string orderType)
+    {
+        if (orderType is not ("BUY" or "SELL") || OpeningDashboardOrderType is not null)
+            return;
+
+        OpeningDashboardOrderType = orderType;
+        DashboardOrderNotice = null;
+        try
+        {
+            if (!decimal.TryParse(DashboardOrderVolume, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var volume) &&
+                !decimal.TryParse(DashboardOrderVolume, NumberStyles.AllowDecimalPoint, CultureInfo.CurrentCulture, out volume))
+            {
+                SetDashboardOrderNotice(false, "Въведи валиден обем между 0.01 и 1000 lot.");
+                return;
+            }
+            if (volume < 0.01m || volume > 1000m)
+            {
+                SetDashboardOrderNotice(false, "Обемът трябва да е между 0.01 и 1000 lot.");
+                return;
+            }
+            if (!TryParseProtectionPrice(DashboardOrderStopLoss, out var stopLoss) ||
+                !TryParseProtectionPrice(DashboardOrderTakeProfit, out var takeProfit))
+            {
+                SetDashboardOrderNotice(false, "Въведи валидна положителна цена за Stop Loss и Take Profit или остави полето празно.");
+                return;
+            }
+
+            var quoteResult = await MarketProvider.GetLatestTickAsync(MarketProvider.Symbol, _lifetime.Token);
+            if (quoteResult is not { Available: true, Freshness: MarketFreshness.Fresh, Tick: { } quote })
+            {
+                SetDashboardOrderNotice(false, quoteResult.Message ?? "Няма свежа котировка от MT5; позиция не е отворена.");
+                return;
+            }
+
+            var protectionError = ValidateDashboardProtection(orderType, quote, stopLoss, takeProfit);
+            if (protectionError is not null)
+            {
+                SetDashboardOrderNotice(false, protectionError);
+                return;
+            }
+
+            var sidePrice = orderType == "BUY" ? quote.Ask : quote.Bid;
+            var stopText = stopLoss?.ToString("0.########", CultureInfo.InvariantCulture) ?? "няма";
+            var targetText = takeProfit?.ToString("0.########", CultureInfo.InvariantCulture) ?? "няма";
+            var accepted = await JS.InvokeAsync<bool>(
+                "confirm",
+                $"Потвърждаваш ли {orderType} {MarketProvider.Symbol} с обем {volume.ToString("0.##", CultureInfo.InvariantCulture)} lot? Текуща цена: {sidePrice.ToString("0.########", CultureInfo.InvariantCulture)}; SL: {stopText}; TP: {targetText}. MT5 ще изпълни поръчката по наличната пазарна цена.");
+            if (!accepted)
+                return;
+
+            quoteResult = await MarketProvider.GetLatestTickAsync(MarketProvider.Symbol, _lifetime.Token);
+            if (quoteResult is not { Available: true, Freshness: MarketFreshness.Fresh, Tick: { } latestQuote })
+            {
+                SetDashboardOrderNotice(false, "Котировката вече не е актуална; позиция не е отворена.");
+                return;
+            }
+
+            protectionError = ValidateDashboardProtection(orderType, latestQuote, stopLoss, takeProfit);
+            if (protectionError is not null)
+            {
+                SetDashboardOrderNotice(false, $"Цената се промени и нивата вече не са валидни. {protectionError} Позиция не е отворена.");
+                return;
+            }
+
+            LatestTick = latestQuote;
+            var result = await MarketProvider.OpenMarketPositionAsync(
+                MarketProvider.Symbol,
+                orderType,
+                volume,
+                stopLoss ?? 0m,
+                takeProfit ?? 0m,
+                "XYN dashboard manual order",
+                _lifetime.Token);
+            SetDashboardOrderNotice(result.Succeeded, result.Message);
+            if (result.Succeeded)
+                await RefreshPositionsAsync();
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
+        {
+        }
+        finally
+        {
+            OpeningDashboardOrderType = null;
+        }
+    }
+
+    private static string? ValidateDashboardProtection(
+        string orderType,
+        MarketTick quote,
+        decimal? stopLoss,
+        decimal? takeProfit)
+    {
+        var executablePrice = orderType == "BUY" ? quote.Ask : quote.Bid;
+        if (executablePrice <= 0m)
+            return "MT5 не върна валидна цена за изпълнение.";
+
+        if (stopLoss is { } sl && (orderType == "BUY" ? sl >= executablePrice : sl <= executablePrice))
+            return orderType == "BUY"
+                ? "При BUY Stop Loss трябва да е под текущата ASK цена."
+                : "При SELL Stop Loss трябва да е над текущата BID цена.";
+        if (takeProfit is { } tp && (orderType == "BUY" ? tp <= executablePrice : tp >= executablePrice))
+            return orderType == "BUY"
+                ? "При BUY Take Profit трябва да е над текущата ASK цена."
+                : "При SELL Take Profit трябва да е под текущата BID цена.";
+
+        return null;
+    }
+
+    private void SetDashboardOrderNotice(bool succeeded, string message)
+    {
+        DashboardOrderSucceeded = succeeded;
+        DashboardOrderNotice = message;
+    }
+
+    private static string DashboardQuoteText(decimal? price) =>
+        price is > 0m ? price.Value.ToString("0.########", CultureInfo.CurrentCulture) : "—";
 
     private PositionLimitForm GetPositionLimitForm(long ticket)
     {
