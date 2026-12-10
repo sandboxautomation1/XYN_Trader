@@ -138,7 +138,22 @@ public sealed record LearningCandidateRecommendation(
     [property: JsonPropertyName("expected_value_method")] string? ExpectedValueMethod = null,
     [property: JsonPropertyName("expected_value_holdout_rmse_r")] double? ExpectedValueHoldoutRmseR = null,
     [property: JsonPropertyName("holdout_return_baseline_rmse_r")] double? HoldoutReturnBaselineRmseR = null,
-    [property: JsonPropertyName("expected_value_holdout_r2")] double? ExpectedValueHoldoutR2 = null);
+    [property: JsonPropertyName("expected_value_holdout_r2")] double? ExpectedValueHoldoutR2 = null,
+    [property: JsonPropertyName("reliability_diagram")] ReliabilityDiagram? ReliabilityDiagram = null);
+
+public sealed record ReliabilityDiagram(
+    [property: JsonPropertyName("binning")] string Binning,
+    [property: JsonPropertyName("bin_count")] int BinCount,
+    [property: JsonPropertyName("raw")] IReadOnlyList<ReliabilityBin> Raw,
+    [property: JsonPropertyName("calibrated")] IReadOnlyList<ReliabilityBin> Calibrated);
+
+public sealed record ReliabilityBin(
+    [property: JsonPropertyName("bin_index")] int BinIndex,
+    [property: JsonPropertyName("lower_bound")] double LowerBound,
+    [property: JsonPropertyName("upper_bound")] double UpperBound,
+    [property: JsonPropertyName("sample_count")] int SampleCount,
+    [property: JsonPropertyName("mean_predicted_probability")] double? MeanPredictedProbability,
+    [property: JsonPropertyName("observed_positive_rate")] double? ObservedPositiveRate);
 
 public sealed record LearningCandidateActivationRequest(
     [property: JsonPropertyName("approvedBy")] string ApprovedBy,

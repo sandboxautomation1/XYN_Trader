@@ -1,0 +1,4 @@
+$kind: collection
+description: Creates an expiring MetaTrader 5 pending order at the exact entry price supplied by a trading signal.
+variables:
+  baseUrl: http://localhost:8000

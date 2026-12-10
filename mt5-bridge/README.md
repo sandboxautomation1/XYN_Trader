@@ -121,8 +121,13 @@ You can also access the API directly via generic HTTP clients (curl, Postman, sp
 - `GET /positions?symbols=XAUUSD,BTCUSD&magic=123456` (**v1.7.0+** now includes `time_msc`)
 - `GET /history/deals?position=123456&ticket=789012&start=2026-01-01&end=2026-01-02` (**v1.8.0+**)
 - `POST /order`
+- `POST /pending-order` (expiring signal order; idempotent by symbol and signal ID)
 - `POST /close`
 - `POST /modify`
+
+`POST /pending-order` accepts `symbol`, `order_type` (`BUY LIMIT`, `SELL LIMIT`, `BUY STOP`, or `SELL STOP`), `volume`, `entry_price`, `stop_loss`, `take_profit`, `signal_id`, and timezone-qualified `expires_at`. The bridge writes a `TRADE_ACTION_PENDING` order to MetaTrader 5 at the requested entry price. It rejects a price that is invalid for the symbol, already crossed for the selected order type, or inside broker distance limits; it never converts this request into a market order. The same active order is returned on a retry for the same symbol and signal ID.
+
+`GET /tick/{symbol}` also returns `tick_size`, taken from the symbol's MT5 `trade_tick_size` (falling back to `point`). The signal view uses it to align its displayed entry, stop, and target prices to tradable price increments before it calculates risk.
 
 ### Historical Tick Data (v1.5.0+)
 

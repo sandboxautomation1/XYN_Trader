@@ -785,6 +785,9 @@ def backtest_signals(
     horizon: Literal["1h", "24h", "48h"] = "48h",
     start: datetime | None = None,
     end: datetime | None = None,
+    spread_price: float | None = None,
+    commission_r: float | None = None,
+    slippage_price_per_side: float | None = None,
 ) -> dict[str, object]:
     from backtest import run_backtest
     from learning import DATABASE_PATH
@@ -795,12 +798,24 @@ def backtest_signals(
         if start_utc > end_utc:
             raise HTTPException(status_code=422, detail="Backtest start must be earlier than or equal to end.")
 
+    cost_values = (spread_price, commission_r, slippage_price_per_side)
+    if any(value is not None for value in cost_values) and any(value is None for value in cost_values):
+        raise HTTPException(
+            status_code=422,
+            detail="Supply spread_price, commission_r, and slippage_price_per_side together.",
+        )
+    if any(value is not None and (not math.isfinite(value) or value < 0) for value in cost_values):
+        raise HTTPException(status_code=422, detail="Backtest cost assumptions must be finite and non-negative.")
+
     try:
         return _camelize(run_backtest(
             DATABASE_PATH,
             horizon,
             start.isoformat() if start else None,
             end.isoformat() if end else None,
+            spread_price,
+            commission_r,
+            slippage_price_per_side,
         ))
     except (OSError, ValueError, TypeError, KeyError) as error:
         raise HTTPException(status_code=503, detail=f"Backtest unavailable: {error}") from error

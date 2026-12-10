@@ -52,6 +52,13 @@ try {
 
         $hasSignalCalculatorRoute = $null -ne $existingBridgeApi -and
             $null -ne $existingBridgeApi.paths.PSObject.Properties["/signal-calculator"]
+        $hasPendingOrderRoute = $null -ne $existingBridgeApi -and
+            $null -ne $existingBridgeApi.paths.PSObject.Properties["/pending-order"]
+        $hasTickSizeOutput = $null -ne $existingBridgeApi -and
+            $null -ne $existingBridgeApi.components.schemas.Tick.properties.PSObject.Properties["tick_size"]
+        if (-not $hasPendingOrderRoute -or -not $hasTickSizeOutput) {
+            throw "Вече работи стара версия на MT5 bridge без актуалните чакащи поръчки и/или tick_size. Натиснете Ctrl+C в прозореца на стария bridge, стартирайте този BAT отново и после обновете сигналите."
+        }
         $hasPnlLotsInput = $false
         $hasPnlLotsOutput = $false
         if ($null -ne $existingBridgeApi -and $null -ne $existingBridgeApi.components.schemas) {

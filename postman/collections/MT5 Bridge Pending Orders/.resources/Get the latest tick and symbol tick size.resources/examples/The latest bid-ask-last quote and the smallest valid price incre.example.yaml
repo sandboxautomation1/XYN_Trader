@@ -1,0 +1,33 @@
+$kind: http-example
+name: The latest bid/ask/last quote and the smallest valid price increment for the symbol.
+request:
+  url: "{{baseUrl}}/tick/:symbol"
+  method: GET
+  headers:
+    Accept: application/json
+  pathVariables:
+    - key: symbol
+      value: string
+      disabled: false
+      description: "(Required) "
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "time": 1796922000,
+        "time_msc": 1796922000123,
+        "bid": 3755.34,
+        "ask": 3755.35,
+        "last": 3755.34,
+        "volume": 12,
+        "tick_size": 0.01
+      }
+order: 1000

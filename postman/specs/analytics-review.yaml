@@ -1,0 +1,372 @@
+openapi: 3.1.0
+info:
+  title: XYN Trader Analytics Review API
+  version: 1.0.0
+  description: Probability calibration and after-cost backtest reports exposed by XYN Trader.
+servers:
+  - url: http://localhost:5000
+paths:
+  /api/learning/status:
+    get:
+      operationId: getLearningStatus
+      summary: Read candidate model evaluation
+      responses:
+        '200':
+          description: Learning status, including candidate calibration and return metrics.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningStatusEnvelope'
+        '503':
+          description: Learning status is unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/backtesting:
+    get:
+      operationId: getBacktest
+      summary: Run a policy backtest with optional round-trip cost assumptions
+      description: Net metrics are present only when all three cost assumptions are supplied.
+      parameters:
+        - name: horizon
+          in: query
+          required: false
+          description: Outcome horizon used by the signal policy.
+          schema:
+            type: string
+            enum: [1h, 24h, 48h]
+            default: 48h
+        - name: start
+          in: query
+          required: false
+          description: Inclusive UTC signal creation time lower bound.
+          schema:
+            type: string
+            format: date-time
+        - name: end
+          in: query
+          required: false
+          description: Inclusive UTC signal creation time upper bound.
+          schema:
+            type: string
+            format: date-time
+        - name: spreadPrice
+          in: query
+          required: false
+          description: Assumed full round-trip spread in XAUUSD price units.
+          schema:
+            type: number
+            minimum: 0
+        - name: commissionR
+          in: query
+          required: false
+          description: Round-trip commission as a fraction of initial stop risk, expressed in R.
+          schema:
+            type: number
+            minimum: 0
+        - name: slippagePricePerSide
+          in: query
+          required: false
+          description: Assumed adverse slippage per execution side in XAUUSD price units.
+          schema:
+            type: number
+            minimum: 0
+      responses:
+        '200':
+          description: Gross results and, when costs are supplied, net results.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BacktestEnvelope'
+        '400':
+          description: Cost assumptions are incomplete or invalid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Historical data or the backtesting engine is unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    ApiEnvelope:
+      type: object
+      required: [timestampUtc, traceId, schemaVersion, data]
+      properties:
+        timestampUtc:
+          type: string
+          format: date-time
+        traceId:
+          type: string
+        schemaVersion:
+          type: string
+        data: {}
+    LearningStatusEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/LearningStatus'
+    LearningStatus:
+      type: object
+      properties:
+        status:
+          type: string
+        active_models:
+          type: array
+          items:
+            type: string
+        recommended_candidates:
+          type: array
+          items:
+            $ref: '#/components/schemas/LearningCandidate'
+        recommended_candidate:
+          oneOf:
+            - $ref: '#/components/schemas/LearningCandidate'
+            - type: 'null'
+        horizons:
+          type: object
+          additionalProperties:
+            type: object
+    LearningCandidate:
+      type: object
+      required:
+        - horizon
+        - model_version
+        - holdout_auc
+        - holdout_brier_score
+        - baseline_brier_score
+        - brier_skill_score
+        - calibration_method
+        - is_calibrated
+        - matured_labels
+        - positive_labels
+      properties:
+        horizon:
+          type: string
+          enum: [1h, 24h, 48h]
+        model_version:
+          type: string
+        holdout_auc:
+          type: number
+        holdout_brier_score:
+          type: number
+        baseline_brier_score:
+          type: number
+        brier_skill_score:
+          type: number
+        calibration_method:
+          type: string
+        is_calibrated:
+          type: boolean
+        matured_labels:
+          type: integer
+        positive_labels:
+          type: integer
+        holdout_expected_calibration_error:
+          type: [number, 'null']
+        raw_holdout_brier_score:
+          type: [number, 'null']
+        calibration_rows:
+          type: [integer, 'null']
+        expected_value_method:
+          type: [string, 'null']
+        expected_value_holdout_rmse_r:
+          type: [number, 'null']
+        holdout_return_baseline_rmse_r:
+          type: [number, 'null']
+        expected_value_holdout_r2:
+          type: [number, 'null']
+        reliability_diagram:
+          oneOf:
+            - $ref: '#/components/schemas/ReliabilityDiagram'
+            - type: 'null'
+    ReliabilityDiagram:
+      type: object
+      required: [binning, bin_count, raw, calibrated]
+      properties:
+        binning:
+          type: string
+          const: equal_width
+        bin_count:
+          type: integer
+          const: 10
+        raw:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReliabilityBin'
+        calibrated:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReliabilityBin'
+    ReliabilityBin:
+      type: object
+      required: [bin_index, lower_bound, upper_bound, sample_count, mean_predicted_probability, observed_positive_rate]
+      properties:
+        bin_index:
+          type: integer
+          minimum: 0
+          maximum: 9
+        lower_bound:
+          type: number
+          minimum: 0
+          maximum: 1
+        upper_bound:
+          type: number
+          minimum: 0
+          maximum: 1
+        sample_count:
+          type: integer
+          minimum: 0
+        mean_predicted_probability:
+          type: [number, 'null']
+        observed_positive_rate:
+          type: [number, 'null']
+    BacktestEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/BacktestResponse'
+    BacktestResponse:
+      type: object
+      required: [available, message]
+      properties:
+        available:
+          type: boolean
+        message:
+          type: string
+        result:
+          oneOf:
+            - $ref: '#/components/schemas/BacktestResult'
+            - type: 'null'
+    BacktestResult:
+      type: object
+      required: [horizon, candidateCount, closedTrades, grossR, netR, trades]
+      properties:
+        horizon:
+          type: string
+          enum: [1h, 24h, 48h]
+        candidateCount:
+          type: integer
+        closedTrades:
+          type: integer
+        winRatePercent:
+          type: [number, 'null']
+        netR:
+          type: [number, 'null']
+        expectancyR:
+          type: [number, 'null']
+        profitFactor:
+          type: [number, 'null']
+        maxDrawdownPercent:
+          type: number
+        grossR:
+          type: number
+        grossWinRatePercent:
+          type: [number, 'null']
+        grossExpectancyR:
+          type: [number, 'null']
+        grossProfitFactor:
+          type: [number, 'null']
+        grossMaxDrawdownPercent:
+          type: number
+        grossEquityStart:
+          type: number
+        grossEquityEnd:
+          type: number
+        equityStart:
+          type: number
+        equityEnd:
+          type: number
+        netTradeCount:
+          type: [integer, 'null']
+        netWinRatePercent:
+          type: [number, 'null']
+        netExpectancyR:
+          type: [number, 'null']
+        netProfitFactor:
+          type: [number, 'null']
+        netMaxDrawdownPercent:
+          type: [number, 'null']
+        netEquityEnd:
+          type: [number, 'null']
+        totalTradingCostsR:
+          type: [number, 'null']
+        costAssumptions:
+          oneOf:
+            - $ref: '#/components/schemas/BacktestCostAssumptions'
+            - type: 'null'
+        trades:
+          type: array
+          items:
+            $ref: '#/components/schemas/BacktestTrade'
+        executionAssumptions:
+          $ref: '#/components/schemas/BacktestExecutionAssumptions'
+    BacktestExecutionAssumptions:
+      type: object
+      required: [entry, exit, ambiguousBar, portfolio, dateFilter, costs]
+      properties:
+        entry:
+          type: string
+        exit:
+          type: string
+        ambiguousBar:
+          type: string
+        portfolio:
+          type: string
+        dateFilter:
+          type: string
+        costs:
+          type: string
+    BacktestCostAssumptions:
+      type: object
+      required: [spreadPrice, commissionR, slippagePricePerSide]
+      properties:
+        spreadPrice:
+          type: [number, 'null']
+        commissionR:
+          type: [number, 'null']
+        slippagePricePerSide:
+          type: [number, 'null']
+    BacktestTrade:
+      type: object
+      required: [signalId, timestampUtc, exitTimeUtc, direction, status, entryPrice, exitPrice, resultR, grossResultR, netResultR]
+      properties:
+        signalId:
+          type: string
+        timestampUtc:
+          type: string
+          format: date-time
+        exitTimeUtc:
+          type: string
+          format: date-time
+        direction:
+          type: string
+        status:
+          type: string
+        entryPrice:
+          type: number
+        exitPrice:
+          type: number
+        resultR:
+          type: number
+          description: Backward-compatible alias for grossResultR.
+        grossResultR:
+          type: number
+        netResultR:
+          type: [number, 'null']
+        tradingCostsR:
+          type: [number, 'null']
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string

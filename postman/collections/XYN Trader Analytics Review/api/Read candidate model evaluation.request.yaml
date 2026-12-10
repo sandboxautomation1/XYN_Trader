@@ -1,0 +1,9 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/api/learning/status"
+method: GET
+headers:
+  Accept: application/json
+settings: {}
+examples: ./.resources/Read candidate model evaluation.resources/examples
+order: 1000

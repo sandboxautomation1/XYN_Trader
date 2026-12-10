@@ -1,6 +1,7 @@
 @page "/backtesting"
 @rendermode InteractiveServer
 @inject CandidateGeneratorClient BacktestingClient
+@inject IConfiguration Configuration
 
 <PageTitle>Backtesting — XYN Trader</PageTitle>
 
@@ -16,22 +17,41 @@
         </label>
         <label>От<input type="date" @bind="StartDate" /></label>
         <label>До<input type="date" @bind="EndDate" /></label>
+        <label>Спред за сделка<input type="number" min="0" step="0.01" @bind="SpreadPrice" aria-label="Пълен round-trip spread в ценови единици" /></label>
+        <label>Комисиона, R<input type="number" min="0" step="0.01" @bind="CommissionR" aria-label="Round-trip комисиона като дял от първоначалния риск" /></label>
+        <label>Slippage / страна<input type="number" min="0" step="0.01" @bind="SlippagePricePerSide" aria-label="Slippage на страна в ценови единици" /></label>
         <button class="refresh-button" @onclick="RunAsync" disabled="@IsRunning">@(IsRunning ? "Изчисляване…" : "Стартирай backtest")</button>
     </div>
 </div>
+
+<p class="backtest-cost-hint">За нетните метрики въведи и трите допускания. Спредът е общият за вход и изход; комисионата е round-trip разходът, разделен на паричния риск до стопа; slippage е за всяка страна. Историческите свещи не съдържат spread.</p>
+@if (!string.IsNullOrWhiteSpace(CostInputError))
+{
+    <div class="notice-strip backtest-cost-error">@CostInputError</div>
+}
 
 @if (Report is { Available: true, Result: not null } result)
 {
     var summary = result.Result;
     <section class="stat-grid backtest-stat-grid">
-        <article class="stat-card"><span>СИГНАЛИ</span><strong>@summary.CandidateCount</strong><small>Проверени върху @summary.Candles съхранени H1 свещи · @summary.Horizon</small></article>
         <article class="stat-card"><span>ЗАТВОРЕНИ СДЕЛКИ</span><strong>@summary.ClosedTrades</strong><small>@summary.UntriggeredCount без вход · @summary.SkippedOverlapCount пропуснати заради отворена позиция</small></article>
-        <article class="stat-card"><span>WIN RATE</span><strong>@FormatPercent(summary.WinRatePercent)</strong><small>Печеливши / всички затворени сделки</small></article>
-        <article class="stat-card"><span>ОЧАКВАНА СТОЙНОСТ</span><strong>@FormatR(summary.ExpectancyR)</strong><small>Среден резултат на сделка</small></article>
-        <article class="stat-card"><span>НЕТЕН РЕЗУЛТАТ</span><strong>@FormatR(summary.NetR)</strong><small>Сбор на реализираните R</small></article>
-        <article class="stat-card"><span>PROFIT FACTOR</span><strong>@FormatFactor(summary.ProfitFactor)</strong><small>Брутна печалба / брутна загуба</small></article>
-        <article class="stat-card"><span>MAX DRAWDOWN</span><strong>@summary.MaxDrawdownPercent.ToString("0.00")%</strong><small>При риск 1% на сделка</small></article>
-        <article class="stat-card"><span>КАПИТАЛЕН ИНДЕКС</span><strong>@summary.EquityEnd.ToString("0.000")</strong><small>Начало @summary.EquityStart.ToString("0.000") · край</small></article>
+        <article class="stat-card"><span>NET WIN RATE</span><strong>@FormatPercent(summary.NetWinRatePercent)</strong><small>След разходи · @FormatTradeCount(summary.NetTradeCount) сделки</small></article>
+        <article class="stat-card"><span>NET EXPECTANCY</span><strong>@FormatR(summary.NetExpectancyR)</strong><small>Среден резултат на сделка след разходи</small></article>
+        <article class="stat-card"><span>NET РЕЗУЛТАТ</span><strong>@FormatR(summary.NetR)</strong><small>Сбор на R след разходи</small></article>
+        <article class="stat-card"><span>NET PROFIT FACTOR</span><strong>@FormatFactor(summary.NetProfitFactor)</strong><small>Печеливши / губещи R след разходи</small></article>
+        <article class="stat-card"><span>NET MAX DRAWDOWN</span><strong>@FormatPercent(summary.NetMaxDrawdownPercent)</strong><small>При риск 1% на сделка</small></article>
+        <article class="stat-card"><span>NET КАПИТАЛЕН ИНДЕКС</span><strong>@FormatEquity(summary.NetEquityEnd)</strong><small>При риск 1% на сделка · начало 1.000</small></article>
+        <article class="stat-card"><span>НЕТНИ РАЗХОДИ</span><strong>@FormatR(summary.TotalTradingCostsR)</strong><small>Сборът на спред, комисиона и slippage</small></article>
+    </section>
+
+    <section class="stat-grid backtest-stat-grid backtest-gross-grid" aria-label="Брутни метрики преди разходи">
+        <article class="stat-card"><span>GROSS WIN RATE</span><strong>@FormatPercent(summary.GrossWinRatePercent)</strong><small>Преди разходи</small></article>
+        <article class="stat-card"><span>GROSS EXPECTANCY</span><strong>@FormatR(summary.GrossExpectancyR)</strong><small>Среден резултат на сделка</small></article>
+        <article class="stat-card"><span>GROSS РЕЗУЛТАТ</span><strong>@FormatR(summary.GrossR)</strong><small>Сбор на реализираните R</small></article>
+        <article class="stat-card"><span>GROSS PROFIT FACTOR</span><strong>@FormatFactor(summary.GrossProfitFactor)</strong><small>Печеливши / губещи R преди разходи</small></article>
+        <article class="stat-card"><span>GROSS MAX DRAWDOWN</span><strong>@FormatPercent(summary.GrossMaxDrawdownPercent)</strong><small>При риск 1% на сделка</small></article>
+        <article class="stat-card"><span>GROSS КАПИТАЛЕН ИНДЕКС</span><strong>@FormatEquity(summary.GrossEquityEnd ?? summary.EquityEnd)</strong><small>Начало @FormatEquity(summary.GrossEquityStart ?? summary.EquityStart) · край</small></article>
+        <article class="stat-card"><span>СИГНАЛИ</span><strong>@summary.CandidateCount</strong><small>Проверени върху @summary.Candles съхранени H1 свещи · @summary.Horizon</small></article>
     </section>
 
     <section class="market-status-panel market-connected backtest-status">
@@ -49,17 +69,19 @@
         {
             <div class="table-scroll">
                 <table class="signals-table">
-                    <thead><tr><th>СИГНАЛ / ВХОД UTC</th><th>ПОСОКА</th><th>РЕЗУЛТАТ</th><th>ВХОД</th><th>ИЗХОД</th><th>R</th></tr></thead>
+                    <thead><tr><th>СИГНАЛ / ВХОД UTC</th><th>ПОСОКА</th><th>РЕЗУЛТАТ</th><th>ВХОД</th><th>ИЗХОД</th><th>GROSS R</th><th>NET R</th></tr></thead>
                     <tbody>
                         @foreach (var trade in summary.Trades.OrderByDescending(item => item.ExitTimeUtc))
                         {
+                            var grossResultR = trade.GrossResultR ?? trade.ResultR;
                             <tr>
                                 <td><strong>@trade.SignalId</strong><small>@trade.TimestampUtc.ToString("yyyy-MM-dd HH:mm 'UTC'") → @trade.ExitTimeUtc.ToString("HH:mm")</small></td>
                                 <td>@trade.Direction</td>
                                 <td><span class="status @(trade.ResultR > 0 ? "closed_tp" : "closed_sl")">@TradeStatus(trade.Status)</span></td>
                                 <td>@trade.EntryPrice.ToString("N2")</td>
                                 <td>@trade.ExitPrice.ToString("N2")</td>
-                                <td class="@(trade.ResultR > 0 ? "positive" : "negative")"><strong>@trade.ResultR.ToString("+0.00;-0.00;0.00")</strong></td>
+                                <td class="@(grossResultR > 0 ? "positive" : "negative")"><strong>@grossResultR.ToString("+0.00;-0.00;0.00")</strong></td>
+                                <td class="@(trade.NetResultR is > 0 ? "positive" : trade.NetResultR is not null ? "negative" : "")"><strong>@FormatR(trade.NetResultR)</strong></td>
                             </tr>
                         }
                     </tbody>
@@ -79,7 +101,11 @@
             <li>@summary.ExecutionAssumptions.Costs</li>
         </ul>
     </section>
-    <div class="notice-strip"><strong>Исторически симулатор:</strong> резултатите са брутни, не включват spread, slippage или комисиони и не предсказват бъдещо представяне.</div>
+    @if (summary.NetR is null)
+    {
+        <div class="notice-strip"><strong>Брутният резултат е наличен.</strong> Попълни и трите допускания за разходи, за да изчислиш expectancy, profit factor и drawdown след разходи.</div>
+    }
+    <div class="notice-strip"><strong>Исторически симулатор:</strong> нетните резултати използват фиксирания спред и посочените разходи; те са сценарийна оценка, не записани исторически котировки и не предсказват бъдещо представяне.</div>
 }
 else if (Report is not null)
 {
@@ -94,17 +120,44 @@ else
     private string Horizon { get; set; } = "48h";
     private DateTime? StartDate { get; set; }
     private DateTime? EndDate { get; set; }
+    private decimal? SpreadPrice { get; set; }
+    private decimal? CommissionR { get; set; }
+    private decimal? SlippagePricePerSide { get; set; }
     private bool IsRunning { get; set; }
     private BacktestResultResponse? Report { get; set; }
+    private string? CostInputError { get; set; }
+
+    protected override void OnInitialized()
+    {
+        SpreadPrice = Configuration.GetValue<decimal?>("BacktestCosts:SpreadPrice");
+        CommissionR = Configuration.GetValue<decimal?>("BacktestCosts:CommissionR");
+        SlippagePricePerSide = Configuration.GetValue<decimal?>("BacktestCosts:SlippagePricePerSide");
+    }
 
     private async Task RunAsync()
     {
+        CostInputError = null;
+        var suppliedCosts = new[] { SpreadPrice, CommissionR, SlippagePricePerSide }.Count(value => value.HasValue);
+        if (suppliedCosts is > 0 and < 3 || SpreadPrice.GetValueOrDefault() < 0 ||
+            CommissionR.GetValueOrDefault() < 0 || SlippagePricePerSide.GetValueOrDefault() < 0)
+        {
+            Report = null;
+            CostInputError = "Попълни и трите неотрицателни допускания за разходи или изчисти и трите за брутен отчет.";
+            return;
+        }
+
         IsRunning = true;
         try
         {
             var start = StartDate?.ToString("yyyy-MM-dd'T'00:00:00'Z'");
             var end = EndDate?.ToString("yyyy-MM-dd'T'23:59:59'Z'");
-            Report = await BacktestingClient.GetBacktestAsync(Horizon, start, end);
+            Report = await BacktestingClient.GetBacktestAsync(
+                Horizon,
+                start,
+                end,
+                SpreadPrice,
+                CommissionR,
+                SlippagePricePerSide);
         }
         finally
         {
@@ -114,6 +167,8 @@ else
 
     private static string FormatPercent(double? value) => value is null ? "—" : $"{value:0.0}%";
     private static string FormatR(double? value) => value is null ? "—" : $"{value:+0.00;-0.00;0.00} R";
+    private static string FormatEquity(double? value) => value?.ToString("0.000") ?? "—";
+    private static string FormatTradeCount(int? value) => value?.ToString() ?? "—";
     private static string FormatFactor(double? value) => value switch
     {
         null => "—",

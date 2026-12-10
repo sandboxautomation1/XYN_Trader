@@ -42,6 +42,43 @@ def _calibration_error(labels: np.ndarray, probabilities: np.ndarray, bins: int 
     return total
 
 
+def _reliability_bins(
+    labels: np.ndarray, probabilities: np.ndarray, bins: int = 10
+) -> list[dict[str, float | int | None]]:
+    """Return equal-width holdout bins for a reliability diagram."""
+    edges = np.linspace(0.0, 1.0, bins + 1)
+    bin_indices = np.minimum((probabilities * bins).astype(int), bins - 1)
+    result: list[dict[str, float | int | None]] = []
+    for index in range(bins):
+        mask = bin_indices == index
+        count = int(mask.sum())
+        result.append(
+            {
+                "bin_index": index,
+                "lower_bound": float(edges[index]),
+                "upper_bound": float(edges[index + 1]),
+                "sample_count": count,
+                "mean_predicted_probability": float(probabilities[mask].mean()) if count else None,
+                "observed_positive_rate": float(labels[mask].mean()) if count else None,
+            }
+        )
+    return result
+
+
+def _reliability_diagram(
+    labels: np.ndarray,
+    raw_probabilities: np.ndarray,
+    calibrated_probabilities: np.ndarray,
+    bins: int = 10,
+) -> dict[str, object]:
+    return {
+        "binning": "equal_width",
+        "bin_count": bins,
+        "raw": _reliability_bins(labels, raw_probabilities, bins),
+        "calibrated": _reliability_bins(labels, calibrated_probabilities, bins),
+    }
+
+
 def _logit(probabilities: np.ndarray) -> np.ndarray:
     clipped = np.clip(probabilities, 1e-6, 1 - 1e-6)
     return np.log(clipped / (1 - clipped)).reshape(-1, 1)
@@ -290,6 +327,9 @@ def train(input_path: Path, output_path: Path, horizon: str) -> dict[str, object
     holdout_brier = float(brier_score_loss(holdout_labels, holdout_probabilities))
     raw_holdout_ece = _calibration_error(holdout_labels.to_numpy(), raw_holdout_probabilities)
     holdout_ece = _calibration_error(holdout_labels.to_numpy(), holdout_probabilities)
+    reliability_diagram = _reliability_diagram(
+        holdout_labels.to_numpy(), raw_holdout_probabilities, holdout_probabilities
+    )
     baseline_probability = float(training_labels.mean())
     baseline_probabilities = np.full(len(holdout_labels), baseline_probability)
     baseline_brier = float(brier_score_loss(holdout_labels, baseline_probabilities))
@@ -534,6 +574,7 @@ def train(input_path: Path, output_path: Path, horizon: str) -> dict[str, object
         "holdout_expected_calibration_error": holdout_ece,
         "baseline_brier_score": baseline_brier,
         "beats_prevalence_baseline_brier": holdout_brier < baseline_brier,
+        "reliability_diagram": reliability_diagram,
         "positive_outcome": artifact["positive_outcome"],
         "approval_status": "candidate_requires_review",
         "artifact": str(output_path),

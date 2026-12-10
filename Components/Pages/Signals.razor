@@ -9,7 +9,7 @@
 <PageTitle>Сигнали — XYN Trader</PageTitle>
 
 <div class="page-heading">
-    <div><div class="eyebrow"><span></span> XAUUSD / СИГНАЛИ ОТ MT5</div><h1>Сценарии<span>.</span></h1><p>Предложения за 1, 24 и 48 часа по потвърдени swing зони и затворени H1 свещи от MetaTrader 5. Всеки хоризонт се оценява със съответния обучен модел.</p></div>
+    <div><div class="eyebrow"><span></span> XAUUSD / СИГНАЛИ ОТ MT5</div><h1>Сигнали<span>.</span></h1><p>Предложения за 1, 24 и 48 часа по потвърдени swing зони и затворени H1 свещи от MetaTrader 5. Всеки хоризонт се оценява със съответния обучен модел.</p></div>
     <div class="signal-actions">
         <span class="demo-total"><i class="dot @(Generation?.Available == true && Generation.IsStale == false ? "green" : "amber")"></i> @(IsRefreshing ? "генериране…" : Generation?.Available == true ? $"{FilteredSignals.Count()} сценария{(Generation.IsStale ? " · кеш" : "")}" : "генераторът е недостъпен")</span>
         <button class="refresh-button" @onclick="RefreshAsync" disabled="@IsRefreshing">@(IsRefreshing ? "Обновяване…" : "Обнови")</button>
@@ -26,8 +26,8 @@
 <section class="live-quote-strip signals-mt5-status" aria-live="polite">
     @if (LiveQuote is { Tick: { } tick } quote)
     {
-        <strong><i class="dot @(quote.Freshness == MarketFreshness.Fresh ? "green" : "amber")"></i> @(quote.Freshness == MarketFreshness.Fresh ? "MT5 СВЪРЗАН" : "MT5 · СТАРА КОТИРОВКА") · XAUUSD @tick.Price.ToString("N2")</strong>
-        <span>BID @tick.Bid.ToString("N2") · ASK @tick.Ask.ToString("N2")</span>
+        <strong><i class="dot @(quote.Freshness == MarketFreshness.Fresh ? "green" : "amber")"></i> @(quote.Freshness == MarketFreshness.Fresh ? "MT5 СВЪРЗАН" : "MT5 · СТАРА КОТИРОВКА") · XAUUSD @FormatInstrumentPrice(tick.Price)</strong>
+        <span>BID @FormatInstrumentPrice(tick.Bid) · ASK @FormatInstrumentPrice(tick.Ask)</span>
         <small>@QuoteStatusText · @FormatLocalTime(tick.UpdatedAtUtc, "HH:mm:ss")</small>
     }
     else
@@ -44,7 +44,7 @@
         @foreach (var alert in LiveEntryAlerts.Values.OrderByDescending(item => item.DetectedAtUtc).Take(3))
         {
             <div class="live-entry-alert-row">
-                <span><b>@GetEntryOrderType(alert.Signal)</b> · @alert.Signal.SignalId · цена @alert.TriggerPrice.ToString("N2") в зоната @alert.Signal.EntryLow.ToString("N2")–@alert.Signal.EntryHigh.ToString("N2")</span>
+                <span><b>@GetEntryOrderType(alert.Signal)</b> · @alert.Signal.SignalId · цена @FormatInstrumentPrice(alert.TriggerPrice) в зоната @alert.Signal.EntryLow.ToString("N2")–@alert.Signal.EntryHigh.ToString("N2")</span>
                 <small>@FormatLocalTime(alert.DetectedAtUtc, "HH:mm:ss")</small>
                 <button type="button" class="live-entry-dismiss" @onclick="() => DismissEntryAlert(alert.Signal.SignalId)" aria-label="Скрий известието">×</button>
             </div>
@@ -59,7 +59,7 @@
 
 <section class="panel signals-panel">
         <div class="panel-header signals-header">
-        <div><div class="panel-kicker">ПРАВИЛОВ ГЕНЕРАТОР · H1 / 1H · 24H · 48H</div><h2>Сценарии<small>(@FilteredSignals.Count())</small></h2></div>
+        <div><div class="panel-kicker">ПРАВИЛОВ ГЕНЕРАТОР · H1 / 1H · 24H · 48H</div><h2>Сигнали<small>(@FilteredSignals.Count())</small></h2></div>
         <div class="filters">
             <label class="search-input"><span aria-hidden="true">⌕</span><input @bind="Search" placeholder="Търси ID" aria-label="Търси сигнал" /></label>
             <select @bind="Status" aria-label="Филтър по статус"><option value="">Всички статуси</option><option value="CREATED">Чака вход</option><option value="TRIGGERED">Активен</option><option value="CLOSED_TP">Цел достигната</option><option value="CLOSED_SL">Стоп</option><option value="EXPIRED">Изтекъл</option></select>
@@ -105,7 +105,7 @@
                     <div class="signal-entry">
                         <div class="signal-entry-price">
                             <small>ЦЕНА НА ВХОД</small>
-                            <strong>@GetEntryPrice(signal).ToString("N2")</strong>
+                            <strong>@FormatInstrumentPrice(GetEntryPrice(signal))</strong>
                         </div>
                         <div class="signal-entry-zone">
                             <small>ВХОДНА ЗОНА</small>
@@ -115,10 +115,10 @@
                     </div>
 
                     <div class="signal-levels">
-                        <div class="signal-level stop-level"><small>СТОП</small><strong>@signal.StopLoss.ToString("N2")</strong></div>
-                        <div class="signal-level target-level"><small>TP1</small><strong>@signal.Tp1.ToString("N2")</strong></div>
-                        <div class="signal-level target-level"><small>TP2</small><strong>@signal.Tp2.ToString("N2")</strong></div>
-                        <div class="signal-level target-level"><small>TP3</small><strong>@signal.Tp3.ToString("N2")</strong></div>
+                        <div class="signal-level stop-level"><small>СТОП</small><strong>@FormatInstrumentPrice(signal.StopLoss)</strong></div>
+                        <div class="signal-level target-level"><small>TP1</small><strong>@FormatInstrumentPrice(signal.Tp1)</strong></div>
+                        <div class="signal-level target-level"><small>TP2</small><strong>@FormatInstrumentPrice(signal.Tp2)</strong></div>
+                        <div class="signal-level target-level"><small>TP3</small><strong>@FormatInstrumentPrice(signal.Tp3)</strong></div>
                     </div>
 
                     <div class="signal-card-metrics">
@@ -183,7 +183,7 @@
                         {
                             <div class="signal-pnl-heading">
                                 <strong>P/L ЗА ТОЗИ СИГНАЛ</strong>
-                                <small>вход @GetEntryPrice(signal).ToString("N2") · сметка @pnlAccount.AccountBalance.ToString("N2") @pnlAccount.AccountCurrency · @pnlAccount.PnlLots.ToString("0.##") lot</small>
+                                <small>вход @FormatInstrumentPrice(GetEntryPrice(signal)) · сметка @pnlAccount.AccountBalance.ToString("N2") @pnlAccount.AccountCurrency · @pnlAccount.PnlLots.ToString("0.##") lot</small>
                             </div>
                         }
                         @if (riskResult is not null && RiskCalculation?.Calculation is { } calculatedAccount)
@@ -227,17 +227,22 @@
                         <button class="signal-order-button"
                                 title="@GetSignalFormDisabledReason(signal)"
                                 @onclick="() => ToggleSignalOrderForm(signal)"
-                                disabled="@(!CanConfigureSignal(signal) || OpeningSignalIds.Contains(signal.SignalId) || OpenedSignalTickets.ContainsKey(signal.SignalId))">
+                                disabled="@(!CanConfigureSignal(signal) || OpeningSignalIds.Contains(signal.SignalId) || SubmittedSignalTickets.ContainsKey(signal.SignalId))">
                             @GetOpenButtonLabel(signal)
                         </button>
                     </div>
 
                     @if (SignalOrderDrafts.TryGetValue(signal.SignalId, out var orderDraft))
                     {
+                        var orderBlockReason = GetOrderSubmitDisabledReason(signal, orderDraft);
                         <div class="signal-order-form">
                             <div class="signal-order-form-heading">
-                                <strong>Параметри на позицията</strong>
-                                <span>@signal.Symbol · @GetMarketOrderType(signal)</span>
+                                <strong>Чакаща заявка от сигнала</strong>
+                                <span>@signal.Symbol · @GetEntryOrderType(signal)</span>
+                            </div>
+                            <div class="signal-entry-order-levels">
+                                <span>Вход <strong>@FormatInstrumentPrice(GetEntryPrice(signal))</strong></span>
+                                <span>Активна до <strong>@FormatLocalTime(GetExpiry(signal), "dd.MM.yyyy HH:mm")</strong></span>
                             </div>
                             <div class="signal-order-fields">
                                 <label>
@@ -253,11 +258,15 @@
                                     <input type="number" min="0" step="any" @bind="orderDraft.TakeProfit" disabled="@OpeningSignalIds.Contains(signal.SignalId)" />
                                 </label>
                             </div>
-                            <small class="signal-order-form-note">Обемът е изчислен според зададения риск, SL и TP1 са от сигнала. Входът е пазарен; промяната на обема или SL променя риска.</small>
+                            <small class="signal-order-form-note">MT5 ще запише чакаща поръчка на точната входна цена от сигнала и тя ще изтече с хоризонта му. Обемът е изчислен според зададения риск; промяната на обема или SL променя риска.</small>
+                            @if (!string.IsNullOrEmpty(orderBlockReason))
+                            {
+                                <small class="signal-order-validation">@orderBlockReason</small>
+                            }
                             <div class="signal-order-form-actions">
                                 <button type="button" class="signal-order-cancel" @onclick="() => CloseSignalOrderForm(signal.SignalId)" disabled="@OpeningSignalIds.Contains(signal.SignalId)">Отказ</button>
-                                <button type="button" class="signal-order-submit" @onclick="() => OpenSignalPositionAsync(signal, orderDraft)" disabled="@OpeningSignalIds.Contains(signal.SignalId)" title="@GetOrderSubmitDisabledReason(signal, orderDraft)">
-                                    @(OpeningSignalIds.Contains(signal.SignalId) ? "Изпълнение…" : "Потвърди отваряне")
+                                <button type="button" class="signal-order-submit" @onclick="() => PlaceSignalOrderAsync(signal, orderDraft)" disabled="@(OpeningSignalIds.Contains(signal.SignalId) || !string.IsNullOrEmpty(orderBlockReason))" title="@orderBlockReason">
+                                    @(OpeningSignalIds.Contains(signal.SignalId) ? "Записване…" : "Запиши чакаща заявка")
                                 </button>
                             </div>
                         </div>
@@ -269,7 +278,7 @@
                     }
                     else
                     {
-                        <small class="signal-order-hint">Пазарна поръчка · първоначален обем според риска · SL / TP1</small>
+                        <small class="signal-order-hint">Чакаща поръчка @GetEntryOrderType(signal) @FormatInstrumentPrice(GetEntryPrice(signal)) · срок до @FormatLocalTime(GetExpiry(signal), "dd.MM HH:mm") · SL / TP1</small>
                     }
 
                     <details class="signal-journal-details">
@@ -449,6 +458,7 @@
                             <div><dt>R Baseline RMSE</dt><dd>@MetricValue(recommended.HoldoutReturnBaselineRmseR) R</dd></div>
                             <div><dt>Expected R²</dt><dd>@MetricValue(recommended.ExpectedValueHoldoutR2)</dd></div>
                         </dl>
+                        <CalibrationDiagram Diagram="recommended.ReliabilityDiagram" />
                         <small>Метод за очаквана доходност: @ExpectedValueMethodLabel(recommended.ExpectedValueMethod)</small>
                         <small>Базов Brier @recommended.BaselineBrierScore.ToString("0.000") · Brier Skill @recommended.BrierSkillScore.ToString("P1")</small>
                         <small>@recommended.MaturedLabels узрели етикета · @(recommended.IsCalibrated ? CalibrationMethodLabel(recommended.CalibrationMethod) : "без калибрация")</small>
@@ -504,7 +514,7 @@
     private string? JournalNotice { get; set; }
     private bool JournalNoticeIsError { get; set; }
     private HashSet<string> OpeningSignalIds { get; } = new(StringComparer.Ordinal);
-    private Dictionary<string, long> OpenedSignalTickets { get; } = new(StringComparer.Ordinal);
+    private Dictionary<string, SignalOrderTicket> SubmittedSignalTickets { get; } = new(StringComparer.Ordinal);
     private Dictionary<string, SignalOrderNotice> SignalOrderNotices { get; } = new(StringComparer.Ordinal);
     private Dictionary<string, SignalOrderDraft> SignalOrderDrafts { get; } = new(StringComparer.Ordinal);
     private string ActivationApprover { get; set; } = "";
@@ -769,32 +779,43 @@
     }
 
     private bool CanConfigureSignal(GeneratedSignalCandidate signal) =>
-        signal.Direction is "BUY BELOW" or "SELL BELOW";
+        (signal.Direction == "BUY BELOW" && GetEntryOrderType(signal) == "BUY LIMIT") ||
+        (signal.Direction == "SELL BELOW" && GetEntryOrderType(signal) == "SELL LIMIT");
 
     private string GetSignalFormDisabledReason(GeneratedSignalCandidate signal) =>
-        signal.Direction is not ("BUY BELOW" or "SELL BELOW")
-            ? "Посоката на сигнала не се поддържа за пазарна поръчка."
-            : "Отваря форма с параметрите на сигнала независимо от статуса му.";
+        !CanConfigureSignal(signal)
+            ? "Посоката и типът на входа в сигнала не съвпадат за чакаща лимитирана заявка."
+            : "Отваря параметрите на чакащата заявка на входната цена от сигнала.";
 
     private string GetOrderSubmitDisabledReason(GeneratedSignalCandidate signal, SignalOrderDraft draft)
     {
         if (Generation is not { Available: true, IsStale: false })
-            return "Изпълнение е достъпно само за свежи сигнали.";
+            return "Записването е достъпно само за свежи сигнали.";
         if (!CanConfigureSignal(signal))
             return GetSignalFormDisabledReason(signal);
+        if (signal.Status != "CREATED" || GetExpiry(signal) <= DateTimeOffset.UtcNow)
+            return "Само активен сигнал със статус „Чака вход“ може да запише нова заявка.";
         if (LiveQuote is not { Available: true, Freshness: MarketFreshness.Fresh, Tick: { } tick } ||
             tick.UpdatedAtUtc < signal.TimestampUtc)
             return "Изчаква се свежа котировка от MT5.";
+        var entryPrice = GetEntryPrice(signal);
+        if (entryPrice <= 0m || entryPrice < signal.EntryLow || entryPrice > signal.EntryHigh)
+            return "Входната цена на сигнала е извън валидната входна зона.";
+        if (GetEntryOrderType(signal) == "BUY LIMIT" && entryPrice >= tick.Ask)
+            return "BUY LIMIT вече не може да се постави под текущия ASK. Няма да се изпрати пазарна поръчка.";
+        if (GetEntryOrderType(signal) == "SELL LIMIT" && entryPrice <= tick.Bid)
+            return "SELL LIMIT вече не може да се постави над текущия BID. Няма да се изпрати пазарна поръчка.";
         if (draft.VolumeLots is not { } volume || volume < 0.01m || volume > 1000m)
             return "Въведи обем между 0.01 и 1000 lot.";
         if (draft.StopLoss is not { } stopLoss || stopLoss <= 0m ||
             draft.TakeProfit is not { } takeProfit || takeProfit <= 0m)
             return "Въведи положителни стойности за Stop Loss и Take Profit.";
+        var isBuy = GetEntryOrderType(signal) == "BUY LIMIT";
+        if ((isBuy && !(stopLoss < entryPrice && entryPrice < takeProfit)) ||
+            (!isBuy && !(takeProfit < entryPrice && entryPrice < stopLoss)))
+            return "Stop Loss и Take Profit трябва да са от правилните страни на входната цена.";
         return "";
     }
-
-    private static string GetMarketOrderType(GeneratedSignalCandidate signal) =>
-        signal.Direction == "BUY BELOW" ? "BUY" : "SELL";
 
     private static string GetStatusLabel(string status) => status switch
     {
@@ -811,12 +832,12 @@
 
     private string GetOpenButtonLabel(GeneratedSignalCandidate signal) =>
         OpeningSignalIds.Contains(signal.SignalId)
-            ? "Изпълнение…"
-            : OpenedSignalTickets.TryGetValue(signal.SignalId, out var ticket)
-                ? $"Отворена №{ticket}"
+            ? "Записване…"
+            : SubmittedSignalTickets.TryGetValue(signal.SignalId, out var ticket)
+                ? ticket.IsPosition ? $"Позиция №{ticket.Ticket}" : $"Заявка №{ticket.Ticket}"
                 : SignalOrderDrafts.ContainsKey(signal.SignalId)
                     ? "Скрий настройките"
-                    : "Отвори позиция";
+                    : "Подготви чакаща заявка";
 
     private void ToggleSignalOrderForm(GeneratedSignalCandidate signal)
     {
@@ -840,7 +861,7 @@
 
     private void CloseSignalOrderForm(string signalId) => SignalOrderDrafts.Remove(signalId);
 
-    private async Task OpenSignalPositionAsync(GeneratedSignalCandidate signal, SignalOrderDraft draft)
+    private async Task PlaceSignalOrderAsync(GeneratedSignalCandidate signal, SignalOrderDraft draft)
     {
         if (!CanConfigureSignal(signal) || !OpeningSignalIds.Add(signal.SignalId))
             return;
@@ -860,7 +881,7 @@
             if (quote is not { Available: true, Freshness: MarketFreshness.Fresh, Tick: { } tick } ||
                 tick.UpdatedAtUtc < signal.TimestampUtc)
             {
-                SignalOrderNotices[signal.SignalId] = new(false, "Няма свежа котировка от MT5 след създаването на сигнала. Позиция не е отворена.");
+                SignalOrderNotices[signal.SignalId] = new(false, "Няма свежа котировка от MT5 след създаването на сигнала. Заявка не е изпратена.");
                 return;
             }
 
@@ -884,24 +905,26 @@
                 position.Comment.Equals(signalComment, StringComparison.Ordinal));
             if (existingPosition is not null)
             {
-                OpenedSignalTickets[signal.SignalId] = existingPosition.Ticket;
+                SubmittedSignalTickets[signal.SignalId] = new(existingPosition.Ticket, true);
                 SignalOrderNotices[signal.SignalId] = new(true, $"Позицията вече е отворена. Билет № {existingPosition.Ticket}.");
                 SignalOrderDrafts.Remove(signal.SignalId);
                 return;
             }
 
-            var order = await Mt5.OpenMarketPositionAsync(
+            var order = await Mt5.PlacePendingOrderAsync(
                 signal.Symbol,
-                GetMarketOrderType(signal),
+                GetEntryOrderType(signal),
                 draft.VolumeLots!.Value,
+                GetEntryPrice(signal),
                 draft.StopLoss!.Value,
                 draft.TakeProfit!.Value,
                 signal.SignalId,
+                GetExpiry(signal),
                 _lifetime.Token);
             SignalOrderNotices[signal.SignalId] = new(order.Succeeded, order.Message);
             if (order.Succeeded && order.Ticket is { } ticket)
             {
-                OpenedSignalTickets[signal.SignalId] = ticket;
+                SubmittedSignalTickets[signal.SignalId] = new(ticket, order.State == "executed");
                 SignalOrderDrafts.Remove(signal.SignalId);
             }
         }
@@ -1002,6 +1025,19 @@
 
     private static decimal GetEntryPrice(GeneratedSignalCandidate signal) =>
         signal.EntryPrice ?? (signal.EntryLow + signal.EntryHigh) / 2m;
+
+    private string FormatInstrumentPrice(decimal price)
+    {
+        var tickSize = LiveQuote?.Tick?.TickSize ?? 0m;
+        var precision = 0;
+        while (tickSize > 0m && precision < 8 && tickSize != decimal.Truncate(tickSize))
+        {
+            tickSize *= 10m;
+            precision++;
+        }
+
+        return price.ToString($"N{Math.Max(2, precision)}", CultureInfo.CurrentCulture);
+    }
 
     private static DateTimeOffset GetExpiry(GeneratedSignalCandidate signal) =>
         signal.TimestampUtc.AddHours(signal.HorizonHours);
@@ -1170,6 +1206,8 @@
     }
 
     private sealed record SignalOrderNotice(bool Succeeded, string Message);
+
+    private sealed record SignalOrderTicket(long Ticket, bool IsPosition);
 
     private sealed record LiveEntryAlert(
         GeneratedSignalCandidate Signal,

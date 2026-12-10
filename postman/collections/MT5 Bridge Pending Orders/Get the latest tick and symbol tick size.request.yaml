@@ -1,0 +1,14 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/tick/:symbol"
+method: GET
+headers:
+  Accept: application/json
+pathVariables:
+  - key: symbol
+    value: string
+    disabled: false
+    description: "(Required) "
+settings: {}
+examples: ./.resources/Get the latest tick and symbol tick size.resources/examples
+order: 1000

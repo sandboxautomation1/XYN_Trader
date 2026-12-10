@@ -1,0 +1,32 @@
+$kind: http-example
+name: The MetaTrader 5 terminal or symbol data is unavailable.
+request:
+  url: "{{baseUrl}}/pending-order"
+  method: POST
+  headers:
+    Accept: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "symbol": "XAUUSD",
+        "order_type": "BUY LIMIT",
+        "volume": 0.1,
+        "entry_price": 2650,
+        "stop_loss": 2640,
+        "take_profit": 2670,
+        "signal_id": "xau-h1-20261210-001",
+        "expires_at": "2026-12-10T18:00:00Z"
+      }
+response:
+  statusCode: 503
+  statusText: Service Unavailable
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "detail": "string"
+      }
+order: 6000

@@ -3772,6 +3772,20 @@ p {
     font: 8px/1.5 var(--mono);
 }
 
+.signal-entry-order-levels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin-top: 9px;
+    color: #9da58f;
+    font: 8px/1.5 var(--mono);
+}
+
+.signal-entry-order-levels strong {
+    color: #dce5ce;
+    font-weight: 600;
+}
+
 .signal-order-fields {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3806,6 +3820,13 @@ p {
 .signal-order-form-note {
     display: block;
     margin-top: 8px;
+}
+
+.signal-order-validation {
+    display: block;
+    margin-top: 7px;
+    color: #d7ad69;
+    font: 8px/1.5 var(--mono);
 }
 
 .signal-order-form-actions {

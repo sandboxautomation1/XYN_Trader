@@ -1,6 +1,7 @@
 import sys
 import logging
 import math
+from threading import Lock
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -19,7 +20,7 @@ else:
 import pandas as pd
 from datetime import datetime, timezone, timedelta
 import logging
-from typing import Optional, Dict, List, Union
+from typing import Any, Optional, Dict, List, Union
 
 
 
@@ -52,6 +53,7 @@ class MT5Handler:
         # 夏時間切り替えやMT5端末再接続後のサーバー時刻変動に追従できなくなる問題の対策)
         self._offset_updated_at: Optional[datetime] = None
         self._offset_ttl_sec: float = offset_ttl_hours * 3600.0
+        self._pending_order_lock = Lock()
 
     def initialize(self) -> bool:
         """
@@ -360,6 +362,13 @@ class MT5Handler:
         if tick is None:
             logger.error(f"Failed to get tick for {symbol}")
             return None
+
+        symbol_info = mt5.symbol_info(symbol)
+        tick_size = float(
+            getattr(symbol_info, "trade_tick_size", 0.0) or
+            getattr(symbol_info, "point", 0.0) or
+            0.0
+        ) if symbol_info is not None else 0.0
             
         if self.use_utc and self._server_offset_sec is None:
             self._update_server_offset(symbol)
@@ -370,7 +379,8 @@ class MT5Handler:
             "bid": float(tick.bid),
             "ask": float(tick.ask),
             "last": float(tick.last),
-            "volume": int(tick.volume)
+            "volume": int(tick.volume),
+            "tick_size": tick_size,
         }
 
     def get_ticks_from(
@@ -703,6 +713,171 @@ class MT5Handler:
             })
 
         return result
+
+    def send_pending_order(
+        self,
+        symbol: str,
+        order_type: str,
+        volume: float,
+        entry_price: float,
+        sl: float,
+        tp: float,
+        signal_id: str,
+        expires_at: datetime,
+        magic: int = 123456,
+    ) -> tuple[Optional[Dict[str, Any]], Optional[str]]:
+        """Place an expiring pending order at the exact signal entry price."""
+        if order_type not in ("BUY LIMIT", "SELL LIMIT", "BUY STOP", "SELL STOP"):
+            return None, "INVALID: Unsupported pending order type."
+        if not symbol.strip() or not signal_id.strip() or volume <= 0 or entry_price <= 0:
+            return None, "INVALID: Symbol, signal id, volume and entry price are required."
+        if expires_at.tzinfo is None or expires_at.utcoffset() is None:
+            return None, "INVALID: Expiry must include a timezone."
+        expiry_utc = expires_at.astimezone(timezone.utc)
+        if expiry_utc <= datetime.now(timezone.utc):
+            return None, "INVALID: The signal has already expired."
+
+        if not self.connected and not self.initialize():
+            return None, "UNAVAILABLE: Could not connect to MetaTrader 5."
+        if mt5 is None:
+            return None, "UNAVAILABLE: MetaTrader 5 is not installed."
+
+        with self._pending_order_lock:
+            if not mt5.symbol_select(symbol, True):
+                return None, f"UNAVAILABLE: Could not select symbol {symbol}."
+
+            info = mt5.symbol_info(symbol)
+            if info is None:
+                return None, f"UNAVAILABLE: Symbol specifications for {symbol} are unavailable."
+
+            def is_on_step(value: float, step: float) -> bool:
+                if step <= 0:
+                    return False
+                units = round(value / step)
+                return math.isclose(value, units * step, rel_tol=0.0, abs_tol=max(step * 1e-8, 1e-10))
+
+            point = float(getattr(info, "point", 0) or 0)
+            tick_size = float(getattr(info, "trade_tick_size", 0) or point)
+            volume_step = float(getattr(info, "volume_step", 0) or 0)
+            minimum_distance = float(getattr(info, "trade_stops_level", 0) or 0) * point
+            if tick_size <= 0:
+                return None, f"UNAVAILABLE: MetaTrader 5 did not return a valid tick size for {symbol}."
+
+            type_map = {
+                "BUY LIMIT": mt5.ORDER_TYPE_BUY_LIMIT,
+                "SELL LIMIT": mt5.ORDER_TYPE_SELL_LIMIT,
+                "BUY STOP": mt5.ORDER_TYPE_BUY_STOP,
+                "SELL STOP": mt5.ORDER_TYPE_SELL_STOP,
+            }
+            comment = signal_id[:31]
+            orders = mt5.orders_get(symbol=symbol)
+            if orders is None:
+                return None, f"UNAVAILABLE: Could not check active pending orders for {symbol}: {mt5.last_error()}."
+            for existing in orders:
+                if int(getattr(existing, "magic", -1)) != magic or str(getattr(existing, "comment", "")) != comment:
+                    continue
+                same_order = (
+                    int(existing.type) == int(type_map[order_type])
+                    and math.isclose(float(existing.volume_initial), volume, rel_tol=0.0, abs_tol=1e-8)
+                    and math.isclose(float(existing.price_open), entry_price, rel_tol=0.0, abs_tol=max(tick_size * 1e-8, 1e-10))
+                    and math.isclose(float(existing.sl), sl, rel_tol=0.0, abs_tol=max(tick_size * 1e-8, 1e-10))
+                    and math.isclose(float(existing.tp), tp, rel_tol=0.0, abs_tol=max(tick_size * 1e-8, 1e-10))
+                )
+                if not same_order:
+                    return None, "INVALID: An active order already exists for this signal with different parameters."
+                return {
+                    "ticket": int(existing.ticket),
+                    "state": "pending",
+                    "order_type": order_type,
+                    "price": float(existing.price_open),
+                    "expires_at": expiry_utc.isoformat().replace("+00:00", "Z"),
+                    "existing": True,
+                }, None
+
+            tick = mt5.symbol_info_tick(symbol)
+            if tick is None:
+                return None, f"UNAVAILABLE: A live tick for {symbol} is unavailable."
+            if float(tick.bid) <= 0 or float(tick.ask) <= 0:
+                return None, f"UNAVAILABLE: A valid bid/ask quote for {symbol} is unavailable."
+
+            if not is_on_step(entry_price, tick_size):
+                lower_price = math.floor(entry_price / tick_size) * tick_size
+                upper_price = math.ceil(entry_price / tick_size) * tick_size
+                digits = int(getattr(info, "digits", 2) or 2)
+                return None, (
+                    f"INVALID: Entry price {entry_price} is not aligned to the {symbol} tick size "
+                    f"{tick_size:g}. Nearest valid prices are {lower_price:.{digits}f} and {upper_price:.{digits}f}."
+                )
+            if not is_on_step(sl, tick_size) or not is_on_step(tp, tick_size):
+                return None, f"INVALID: Stop Loss and Take Profit must align to the {symbol} tick size {tick_size:g}."
+            if volume < float(getattr(info, "volume_min", 0) or 0) or volume > float(getattr(info, "volume_max", float("inf"))):
+                return None, f"INVALID: Volume is outside the broker limits for {symbol}."
+            if volume_step > 0 and not is_on_step(volume, volume_step):
+                return None, f"INVALID: Volume must use the broker step of {volume_step} for {symbol}."
+
+            entry_sides = {
+                "BUY LIMIT": (entry_price < float(tick.ask), float(tick.ask) - entry_price),
+                "SELL LIMIT": (entry_price > float(tick.bid), entry_price - float(tick.bid)),
+                "BUY STOP": (entry_price > float(tick.ask), entry_price - float(tick.ask)),
+                "SELL STOP": (entry_price < float(tick.bid), float(tick.bid) - entry_price),
+            }
+            side_is_valid, entry_distance = entry_sides[order_type]
+            if not side_is_valid:
+                return None, f"INVALID: Current price no longer permits a {order_type} at the signal entry; no market order was sent."
+            if entry_distance + 1e-12 < minimum_distance:
+                return None, f"INVALID: Entry is inside the broker's minimum pending-order distance ({minimum_distance:g})."
+
+            is_buy = order_type.startswith("BUY")
+            if (is_buy and not (sl < entry_price < tp)) or (not is_buy and not (tp < entry_price < sl)):
+                return None, "INVALID: Stop Loss and Take Profit must be on the correct sides of the signal entry."
+            if min(abs(entry_price - sl), abs(tp - entry_price)) + 1e-12 < minimum_distance:
+                return None, f"INVALID: Stop Loss or Take Profit is inside the broker's minimum distance ({minimum_distance:g})."
+
+            request = {
+                "action": mt5.TRADE_ACTION_PENDING,
+                "symbol": symbol,
+                "volume": volume,
+                "type": type_map[order_type],
+                "price": entry_price,
+                "sl": sl,
+                "tp": tp,
+                "deviation": 20,
+                "magic": magic,
+                "comment": comment,
+                "type_time": mt5.ORDER_TIME_SPECIFIED,
+                "expiration": int(expiry_utc.timestamp()),
+                "type_filling": mt5.ORDER_FILLING_RETURN,
+            }
+            result = mt5.order_send(request)
+            if result is None:
+                return None, f"UNAVAILABLE: order_send returned no result: {mt5.last_error()}."
+
+            placed_code = int(getattr(mt5, "TRADE_RETCODE_PLACED", 10008))
+            done_code = int(getattr(mt5, "TRADE_RETCODE_DONE", 10009))
+            if int(result.retcode) not in (placed_code, done_code):
+                invalid_codes = {
+                    int(getattr(mt5, "TRADE_RETCODE_INVALID", 10013)),
+                    int(getattr(mt5, "TRADE_RETCODE_INVALID_VOLUME", 10014)),
+                    int(getattr(mt5, "TRADE_RETCODE_INVALID_PRICE", 10015)),
+                    int(getattr(mt5, "TRADE_RETCODE_INVALID_STOPS", 10016)),
+                    int(getattr(mt5, "TRADE_RETCODE_INVALID_EXPIRATION", 10022)),
+                }
+                prefix = "INVALID" if int(result.retcode) in invalid_codes else "MT5"
+                return None, f"{prefix}: MT5 rejected the pending order ({result.retcode}): {result.comment}"
+
+            ticket = int(result.order or 0)
+            if ticket <= 0:
+                return None, f"UNAVAILABLE: MT5 accepted the request without returning an order ticket ({result.retcode})."
+            state = "pending" if int(result.retcode) == placed_code else "executed"
+            logger.info("Pending signal order %s for %s: ticket=%s price=%s", state, symbol, ticket, entry_price)
+            return {
+                "ticket": ticket,
+                "state": state,
+                "order_type": order_type,
+                "price": entry_price,
+                "expires_at": expiry_utc.isoformat().replace("+00:00", "Z"),
+                "existing": False,
+            }, None
 
     def send_order(
         self,

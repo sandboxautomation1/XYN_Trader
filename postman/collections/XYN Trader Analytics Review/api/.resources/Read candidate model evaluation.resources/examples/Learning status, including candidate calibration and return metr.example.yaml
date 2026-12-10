@@ -1,0 +1,105 @@
+$kind: http-example
+name: Learning status, including candidate calibration and return metrics.
+request:
+  url: "{{baseUrl}}/api/learning/status"
+  method: GET
+  headers:
+    Accept: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "timestampUtc": "2009-10-22T12:44:14.424Z",
+        "traceId": "string",
+        "schemaVersion": "string",
+        "data": {
+          "status": "string",
+          "activeModels": [
+            "string",
+            "string"
+          ],
+          "recommendedCandidates": [
+            {
+              "horizon": "48h",
+              "modelVersion": "string",
+              "holdoutAuc": 3904.472468420863,
+              "holdoutBrierScore": 6309.270961210132,
+              "baselineBrierScore": 2654.5272674411535,
+              "brierSkillScore": 5946.391082834452,
+              "calibrationMethod": "string",
+              "isCalibrated": false,
+              "maturedLabels": 5367,
+              "positiveLabels": 4278,
+              "holdoutExpectedCalibrationError": 6897.972871083766,
+              "rawHoldoutBrierScore": 4665.33787548542,
+              "calibrationRows": 4563,
+              "expectedValueMethod": "string",
+              "expectedValueHoldoutRmseR": 8926.073664333671,
+              "holdoutReturnBaselineRmseR": 1651.605716906488,
+              "expectedValueHoldoutR2": 9872.147245332599,
+              "reliabilityDiagram": {
+                "binning": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "binCount": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "raw": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "calibrated": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                }
+              }
+            },
+            {
+              "horizon": "48h",
+              "modelVersion": "string",
+              "holdoutAuc": 8011.54516171664,
+              "holdoutBrierScore": 2236.85369361192,
+              "baselineBrierScore": 255.69362565875053,
+              "brierSkillScore": 1473.1933316215873,
+              "calibrationMethod": "string",
+              "isCalibrated": false,
+              "maturedLabels": 8626,
+              "positiveLabels": 6662,
+              "holdoutExpectedCalibrationError": 2427.094883751124,
+              "rawHoldoutBrierScore": 110.12514354661107,
+              "calibrationRows": 2089,
+              "expectedValueMethod": "string",
+              "expectedValueHoldoutRmseR": 4326.440510340035,
+              "holdoutReturnBaselineRmseR": 3608.3304113708436,
+              "expectedValueHoldoutR2": 8319.607959128916,
+              "reliabilityDiagram": {
+                "binning": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "binCount": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "raw": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "calibrated": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                }
+              }
+            }
+          ],
+          "horizons": {
+            "key_0": {},
+            "key_1": {},
+            "key_2": {},
+            "key_3": {}
+          }
+        }
+      }
+order: 1000

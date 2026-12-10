@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 
-from fastapi import FastAPI, HTTPException, Query
-from pydantic import BaseModel, Field
-from typing import List, Optional
+from fastapi import FastAPI, HTTPException, Query, Response
+from pydantic import BaseModel, Field, field_validator
+from typing import List, Literal, Optional
 import uvicorn
 import asyncio
 import argparse
@@ -60,6 +60,7 @@ class Tick(BaseModel):
     ask: float
     last: float
     volume: int
+    tick_size: float = 0.0
 
 class HistoricalTick(BaseModel):
     """過去ティックデータのモデル（ミリ秒精度対応）"""
@@ -536,6 +537,37 @@ class OrderRequest(BaseModel):
     comment: str = ""
     magic: int = 123456
 
+class PendingOrderRequest(BaseModel):
+    model_config = {"extra": "forbid", "allow_inf_nan": False}
+
+    symbol: str = Field(min_length=1)
+    order_type: Literal["BUY LIMIT", "SELL LIMIT", "BUY STOP", "SELL STOP"]
+    volume: float = Field(gt=0)
+    entry_price: float = Field(gt=0)
+    stop_loss: float = Field(gt=0)
+    take_profit: float = Field(gt=0)
+    signal_id: str = Field(min_length=1, max_length=128)
+    expires_at: datetime
+
+    @field_validator("expires_at")
+    @classmethod
+    def expiry_must_include_timezone(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("expires_at must include a timezone")
+        return value
+
+class PendingOrderReceipt(BaseModel):
+    status: Literal["ok"]
+    ticket: int
+    state: Literal["pending", "executed"]
+    order_type: Literal["BUY LIMIT", "SELL LIMIT", "BUY STOP", "SELL STOP"]
+    price: float
+    expires_at: datetime
+    existing: bool
+
+class ApiError(BaseModel):
+    detail: str
+
 class CloseRequest(BaseModel):
     ticket: int
 
@@ -568,6 +600,39 @@ def send_order(order: OrderRequest):
         detail = error or "Failed to send order"
         raise HTTPException(status_code=500, detail=detail)
     return {"status": "ok", "ticket": ticket}
+
+@app.post(
+    "/pending-order",
+    status_code=201,
+    response_model=PendingOrderReceipt,
+    responses={
+        200: {"model": PendingOrderReceipt, "description": "The active order for this signal already exists."},
+        409: {"model": ApiError, "description": "The signal entry or broker constraints do not permit this order."},
+        502: {"model": ApiError, "description": "MetaTrader 5 rejected the order."},
+        503: {"model": ApiError, "description": "The MetaTrader 5 terminal or symbol data is unavailable."},
+    },
+)
+def place_pending_order(order: PendingOrderRequest, response: Response):
+    receipt, error = mt5_handler.send_pending_order(
+        order.symbol.strip(),
+        order.order_type,
+        order.volume,
+        order.entry_price,
+        order.stop_loss,
+        order.take_profit,
+        order.signal_id,
+        order.expires_at,
+    )
+    if receipt is None:
+        detail = error or "Failed to place pending order."
+        if detail.startswith("INVALID:"):
+            raise HTTPException(status_code=409, detail=detail.removeprefix("INVALID: "))
+        if detail.startswith("UNAVAILABLE:"):
+            raise HTTPException(status_code=503, detail=detail.removeprefix("UNAVAILABLE: "))
+        raise HTTPException(status_code=502, detail=detail.removeprefix("MT5: "))
+
+    response.status_code = 200 if receipt["existing"] else 201
+    return {"status": "ok", **receipt}
 
 @app.post("/close")
 def close_position(req: CloseRequest):

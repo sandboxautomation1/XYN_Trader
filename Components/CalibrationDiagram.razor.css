@@ -1,0 +1,154 @@
+.calibration-review {
+    display: grid;
+    grid-template-columns: minmax(190px, 250px) minmax(180px, 1fr);
+    gap: 7px 14px;
+    align-items: center;
+    margin: 4px 0;
+    padding: 10px;
+    border: 1px solid #30372a;
+    border-radius: 4px;
+    background: #141711;
+}
+
+.calibration-review-heading {
+    display: grid;
+    gap: 3px;
+    grid-column: 1 / -1;
+}
+
+.calibration-review-heading strong {
+    color: #d3ddc2;
+    font: 9px var(--mono);
+}
+
+.calibration-review-heading span,
+.calibration-bin-list,
+.calibration-legend {
+    color: #939b88;
+    font: 8px/1.45 var(--mono);
+}
+
+.calibration-chart {
+    width: 100%;
+    max-width: 250px;
+    overflow: visible;
+}
+
+.calibration-grid {
+    stroke: #73835d;
+    stroke-dasharray: 3 3;
+    stroke-width: 1;
+    opacity: .7;
+}
+
+.calibration-axis {
+    stroke: #66705a;
+    stroke-width: 1;
+}
+
+.calibration-series {
+    fill: none;
+    stroke-width: 1.5;
+    opacity: .75;
+}
+
+.calibration-series-raw,
+.calibration-point-raw {
+    stroke: #b59c70;
+    fill: #b59c70;
+}
+
+.calibration-series-calibrated,
+.calibration-point-calibrated {
+    stroke: #a8c77d;
+    fill: #a8c77d;
+}
+
+.calibration-point {
+    stroke: #171a13;
+    stroke-width: 1;
+}
+
+.calibration-point:focus {
+    stroke: #fff;
+    outline: none;
+}
+
+.calibration-tick,
+.calibration-axis-label {
+    fill: #89917f;
+    font: 6px var(--mono);
+}
+
+.calibration-axis-label {
+    text-anchor: middle;
+}
+
+.calibration-axis-label-y {
+    transform: rotate(-90deg);
+    transform-origin: 9px 100px;
+}
+
+.calibration-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 12px;
+    grid-column: 1 / -1;
+}
+
+.calibration-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.calibration-legend i {
+    display: inline-block;
+    width: 8px;
+    height: 3px;
+    background: #b59c70;
+}
+
+.calibration-legend-ideal {
+    background: #73835d !important;
+}
+
+.calibration-legend-calibrated {
+    background: #a8c77d !important;
+}
+
+.calibration-bin-list {
+    display: grid;
+    gap: 3px;
+    max-height: 120px;
+    overflow: auto;
+}
+
+.calibration-interpretation {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: #939b88;
+    font: 8px/1.45 var(--mono);
+}
+
+.calibration-review-missing {
+    color: #939b88;
+    font: 8px/1.45 var(--mono);
+}
+
+@media (max-width: 580px) {
+    .calibration-review {
+        grid-template-columns: 1fr;
+    }
+
+    .calibration-review-heading,
+    .calibration-legend,
+    .calibration-interpretation {
+        grid-column: auto;
+    }
+
+    .calibration-chart {
+        max-width: 220px;
+        justify-self: center;
+    }
+}

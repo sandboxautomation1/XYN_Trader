@@ -287,6 +287,54 @@ def _active_model_versions(model_directory: Path) -> dict[str, str]:
     return versions
 
 
+def _candidate_reliability_diagram(report: dict[str, Any]) -> dict[str, Any] | None:
+    diagram = report.get("reliability_diagram")
+    if not isinstance(diagram, dict) or diagram.get("binning") != "equal_width":
+        return None
+    if diagram.get("bin_count") != 10:
+        return None
+
+    validated: dict[str, list[dict[str, Any]]] = {}
+    for series_name in ("raw", "calibrated"):
+        bins = diagram.get(series_name)
+        if not isinstance(bins, list) or len(bins) != 10:
+            return None
+        series: list[dict[str, Any]] = []
+        for expected_index, item in enumerate(bins):
+            if not isinstance(item, dict) or item.get("bin_index") != expected_index:
+                return None
+            try:
+                count = int(item["sample_count"])
+                lower = float(item["lower_bound"])
+                upper = float(item["upper_bound"])
+                mean_probability = item.get("mean_predicted_probability")
+                positive_rate = item.get("observed_positive_rate")
+                mean_probability = None if mean_probability is None else float(mean_probability)
+                positive_rate = None if positive_rate is None else float(positive_rate)
+            except (KeyError, TypeError, ValueError):
+                return None
+            values = [lower, upper]
+            if mean_probability is not None:
+                values.append(mean_probability)
+            if positive_rate is not None:
+                values.append(positive_rate)
+            if count < 0 or not all(math.isfinite(value) and 0 <= value <= 1 for value in values):
+                return None
+            series.append(
+                {
+                    "bin_index": expected_index,
+                    "lower_bound": lower,
+                    "upper_bound": upper,
+                    "sample_count": count,
+                    "mean_predicted_probability": mean_probability,
+                    "observed_positive_rate": positive_rate,
+                }
+            )
+        validated[series_name] = series
+
+    return {"binning": "equal_width", "bin_count": 10, **validated}
+
+
 def _candidate_reviews(state: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, str]]:
     """Rank all persisted candidate reports against the same gate used by promotion."""
     from app import MODEL_SCHEMA_VERSION, POLICY_PATH
@@ -474,6 +522,7 @@ def _candidate_reviews(state: dict[str, Any]) -> tuple[list[dict[str, Any]], dic
                 "holdout_expected_calibration_error": holdout_ece,
                 "raw_holdout_brier_score": raw_holdout_brier,
                 "calibration_rows": calibration_rows,
+                "reliability_diagram": _candidate_reliability_diagram(report),
                 "expected_value_method": expected_value_method,
                 "expected_value_holdout_rmse_r": return_rmse,
                 "holdout_return_baseline_rmse_r": return_baseline_rmse,

@@ -31,8 +31,25 @@
     min-width: 138px;
 }
 
+.backtest-cost-hint {
+    max-width: 1050px;
+    margin: -4px 0 16px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.backtest-cost-error {
+    margin-bottom: 14px;
+    border-color: #785741;
+}
+
 .backtest-stat-grid {
     margin-bottom: 16px;
+}
+
+.backtest-gross-grid {
+    opacity: .84;
 }
 
 .backtest-status {
@@ -70,5 +87,9 @@
     .backtest-controls button {
         flex: 1;
         width: 100%;
+    }
+
+    .backtest-cost-hint {
+        margin-top: 12px;
     }
 }

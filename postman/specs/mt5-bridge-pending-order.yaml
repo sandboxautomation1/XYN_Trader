@@ -1,0 +1,220 @@
+openapi: 3.0.3
+info:
+  title: MT5 Bridge Trading Routes
+  version: 1.0.0
+  description: Creates an expiring MetaTrader 5 pending order at the exact entry price supplied by a trading signal.
+servers:
+  - url: http://localhost:8000
+paths:
+  /tick/{symbol}:
+    get:
+      operationId: getSymbolTick
+      summary: Get the latest tick and symbol tick size
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The latest bid/ask/last quote and the smallest valid price increment for the symbol.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarketTick'
+              example:
+                time: 1796922000
+                time_msc: 1796922000123
+                bid: 3755.34
+                ask: 3755.35
+                last: 3755.34
+                volume: 12
+                tick_size: 0.01
+        '500':
+          description: MetaTrader 5 could not return a tick for the symbol.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /pending-order:
+    post:
+      operationId: createPendingOrder
+      summary: Place an expiring pending order
+      description: >-
+        Records a pending order in the connected MetaTrader 5 terminal. Repeating
+        a request with the same symbol and signal_id returns the existing active
+        order instead of placing a duplicate. The bridge never converts the
+        request into a market order.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PendingOrderRequest'
+            example:
+              symbol: XAUUSD
+              order_type: BUY LIMIT
+              volume: 0.1
+              entry_price: 2650.0
+              stop_loss: 2640.0
+              take_profit: 2670.0
+              signal_id: xau-h1-20261210-001
+              expires_at: '2026-12-10T18:00:00Z'
+      responses:
+        '201':
+          description: A pending order was placed in MetaTrader 5.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PendingOrderReceipt'
+              example:
+                status: ok
+                ticket: 123456789
+                state: pending
+                order_type: BUY LIMIT
+                price: 2650.0
+                expires_at: '2026-12-10T18:00:00Z'
+                existing: false
+        '200':
+          description: An active order for this signal already exists and is returned unchanged.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PendingOrderReceipt'
+        '409':
+          description: The entry, protections, expiry, or broker constraints do not permit this pending order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '422':
+          description: The request body is invalid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HttpValidationError'
+        '502':
+          description: MetaTrader 5 rejected the order or did not return a placement receipt.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '503':
+          description: The MetaTrader 5 terminal or symbol data is unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+components:
+  schemas:
+    MarketTick:
+      type: object
+      required: [time, time_msc, bid, ask, last, volume, tick_size]
+      properties:
+        time:
+          type: integer
+          format: int64
+        time_msc:
+          type: integer
+          format: int64
+        bid:
+          type: number
+        ask:
+          type: number
+        last:
+          type: number
+        volume:
+          type: integer
+          format: int64
+        tick_size:
+          type: number
+          minimum: 0
+    PendingOrderRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - symbol
+        - order_type
+        - volume
+        - entry_price
+        - stop_loss
+        - take_profit
+        - signal_id
+        - expires_at
+      properties:
+        symbol:
+          type: string
+          minLength: 1
+        order_type:
+          type: string
+          enum: [BUY LIMIT, SELL LIMIT, BUY STOP, SELL STOP]
+        volume:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+        entry_price:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+        stop_loss:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+        take_profit:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+        signal_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        expires_at:
+          type: string
+          format: date-time
+    PendingOrderReceipt:
+      type: object
+      required: [status, ticket, state, order_type, price, expires_at, existing]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+        ticket:
+          type: integer
+          format: int64
+        state:
+          type: string
+          enum: [pending, executed]
+        order_type:
+          type: string
+          enum: [BUY LIMIT, SELL LIMIT, BUY STOP, SELL STOP]
+        price:
+          type: number
+        expires_at:
+          type: string
+          format: date-time
+        existing:
+          type: boolean
+    ApiError:
+      type: object
+      properties:
+        detail:
+          type: string
+    HttpValidationError:
+      type: object
+      properties:
+        detail:
+          type: array
+          items:
+            type: object
+            properties:
+              loc:
+                type: array
+                items:
+                  oneOf:
+                    - type: string
+                    - type: integer
+              msg:
+                type: string
+              type:
+                type: string

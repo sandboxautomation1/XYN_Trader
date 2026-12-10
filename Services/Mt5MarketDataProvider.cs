@@ -131,7 +131,8 @@ public sealed class Mt5MarketDataProvider
                 ModelVersion: "No AI model configured",
                 Candles: candles,
                 Bid: tick.Bid > 0m ? tick.Bid : null,
-                Ask: tick.Ask > 0m ? tick.Ask : null);
+                Ask: tick.Ask > 0m ? tick.Ask : null,
+                TickSize: tick.TickSize > 0m ? tick.TickSize : null);
 
             return new MarketDataResult(
                 MarketConnectionStatus.Connected,
@@ -182,6 +183,7 @@ public sealed class Mt5MarketDataProvider
             var bid = ReadDecimal(root, "bid") ?? 0m;
             var ask = ReadDecimal(root, "ask") ?? 0m;
             var last = ReadDecimal(root, "last") ?? 0m;
+            var tickSize = ReadDecimal(root, "tick_size") ?? 0m;
             var seconds = ReadInt64(root, "time") ?? 0L;
             var milliseconds = ReadInt64(root, "time_msc") ?? 0L;
             if (seconds <= 0 && milliseconds <= 0)
@@ -198,7 +200,7 @@ public sealed class Mt5MarketDataProvider
             var updatedAtUtc = milliseconds > 0
                 ? DateTimeOffset.FromUnixTimeMilliseconds(milliseconds)
                 : DateTimeOffset.FromUnixTimeSeconds(seconds);
-            var tick = new MarketTick(price, bid, ask, updatedAtUtc);
+            var tick = new MarketTick(price, bid, ask, updatedAtUtc, tickSize);
             var freshness = GetFreshness(updatedAtUtc, DateTimeOffset.UtcNow);
             return MarketTickResult.Success(
                 tick,
@@ -417,6 +419,86 @@ public sealed class Mt5MarketDataProvider
             return new MarketOrderResult(false, null, "MT5 bridge върна невалиден отговор за поръчката.");
         }
     }
+
+    public async Task<PendingOrderResult> PlacePendingOrderAsync(
+        string symbol,
+        string orderType,
+        decimal volume,
+        decimal entryPrice,
+        decimal stopLoss,
+        decimal takeProfit,
+        string signalId,
+        DateTimeOffset expiresAt,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(symbol) ||
+            orderType is not ("BUY LIMIT" or "SELL LIMIT" or "BUY STOP" or "SELL STOP") ||
+            volume <= 0m || entryPrice <= 0m || stopLoss <= 0m || takeProfit <= 0m ||
+            string.IsNullOrWhiteSpace(signalId) || expiresAt <= DateTimeOffset.UtcNow)
+        {
+            return new PendingOrderResult(false, null, "", null, null, false, "Невалидни параметри за чакаща поръчка.");
+        }
+
+        var request = new PendingOrderRequest(
+            symbol.Trim(),
+            orderType,
+            volume,
+            entryPrice,
+            stopLoss,
+            takeProfit,
+            signalId.Trim()[..Math.Min(signalId.Trim().Length, 128)],
+            expiresAt.ToUniversalTime());
+
+        try
+        {
+            using var response = await _httpClient.PostAsJsonAsync("pending-order", request, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                var detail = await ReadErrorDetailAsync(response, cancellationToken);
+                return new PendingOrderResult(
+                    false,
+                    null,
+                    "",
+                    null,
+                    null,
+                    false,
+                    detail ?? $"MT5 bridge върна HTTP {(int)response.StatusCode} при запис на чакащата заявка.");
+            }
+
+            var receipt = await response.Content.ReadFromJsonAsync<PendingOrderReceipt>(
+                cancellationToken: cancellationToken);
+            if (receipt is null || receipt.Ticket <= 0)
+            {
+                return new PendingOrderResult(false, null, "", null, null, false,
+                    "MT5 bridge не върна номер на записаната чакаща заявка.");
+            }
+
+            var message = receipt.State == "executed"
+                ? $"Заявката достигна входа и MT5 я изпълни веднага. Билет № {receipt.Ticket}, цена {FormatOrderPrice(receipt.Price)}."
+                : receipt.Existing
+                    ? $"Чакащата заявка вече е записана в MT5. Билет № {receipt.Ticket}, {receipt.OrderType} @ {FormatOrderPrice(receipt.Price)}."
+                    : $"Чакащата заявка е записана в MT5. Билет № {receipt.Ticket}, {receipt.OrderType} @ {FormatOrderPrice(receipt.Price)}.";
+            return new PendingOrderResult(true, receipt.Ticket, receipt.State, receipt.Price, receipt.ExpiresAt, receipt.Existing, message);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return new PendingOrderResult(false, null, "", null, null, false,
+                "Изтече времето за запис на чакащата заявка към MT5 bridge. При повторен опит bridge-ът ще провери за дублиране.");
+        }
+        catch (HttpRequestException)
+        {
+            return new PendingOrderResult(false, null, "", null, null, false,
+                "MT5 bridge не е достъпен; чакащата заявка не е потвърдена.");
+        }
+        catch (JsonException)
+        {
+            return new PendingOrderResult(false, null, "", null, null, false,
+                "MT5 bridge върна невалиден отговор за чакащата заявка.");
+        }
+    }
+
+    private static string FormatOrderPrice(decimal price) =>
+        price.ToString("0.################", CultureInfo.InvariantCulture);
 
     public Task<PositionActionResult> ModifyPositionStopLossAsync(
         long ticket,

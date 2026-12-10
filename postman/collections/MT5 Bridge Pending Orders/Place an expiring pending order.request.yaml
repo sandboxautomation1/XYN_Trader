@@ -1,0 +1,23 @@
+$kind: http-request
+description: Records a pending order in the connected MetaTrader 5 terminal. Repeating a request with the same symbol and signal_id returns the existing active order instead of placing a duplicate. The bridge never converts the request into a market order.
+url: "{{baseUrl}}/pending-order"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "symbol": "XAUUSD",
+      "order_type": "BUY LIMIT",
+      "volume": 0.1,
+      "entry_price": 2650,
+      "stop_loss": 2640,
+      "take_profit": 2670,
+      "signal_id": "xau-h1-20261210-001",
+      "expires_at": "2026-12-10T18:00:00Z"
+    }
+settings: {}
+examples: ./.resources/Place an expiring pending order.resources/examples
+order: 2000

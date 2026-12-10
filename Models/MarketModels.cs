@@ -14,7 +14,8 @@ public sealed record MarketTick(
     decimal Price,
     decimal Bid,
     decimal Ask,
-    DateTimeOffset UpdatedAtUtc);
+    DateTimeOffset UpdatedAtUtc,
+    decimal TickSize = 0m);
 
 public sealed record MarketSnapshot(
     string Symbol,
@@ -27,7 +28,8 @@ public sealed record MarketSnapshot(
     string ModelVersion,
     IReadOnlyList<Candle> Candles,
     decimal? Bid = null,
-    decimal? Ask = null);
+    decimal? Ask = null,
+    decimal? TickSize = null);
 
 public sealed record SignalRecord(
     string Id,

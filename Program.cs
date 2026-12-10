@@ -425,15 +425,37 @@ app.MapGet("/api/backtesting", async (
     string? horizon,
     string? start,
     string? end,
+    decimal? spreadPrice,
+    decimal? commissionR,
+    decimal? slippagePricePerSide,
     CancellationToken cancellationToken) =>
 {
+    var suppliedCostCount = new[] { spreadPrice, commissionR, slippagePricePerSide }.Count(value => value.HasValue);
+    if (suppliedCostCount is > 0 and < 3 ||
+        spreadPrice.GetValueOrDefault() < 0 || commissionR.GetValueOrDefault() < 0 ||
+        slippagePricePerSide.GetValueOrDefault() < 0)
+    {
+        return Results.BadRequest(new
+        {
+            error = "Задай едновременно неотрицателни spread, commission R и slippage на страна.",
+            traceId = context.TraceIdentifier
+        });
+    }
+
     var selectedHorizon = horizon?.ToLowerInvariant() switch
     {
         "1h" or "24h" or "48h" => horizon!.ToLowerInvariant(),
         null or "" => "48h",
         _ => horizon!.ToLowerInvariant()
     };
-    var result = await learningClient.GetBacktestAsync(selectedHorizon, start, end, cancellationToken);
+    var result = await learningClient.GetBacktestAsync(
+        selectedHorizon,
+        start,
+        end,
+        spreadPrice,
+        commissionR,
+        slippagePricePerSide,
+        cancellationToken);
     var envelope = ApiEnvelope<BacktestResultResponse>.Create(result, context.TraceIdentifier);
     return result.Available
         ? Results.Ok(envelope)

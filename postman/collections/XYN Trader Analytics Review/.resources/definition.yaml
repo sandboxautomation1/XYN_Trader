@@ -1,0 +1,4 @@
+$kind: collection
+description: Probability calibration and after-cost backtest reports exposed by XYN Trader.
+variables:
+  baseUrl: http://localhost:5000

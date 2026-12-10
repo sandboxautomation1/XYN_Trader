@@ -1,0 +1,73 @@
+@if (Diagram is { } diagram)
+{
+    <section class="calibration-review" aria-label="Reliability diagram за holdout данните">
+        <div class="calibration-review-heading">
+            <strong>Калибрация · reliability diagram</strong>
+            <span>Holdout · @diagram.Raw.Sum(bin => bin.SampleCount) прогнози</span>
+        </div>
+        <svg class="calibration-chart" viewBox="0 0 200 200" role="img" aria-label="Средна прогнозирана вероятност спрямо наблюдавания дял положителни резултати">
+            <line class="calibration-grid" x1="25" y1="175" x2="175" y2="25" />
+            <line class="calibration-axis" x1="25" y1="175" x2="175" y2="175" />
+            <line class="calibration-axis" x1="25" y1="175" x2="25" y2="25" />
+            <polyline class="calibration-series calibration-series-raw" points="@Points(diagram.Raw)" />
+            <polyline class="calibration-series calibration-series-calibrated" points="@Points(diagram.Calibrated)" />
+            @foreach (var bin in diagram.Raw.Where(HasPoint))
+            {
+                <circle class="calibration-point calibration-point-raw" cx="@SvgNumber(X(bin))" cy="@SvgNumber(Y(bin))" r="@SvgNumber(Radius(bin, diagram.Raw))" tabindex="0">
+                    <title>Сурова прогноза @Percent(bin.MeanPredictedProbability) · резултат @Percent(bin.ObservedPositiveRate) · n=@bin.SampleCount</title>
+                </circle>
+            }
+            @foreach (var bin in diagram.Calibrated.Where(HasPoint))
+            {
+                <circle class="calibration-point calibration-point-calibrated" cx="@SvgNumber(X(bin))" cy="@SvgNumber(Y(bin))" r="@SvgNumber(Radius(bin, diagram.Calibrated))" tabindex="0">
+                    <title>Калибрирана прогноза @Percent(bin.MeanPredictedProbability) · резултат @Percent(bin.ObservedPositiveRate) · n=@bin.SampleCount</title>
+                </circle>
+            }
+            <text class="calibration-tick" x="22" y="190">0%</text>
+            <text class="calibration-tick" x="160" y="190">100%</text>
+            <text class="calibration-tick" x="1" y="29">100%</text>
+            <text class="calibration-axis-label calibration-axis-label-y" x="9" y="100">реален дял</text>
+            <text class="calibration-axis-label" x="94" y="199">прогноза</text>
+        </svg>
+        <div class="calibration-legend">
+            <span><i class="calibration-legend-ideal"></i>Идеална калибрация</span>
+            <span><i class="calibration-legend-raw"></i>Сурова</span>
+            <span><i class="calibration-legend-calibrated"></i>Калибрирана</span>
+        </div>
+        <div class="calibration-bin-list">
+            @foreach (var bin in diagram.Calibrated.Where(HasPoint))
+            {
+                <span>@Percent(bin.MeanPredictedProbability) прогноза → @Percent(bin.ObservedPositiveRate) резултат · n=@bin.SampleCount</span>
+            }
+        </div>
+        <p class="calibration-interpretation">Прогноза около 70% трябва да се сбъдва приблизително в 70% от случаите. Точките близо до диагонала са по-добре калибрирани.</p>
+    </section>
+}
+else
+{
+    <div class="calibration-review-missing">За този отчет няма запазени holdout бинове; ще се покажат след следващото обучение.</div>
+}
+
+@code {
+    [Parameter] public ReliabilityDiagram? Diagram { get; set; }
+
+    private static bool HasPoint(ReliabilityBin bin) =>
+        bin.MeanPredictedProbability is not null && bin.ObservedPositiveRate is not null;
+
+    private static string Points(IReadOnlyList<ReliabilityBin> bins) =>
+        string.Join(" ", bins.Where(HasPoint).Select(bin => $"{SvgNumber(X(bin))},{SvgNumber(Y(bin))}"));
+
+    private static string SvgNumber(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+
+    private static double X(ReliabilityBin bin) => 25 + 150 * bin.MeanPredictedProbability!.Value;
+
+    private static double Y(ReliabilityBin bin) => 175 - 150 * bin.ObservedPositiveRate!.Value;
+
+    private static double Radius(ReliabilityBin bin, IReadOnlyList<ReliabilityBin> bins)
+    {
+        var maximum = bins.Count == 0 ? 0 : bins.Max(item => item.SampleCount);
+        return maximum == 0 ? 3 : 3 + 3 * Math.Sqrt((double)bin.SampleCount / maximum);
+    }
+
+    private static string Percent(double? value) => value is null ? "—" : value.Value.ToString("P0", CultureInfo.InvariantCulture);
+}

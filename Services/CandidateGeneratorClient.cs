@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -291,6 +292,9 @@ public sealed class CandidateGeneratorClient(HttpClient httpClient)
         string horizon,
         string? start = null,
         string? end = null,
+        decimal? spreadPrice = null,
+        decimal? commissionR = null,
+        decimal? slippagePricePerSide = null,
         CancellationToken cancellationToken = default)
     {
         var query = $"?horizon={Uri.EscapeDataString(horizon)}";
@@ -298,6 +302,12 @@ public sealed class CandidateGeneratorClient(HttpClient httpClient)
             query += $"&start={Uri.EscapeDataString(start)}";
         if (!string.IsNullOrWhiteSpace(end))
             query += $"&end={Uri.EscapeDataString(end)}";
+        if (spreadPrice is { } spread)
+            query += $"&spread_price={spread.ToString(CultureInfo.InvariantCulture)}";
+        if (commissionR is { } commission)
+            query += $"&commission_r={commission.ToString(CultureInfo.InvariantCulture)}";
+        if (slippagePricePerSide is { } slippage)
+            query += $"&slippage_price_per_side={slippage.ToString(CultureInfo.InvariantCulture)}";
 
         try
         {

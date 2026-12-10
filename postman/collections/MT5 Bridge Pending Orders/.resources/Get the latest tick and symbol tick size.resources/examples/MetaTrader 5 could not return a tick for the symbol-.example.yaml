@@ -1,0 +1,27 @@
+$kind: http-example
+name: MetaTrader 5 could not return a tick for the symbol.
+request:
+  url: "{{baseUrl}}/tick/:symbol"
+  method: GET
+  headers:
+    Accept: application/json
+  pathVariables:
+    - key: symbol
+      value: string
+      disabled: false
+      description: "(Required) "
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 500
+  statusText: Internal Server Error
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "detail": "string"
+      }
+order: 2000

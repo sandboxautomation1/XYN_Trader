@@ -160,7 +160,7 @@
         <div class="metric-label">XAUUSD / USD <span>METATRADER 5</span></div>
         @if (liveMarket is not null)
         {
-            <div class="price-line"><strong>@liveMarket.Price.ToString("N2")</strong><b class="@(liveMarket.ChangePercent >= 0 ? "positive" : "negative")">@(liveMarket.ChangePercent >= 0 ? "↗ +" : "↘ ")@liveMarket.ChangePercent.ToString("0.00")%</b></div>
+            <div class="price-line"><strong>@FormatMarketPrice(liveMarket.Price, liveMarket.TickSize)</strong><b class="@(liveMarket.ChangePercent >= 0 ? "positive" : "negative")">@(liveMarket.ChangePercent >= 0 ? "↗ +" : "↘ ")@liveMarket.ChangePercent.ToString("0.00")%</b></div>
             <div class="metric-foot"><span>Цена към UTC @liveMarket.UpdatedAtUtc.ToString("HH:mm")</span><span>@FreshnessLabel</span></div>
         }
         else
@@ -336,7 +336,7 @@
 <section class="dashboard-grid">
     <article class="panel chart-panel">
         <div class="panel-header">
-            <div><div class="panel-kicker">@(liveMarket is null ? "MT5 ГРАФИКА · НЕДОСТЪПНА" : $"METATRADER 5 · {FreshnessLabel.ToUpperInvariant()}")</div><div class="chart-title"><strong>XAUUSD</strong>@if (liveMarket is not null) { <span>@liveMarket.Price.ToString("N2")</span> }</div></div>
+            <div><div class="panel-kicker">@(liveMarket is null ? "MT5 ГРАФИКА · НЕДОСТЪПНА" : $"METATRADER 5 · {FreshnessLabel.ToUpperInvariant()}")</div><div class="chart-title"><strong>XAUUSD</strong>@if (liveMarket is not null) { <span>@FormatMarketPrice(liveMarket.Price, liveMarket.TickSize)</span> }</div></div>
             <div class="timeframe-switch">
                 @foreach (var timeframe in Timeframes)
                 {
@@ -373,7 +373,7 @@
                     <path d="@EmaPath(chartCandles)" class="ema-line" />
                     <line x1="5" x2="663" y1="@Y(liveMarket.Price)" y2="@Y(liveMarket.Price)" class="price-dash" />
                     <rect x="666" y="@(Y(liveMarket.Price) - 9)" width="50" height="18" rx="3" class="price-tag-bg" />
-                    <ChartText X="669" Y="@(Y(liveMarket.Price) + 3)" CssClass="price-tag-text" Text="@(liveMarket.Price.ToString("N2"))" />
+                    <ChartText X="669" Y="@(Y(liveMarket.Price) + 3)" CssClass="price-tag-text" Text="@(FormatMarketPrice(liveMarket.Price, liveMarket.TickSize))" />
                     @foreach (var (label, index) in ChartLabels.Select((label, index) => (label, index)))
                     {
                         <ChartText X="@(5 + index * 108)" Y="246" CssClass="axis-label" Text="@label" />
@@ -385,14 +385,14 @@
     </article>
 
     <article class="panel latest-signals">
-        <div class="panel-header"><div><div class="panel-kicker">H1 SWING-ZONES · POLICY</div><h2>Сценарии</h2></div><a href="/signals">Всички →</a></div>
+        <div class="panel-header"><div><div class="panel-kicker">H1 SWING-ZONES · POLICY</div><h2>Сигнали</h2></div><a href="/signals">Всички →</a></div>
         @foreach (var signal in signals)
         {
             <a class="signal-row" href="/signals">
                 <span class="direction-mark @(signal.Direction == "BUY BELOW" ? "buy" : "sell")">@(signal.Direction == "BUY BELOW" ? "↘" : "↗")</span>
                 <span class="signal-copy"><strong>@(signal.EntryOrderType ?? (signal.Direction == "BUY BELOW" ? "BUY LIMIT" : "SELL LIMIT")) <small class="status @signal.Status.ToLowerInvariant()">@signal.Status</small></strong><span>@signal.SignalId · @signal.Timeframe · @signal.HorizonHours h</span></span>
                 <span class="signal-prob">
-                    <strong>@((signal.EntryPrice ?? (signal.EntryLow + signal.EntryHigh) / 2m).ToString("N2"))</strong>
+                    <strong>@FormatMarketPrice(signal.EntryPrice ?? (signal.EntryLow + signal.EntryHigh) / 2m, LiveMarket?.Snapshot?.TickSize ?? LatestTick?.TickSize)</strong>
                     <small>цена входа · зона @signal.EntryLow.ToString("N2")–@signal.EntryHigh.ToString("N2")</small>
                     @if (signal.ModelProbabilityPositiveOutcome is { } modelProbability)
                     {
@@ -1204,6 +1204,21 @@
 
     private static string FormatPrice(decimal price, int digits) =>
         price.ToString($"N{Math.Clamp(digits, 0, 8)}", CultureInfo.CurrentCulture);
+
+    private static string FormatMarketPrice(decimal price, decimal? tickSize) =>
+        FormatPrice(price, Math.Max(2, GetTickPrecision(tickSize ?? 0m)));
+
+    private static int GetTickPrecision(decimal tickSize)
+    {
+        var precision = 0;
+        while (tickSize > 0m && precision < 8 && tickSize != decimal.Truncate(tickSize))
+        {
+            tickSize *= 10m;
+            precision++;
+        }
+
+        return precision;
+    }
 
     private static string FormatMoney(decimal amount, string? currency) =>
         string.IsNullOrWhiteSpace(currency) ? amount.ToString("N2", CultureInfo.CurrentCulture) :

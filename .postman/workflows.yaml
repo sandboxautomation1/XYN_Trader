@@ -1,0 +1,6 @@
+workflows:
+  syncSpecToCollection:
+    - spec: ../postman/specs/mt5-bridge-pending-order.yaml
+      collection: ../postman/collections/MT5 Bridge Pending Orders
+    - spec: ../postman/specs/analytics-review.yaml
+      collection: ../postman/collections/XYN Trader Analytics Review

@@ -1,0 +1,29 @@
+$kind: http-example
+name: Historical data or the backtesting engine is unavailable.
+request:
+  url: "{{baseUrl}}/api/backtesting?horizon=48h&start=1963-01-07T07:27:38.508Z&end=1963-01-07T07:27:38.508Z&spread_price=4792.6251869648695&commission_r=4792.6251869648695&slippage_price_per_side=4792.6251869648695"
+  method: GET
+  headers:
+    Accept: application/json
+  queryParams:
+    horizon: 48h
+    start: 1963-01-07T07:27:38.508Z
+    end: 1963-01-07T07:27:38.508Z
+    spread_price: "4792.6251869648695"
+    commission_r: "4792.6251869648695"
+    slippage_price_per_side: "4792.6251869648695"
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 503
+  statusText: Service Unavailable
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "error": "string"
+      }
+order: 3000

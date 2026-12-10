@@ -8,7 +8,10 @@ public sealed record BacktestTrade(
     string Status,
     double EntryPrice,
     double ExitPrice,
-    double ResultR);
+    double ResultR,
+    double? GrossResultR = null,
+    double? NetResultR = null,
+    double? TradingCostsR = null);
 
 public sealed record BacktestResult(
     string Symbol,
@@ -25,7 +28,7 @@ public sealed record BacktestResult(
     int UnmaturedCount,
     int SkippedOverlapCount,
     double? WinRatePercent,
-    double NetR,
+    double? NetR,
     double? ExpectancyR,
     double? ProfitFactor,
     double MaxDrawdownPercent,
@@ -33,7 +36,27 @@ public sealed record BacktestResult(
     double EquityEnd,
     double RiskPerTradePercent,
     BacktestExecutionAssumptions ExecutionAssumptions,
-    IReadOnlyList<BacktestTrade> Trades);
+    IReadOnlyList<BacktestTrade> Trades,
+    double GrossR = 0,
+    double? GrossWinRatePercent = null,
+    double? GrossExpectancyR = null,
+    double? GrossProfitFactor = null,
+    double? GrossMaxDrawdownPercent = null,
+    double? GrossEquityStart = null,
+    double? GrossEquityEnd = null,
+    int? NetTradeCount = null,
+    double? NetWinRatePercent = null,
+    double? NetExpectancyR = null,
+    double? NetProfitFactor = null,
+    double? NetMaxDrawdownPercent = null,
+    double? NetEquityEnd = null,
+    double? TotalTradingCostsR = null,
+    BacktestCostAssumptions? CostAssumptions = null);
+
+public sealed record BacktestCostAssumptions(
+    double? SpreadPrice,
+    double? CommissionR,
+    double? SlippagePricePerSide);
 
 public sealed record BacktestExecutionAssumptions(
     string Entry,
