@@ -1,0 +1,344 @@
+@page "/setup-check"
+@rendermode InteractiveServer
+@implements IAsyncDisposable
+@inject SetupCheckService SetupChecks
+@inject IJSRuntime JS
+
+<PageTitle>Setup проверки — XYN Trader</PageTitle>
+
+<div class="page-heading setup-heading">
+    <div>
+        <div class="eyebrow"><span></span> XAUUSD · PRICE ACTION / MT5</div>
+        <h1>Setup проверки<span>.</span></h1>
+        <p>Проверка на структура, формации, ключови нива, затваряне на свещ и риск.</p>
+    </div>
+    <div class="setup-controls">
+        <div class="setup-timeframes" aria-label="Времева рамка на формацията">
+            @foreach (var timeframe in Timeframes)
+            {
+                <button class="@(SelectedTimeframe == timeframe ? "selected" : string.Empty)"
+                        @onclick="() => SelectTimeframeAsync(timeframe)"
+                        disabled="@IsRefreshing"
+                        aria-pressed="@(SelectedTimeframe == timeframe)">@timeframe</button>
+            }
+        </div>
+        <button class="refresh-button" @onclick="RefreshNowAsync" disabled="@IsRefreshing">
+            @(IsRefreshing ? "Проверявам…" : "Обнови проверките")
+        </button>
+    </div>
+</div>
+
+@if (Report is null)
+{
+    <section class="panel setup-loading" role="status">
+        <i class="dot amber"></i>
+        <div><strong>@(IsRefreshing ? "Зареждам пазарните данни…" : "Проверката още не е стартирала")</strong><span>@(LoadError ?? "Свързване с MT5, икономическия календар и макроданните.")</span></div>
+    </section>
+}
+else
+{
+    <section class="setup-decision @DecisionTone" role="status" aria-live="polite">
+        <div class="setup-decision-mark">@(Report.IsTradeReady ? "✓" : Report.Decision == "ПРОПУСНИ СДЕЛКАТА" ? "!" : "…")</div>
+        <div class="setup-decision-copy">
+            <span class="panel-kicker">ОБОБЩЕНА ПРОВЕРКА · @Report.Timeframe</span>
+            <h2>@Report.Decision</h2>
+            <p>@Report.DecisionReason</p>
+        </div>
+        <div class="setup-decision-meta">
+            <span>Цена<strong>@FormatPrice(Report.CurrentPrice)</strong></span>
+            <span>Затворени свещи<strong>@Report.ClosedCandleCount · @Report.Timeframe</strong></span>
+            <span>Обновено<strong>@FormatUtc(Report.GeneratedAtUtc)</strong></span>
+        </div>
+    </section>
+    @if (!string.IsNullOrWhiteSpace(LoadError))
+    {
+        <div class="setup-load-error" role="alert">@LoadError</div>
+    }
+
+    <section class="panel setup-chart-panel">
+        <div class="setup-chart-heading">
+            <div><div class="panel-kicker">ЦЕНОВО ДЕЙСТВИЕ · @Report.Symbol</div><h2>Графика с формации и нива</h2></div>
+            <span class="setup-source-chip"><i class="dot @(Report.Freshness == "АКТУАЛНИ" ? "green" : "amber")"></i>@Report.DataSource · @Report.Freshness</span>
+        </div>
+        @if (Report.Candles.Count > 0)
+        {
+            <div id="setup-candle-chart" class="setup-candle-chart" aria-label="Свещна графика с означени формации, ключови нива, стоп и цел"></div>
+            <div class="setup-chart-legend">
+                <span><i class="legend-dot support"></i> Подкрепа</span>
+                <span><i class="legend-dot resistance"></i> Съпротива / neckline</span>
+                <span><i class="legend-dot psychological"></i> Психологическо ниво</span>
+                <span><i class="legend-dot risk"></i> SL / TP</span>
+                <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView Lightweight Charts™ · Copyright © 2025 TradingView, Inc.</a>
+            </div>
+        }
+        else
+        {
+            <div class="setup-chart-empty"><strong>Няма достатъчно свещи за чарт</strong><span>@Report.DecisionReason</span></div>
+        }
+    </section>
+
+    <section class="setup-trend-grid" aria-label="Тренд на по-високите графики">
+        <article class="panel setup-trend-card @TrendTone(Report.H4Trend.Direction)">
+            <span class="panel-kicker">ПО-ВИСОКА ГРАФИКА</span><strong class="setup-trend-timeframe">H4 <span>@TrendLabel(Report.H4Trend.Direction)</span></strong>
+            <p>@Report.H4Trend.Summary</p><small>@Report.H4Trend.ConfirmedHighCount потвърдени върха · @Report.H4Trend.ConfirmedLowCount потвърдени дъна</small>
+        </article>
+        <article class="panel setup-trend-card @TrendTone(Report.D1Trend.Direction)">
+            <span class="panel-kicker">ПО-ВИСОКА ГРАФИКА</span><strong class="setup-trend-timeframe">D1 <span>@TrendLabel(Report.D1Trend.Direction)</span></strong>
+            <p>@Report.D1Trend.Summary</p><small>@Report.D1Trend.ConfirmedHighCount потвърдени върха · @Report.D1Trend.ConfirmedLowCount потвърдени дъна</small>
+        </article>
+    </section>
+
+    <section class="panel setup-check-panel">
+        <div class="setup-section-title"><div><div class="panel-kicker">ПРАВИЛАТА ЗА ВХОД</div><h2>Шест проверки</h2></div><span>Автоматично преизчисление на 60 секунди</span></div>
+        <div class="setup-check-grid">
+            @foreach (var check in Report.Checks)
+            {
+                <article class="setup-check-card @CheckTone(check.Status)">
+                    <div class="setup-check-card-top"><strong>@check.Name</strong><span>@check.Status</span></div>
+                    <p>@check.Detail</p>
+                </article>
+            }
+        </div>
+    </section>
+
+    <div class="setup-detail-grid">
+        <section class="panel setup-pattern-panel">
+            <div class="setup-section-title"><div><div class="panel-kicker">PRICE ACTION · @Report.Timeframe</div><h2>Разпознати формации</h2></div><span>@Report.Patterns.Count</span></div>
+            @if (Report.Patterns.Count == 0)
+            {
+                <div class="setup-empty-note"><strong>Няма ясна формация</strong><span>Когато фигурата не е достатъчно ясна или свещта не е затворила за потвърждение, правилото е да се изчака.</span></div>
+            }
+            else
+            {
+                <div class="setup-pattern-list">
+                    @foreach (var pattern in Report.Patterns)
+                    {
+                        <article class="setup-pattern-row @PatternTone(pattern.Status)">
+                            <span class="setup-pattern-status">@(pattern.Status == "ПОТВЪРДЕНА" ? "✓" : pattern.Status == "НЕВАЛИДНА" ? "×" : "…")</span>
+                            <div><strong>@pattern.Name</strong><p>@pattern.Summary</p><small>@FormatUtc(pattern.SignalUtc) · @(pattern.Direction is "BUY" or "SELL" ? pattern.Direction : "без посока")@(pattern.RetestConfirmed ? " · RETEST" : string.Empty)</small></div>
+                            @if (pattern.BoundaryPrice is not null)
+                            {
+                                <b>@FormatPrice(pattern.BoundaryPrice)</b>
+                            }
+                        </article>
+                    }
+                </div>
+            }
+        </section>
+
+        <aside class="setup-side-stack">
+            <section class="panel setup-context-panel">
+                <div class="panel-kicker">КОНТЕКСТ · МАКРО И НОВИНИ</div>
+                <h2 class="@MacroTone(Report.Context.MacroTone)">@Report.Context.MacroTone</h2>
+                <p>@Report.Context.MomentumSummary</p>
+                <p>@Report.Context.MacroSummary</p>
+                <div class="setup-context-row"><span>Календар</span><strong class="@(Report.Context.ImportantEventSoon || !Report.Context.CalendarAvailable ? "negative" : "positive")">@Report.Context.CalendarSummary</strong></div>
+                <div class="setup-context-row"><span>Новини</span><strong class="@(Report.Context.NewsRiskScore >= 70 ? "negative" : string.Empty)">@Report.Context.NewsRisk · @Report.Context.NewsRiskScore / 100</strong></div>
+                <small>@Report.Context.NewsSummary</small>
+            </section>
+
+            <section class="panel setup-risk-panel">
+                <div class="panel-kicker">ПЛАН И РИСК · @Report.Risk.Direction</div>
+                <div class="setup-risk-levels">
+                    <div><span>ВХОД</span><strong>@FormatPrice(Report.Risk.Entry)</strong></div>
+                    <div><span>STOP LOSS</span><strong class="negative">@FormatPrice(Report.Risk.StopLoss)</strong></div>
+                    <div><span>TAKE PROFIT</span><strong class="positive">@FormatPrice(Report.Risk.TakeProfit)</strong></div>
+                    <div><span>R:R</span><strong>@(Report.Risk.RewardRisk?.ToString("0.##", CultureInfo.InvariantCulture) is { } rr ? $"1:{rr}" : "—")</strong></div>
+                </div>
+                <p>@Report.Risk.Summary</p>
+                <small>Планиран риск: @Report.Risk.RiskPercent.ToString("0.##", CultureInfo.InvariantCulture)% · нивата са аналитични; не се изпраща поръчка.</small>
+            </section>
+        </aside>
+    </div>
+
+    <section class="panel setup-level-panel">
+        <div class="setup-section-title"><div><div class="panel-kicker">ДНЕВНИ · SWING · ПСИХОЛОГИЧЕСКИ</div><h2>Ключови нива</h2></div><span>Изведени от затворени MT5 свещи</span></div>
+        @if (Report.Levels.Count == 0)
+        {
+            <div class="setup-empty-note"><span>Няма потвърдени нива за избраната времева рамка.</span></div>
+        }
+        else
+        {
+            <div class="setup-level-list">
+                @foreach (var level in Report.Levels)
+                {
+                    <span class="setup-level-chip @level.Kind @(level.IsNear ? "near" : string.Empty)"><i></i>@level.Name <strong>@FormatPrice(level.Price)</strong></span>
+                }
+            </div>
+        }
+    </section>
+
+    <div class="setup-rule-note"><strong>Практично правило</strong><span>Ако няма ясна формация, затворена свещ за потвърждение, актуален макроконтекст или предстои важна новина — пропусни setup-а. Тествай правилата върху исторически данни и демо сметка; формациите не гарантират резултат.</span></div>
+}
+
+@code {
+    private static readonly string[] Timeframes = ["M15", "H1", "H4", "D1"];
+    private static readonly TimeSpan RefreshInterval = TimeSpan.FromMinutes(1);
+    private readonly CancellationTokenSource _lifetime = new();
+    private readonly SemaphoreSlim _refreshGate = new(1, 1);
+    private bool _chartNeedsRender;
+
+    private string SelectedTimeframe { get; set; } = "H1";
+    private SetupCheckReport? Report { get; set; }
+    private bool IsRefreshing { get; set; }
+    private string? LoadError { get; set; }
+
+    private string DecisionTone => Report?.IsTradeReady == true
+        ? "ready"
+        : Report?.Decision == "ПРОПУСНИ СДЕЛКАТА" ? "blocked" : "waiting";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await RefreshAsync(_lifetime.Token);
+        _ = PollAsync(_lifetime.Token);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_chartNeedsRender || Report is null || Report.Candles.Count == 0)
+            return;
+        try
+        {
+            await JS.InvokeVoidAsync("setupCheckChart.render", "setup-candle-chart", Report);
+            _chartNeedsRender = false;
+        }
+        catch (JSException exception)
+        {
+            _chartNeedsRender = false;
+            LoadError = $"TradingView чарт не можа да се зареди: {exception.Message}";
+            StateHasChanged();
+        }
+    }
+
+    private Task RefreshNowAsync() => RefreshAsync(_lifetime.Token);
+
+    private async Task SelectTimeframeAsync(string timeframe)
+    {
+        if (!Timeframes.Contains(timeframe, StringComparer.OrdinalIgnoreCase) || timeframe == SelectedTimeframe)
+            return;
+        SelectedTimeframe = timeframe;
+        await RefreshAsync(_lifetime.Token);
+    }
+
+    private async Task RefreshAsync(CancellationToken cancellationToken)
+    {
+        bool entered;
+        try
+        {
+            entered = await _refreshGate.WaitAsync(0, cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return;
+        }
+        if (!entered)
+            return;
+
+        await InvokeAsync(() =>
+        {
+            IsRefreshing = true;
+            StateHasChanged();
+        });
+        try
+        {
+            var report = await SetupChecks.AnalyzeAsync(SelectedTimeframe, cancellationToken);
+            await InvokeAsync(() =>
+            {
+                Report = report;
+                LoadError = null;
+                _chartNeedsRender = report.Candles.Count > 0;
+                StateHasChanged();
+            });
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            await InvokeAsync(() =>
+            {
+                LoadError = $"{exception.Message} Провери MT5 bridge, FRED ключа и връзката с календарните източници.";
+                StateHasChanged();
+            });
+        }
+        finally
+        {
+            _refreshGate.Release();
+            if (!_lifetime.IsCancellationRequested)
+            {
+                await InvokeAsync(() =>
+                {
+                    IsRefreshing = false;
+                    StateHasChanged();
+                });
+            }
+        }
+    }
+
+    private async Task PollAsync(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(RefreshInterval);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+                await RefreshAsync(cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+    }
+
+    private static string CheckTone(string status) => status switch
+    {
+        "RETEST" or "ЗАТВАРЯНЕ" => "confirmed",
+        "РИСК" => "negative",
+        _ => status.StartsWith("ПОТВЪРДЕН", StringComparison.OrdinalIgnoreCase) ? "confirmed" : "pending"
+    };
+
+    private static string PatternTone(string status) => status switch
+    {
+        "ПОТВЪРДЕНА" => "confirmed",
+        "НЕВАЛИДНА" => "invalid",
+        _ => "pending"
+    };
+
+    private static string TrendTone(string direction) => direction switch
+    {
+        "UP" => "up",
+        "DOWN" => "down",
+        _ => "neutral"
+    };
+
+    private static string TrendLabel(string direction) => direction switch
+    {
+        "UP" => "ВЪЗХОДЯЩ",
+        "DOWN" => "НИЗХОДЯЩ",
+        _ => "НЕУТРАЛЕН"
+    };
+
+    private static string MacroTone(string tone) => tone switch
+    {
+        "ПОДКРЕПЯЩ" => "positive",
+        "НАСРЕЩЕН" => "negative",
+        _ => string.Empty
+    };
+
+    private static string FormatPrice(decimal? value) =>
+        value?.ToString("#,##0.00", CultureInfo.GetCultureInfo("bg-BG")) ?? "—";
+
+    private static string FormatUtc(DateTimeOffset value) =>
+        value.ToUniversalTime().ToString("HH:mm 'UTC'", CultureInfo.InvariantCulture);
+
+    public async ValueTask DisposeAsync()
+    {
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+        try
+        {
+            await JS.InvokeVoidAsync("setupCheckChart.dispose");
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+}

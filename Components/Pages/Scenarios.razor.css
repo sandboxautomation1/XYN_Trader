@@ -141,6 +141,12 @@
     font-size: 9px;
 }
 
+.scenario-setup-note {
+    margin-top: -5px;
+    color: #a9bd84;
+    font: 8px/1.4 var(--mono);
+}
+
 .scenario-guidance {
     display: grid;
     gap: 8px;

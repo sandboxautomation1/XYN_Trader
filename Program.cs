@@ -21,6 +21,7 @@ builder.Services.AddSingleton<BearishTrendAnalysisService>();
 builder.Services.AddSingleton<BullishTrendAnalysisService>();
 builder.Services.AddSingleton<TechnicalDashboardService>();
 builder.Services.AddSingleton<TechnicalSignalService>();
+builder.Services.AddScoped<SetupCheckService>();
 builder.Services.AddSingleton<ScenarioAssessmentService>();
 builder.Services.AddScoped<PositionReviewService>();
 builder.Services.AddSingleton<PricePredictionService>();

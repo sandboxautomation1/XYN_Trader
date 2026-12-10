@@ -1209,6 +1209,10 @@ public sealed class ScenarioAssessmentService(
         string reason)
     {
         var guidance = GetGuidance(definition);
+        var setupDirection = signal is "BUY" or "SELL"
+            ? signal
+            : GetConditionalDirection(definition, context);
+        var levels = CalculateTradeLevels(context, setupDirection);
         return new ScenarioAssessmentResult(
             definition.Id,
             definition.Name,
@@ -1218,8 +1222,15 @@ public sealed class ScenarioAssessmentService(
             reason,
             context.Market.Price,
             context.Market.UpdatedAtUtc,
-            TraderAction: guidance.WaitingAction,
-            ExpectedOutcome: guidance.ExpectedOutcome);
+            levels?.Entry,
+            levels?.StopLoss,
+            levels?.TakeProfit,
+            ExpectedOutcome: guidance.ExpectedOutcome,
+            TraderAction: $"{guidance.WaitingAction} Условният план {setupDirection} използва актуалната котировка и затворените свещи от MT5; изчакай потвърждение преди вход.")
+        {
+            SetupDirection = levels is null ? null : setupDirection,
+            RiskReward = levels is null ? null : 2m
+        };
     }
 
     private static ScenarioAssessmentResult Confirmed(
@@ -1242,7 +1253,55 @@ public sealed class ScenarioAssessmentService(
             levels?.StopLoss,
             levels?.TakeProfit,
             ExpectedOutcome: GetGuidance(definition).ExpectedOutcome,
-            TraderAction: $"{GetGuidance(definition).ConfirmedAction} Активен е сигнал {signal}; използвай показаните вход, SL и TP след проверка на риска. Не преследвай цената, ако входът вече е пропуснат.");
+            TraderAction: $"{GetGuidance(definition).ConfirmedAction} Активен е сигнал {signal}; използвай показаните вход, SL и TP след проверка на риска. Не преследвай цената, ако входът вече е пропуснат.")
+        {
+            SetupDirection = levels is null ? null : signal,
+            RiskReward = levels is null ? null : 2m
+        };
+    }
+
+    private static string GetConditionalDirection(ScenarioDefinition definition, MarketContext context)
+    {
+        switch (definition.Id)
+        {
+            case "bull-trend-continuation":
+            case "m5-upside-retest":
+                return "BUY";
+            case "bear-trend-continuation":
+            case "m5-downside-retest":
+                return "SELL";
+            case "range-mean-reversion":
+                return context.Price >= context.Latest(context.Ema20) ? "SELL" : "BUY";
+            case "overextended-trend":
+            {
+                var distance = context.Price - context.Latest(context.Ema20);
+                var atr = context.Latest(context.Atr);
+                if (distance > atr * 1.5 && context.Latest(context.Rsi) >= 65)
+                    return "SELL";
+                if (distance < -atr * 1.5 && context.Latest(context.Rsi) <= 35)
+                    return "BUY";
+                break;
+            }
+        }
+
+        return GetTrendDirection(context);
+    }
+
+    private static string GetTrendDirection(MarketContext context)
+    {
+        var fast = context.Latest(context.Ema20);
+        var medium = context.Latest(context.Ema50);
+        var slow = context.Latest(context.Ema200);
+        if (context.Price >= slow && fast >= medium)
+            return "BUY";
+        if (context.Price < slow && fast < medium)
+            return "SELL";
+        if (fast >= medium)
+            return "BUY";
+        if (fast < medium)
+            return "SELL";
+
+        return context.Bars[^1].Close >= context.Bars[^2].Close ? "BUY" : "SELL";
     }
 
     private static ScenarioGuidance GetGuidance(ScenarioDefinition definition) =>

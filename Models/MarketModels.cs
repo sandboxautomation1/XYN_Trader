@@ -81,7 +81,11 @@ public sealed record ScenarioAssessmentResult(
     decimal? StopLoss = null,
     decimal? TakeProfit = null,
     string ExpectedOutcome = "",
-    string TraderAction = "");
+    string TraderAction = "")
+{
+    public string? SetupDirection { get; init; }
+    public decimal? RiskReward { get; init; }
+}
 
 public sealed record ScenarioAssessmentReport(
     DateTimeOffset GeneratedAtUtc,

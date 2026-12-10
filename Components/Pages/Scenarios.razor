@@ -98,9 +98,16 @@
                         <div><span>STOP LOSS</span><strong>@FormatPrice(scenario.StopLoss)</strong></div>
                         <div><span>TAKE PROFIT · 2R</span><strong>@FormatPrice(scenario.TakeProfit)</strong></div>
                     </div>
-                    @if (!scenario.Entry.HasValue)
+                    @if (scenario.SetupDirection is { } setupDirection && scenario.RiskReward is { } riskReward)
                     {
-                        <small class="scenario-no-levels">Нивата се изчисляват при потвърден BUY или SELL.</small>
+                        <small class="scenario-setup-note">
+                            @(scenario.Signal == "WAIT" ? $"Условен план {setupDirection}" : $"Потвърден план {setupDirection}")
+                            · R:R 1:@riskReward.ToString("0.##", CultureInfo.InvariantCulture) · MT5
+                        </small>
+                    }
+                    else if (!scenario.Entry.HasValue)
+                    {
+                        <small class="scenario-no-levels">Няма достатъчно актуални MT5 данни за изчисляване на вход, SL и TP.</small>
                     }
                     <div class="scenario-guidance">
                         <div>
@@ -123,7 +130,7 @@
     }
 
     <div class="analysis-foot scenarios-foot">
-        <span>Entry е Ask при BUY и Bid при SELL; SL е отвъд близкия swing с минимум 1.5 ATR, TP е 2R.</span>
+        <span>Entry е MT5 Ask при BUY и Bid при SELL; SL е отвъд близкия swing с минимум 1.5 ATR, TP е 2R. При WAIT планът е условен.</span>
         <span>Сигналите са аналитични; не изпращат брокерски поръчки.</span>
     </div>
 </section>
