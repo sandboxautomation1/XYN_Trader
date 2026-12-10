@@ -322,14 +322,11 @@
                             </button>
                         </div>
                     }
-                    else if (review.Advice.Kind == PositionAdviceKind.ConsiderClose)
-                    {
-                        <div class="position-actions">
-                            <button class="position-action-button close-position" @onclick="() => ClosePositionAsync(review)" disabled="@(ActionInProgressTicket is not null)">
-                                @(ActionInProgressTicket == position.Ticket ? "Проверка и изпълнение…" : "Потвърди затваряне")
-                            </button>
-                        </div>
-                    }
+                    <div class="position-actions">
+                        <button class="position-action-button close-position" @onclick="() => ClosePositionAsync(review)" disabled="@(ActionInProgressTicket is not null)">
+                            @(ActionInProgressTicket == position.Ticket ? "Затваряне…" : "Затвори позицията")
+                        </button>
+                    </div>
                 </article>
             }
         </div>
@@ -1171,7 +1168,7 @@
 
         await ExecutePositionActionAsync(
             review.Position.Ticket,
-            () => PositionReview.ClosePositionAfterReviewAsync(review.Position.Ticket, _lifetime.Token));
+            () => PositionReview.CloseOpenPositionAsync(review.Position.Ticket, _lifetime.Token));
     }
 
     private async Task<bool> ExecutePositionActionAsync(long ticket, Func<Task<PositionActionResult>> action)

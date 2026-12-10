@@ -211,7 +211,7 @@ public sealed class PositionReviewService(
             $"MT5 зададе ценовите нива на {position.Symbol}, позиция #{ticket}: SL {stopText}; TP {targetText}.");
     }
 
-    public async Task<PositionActionResult> ClosePositionAfterReviewAsync(
+    public async Task<PositionActionResult> CloseOpenPositionAsync(
         long ticket,
         CancellationToken cancellationToken = default)
     {
@@ -222,12 +222,6 @@ public sealed class PositionReviewService(
         var review = latest.Reviews.FirstOrDefault(item => item.Position.Ticket == ticket);
         if (review is null)
             return new PositionActionResult(false, "Позицията вече не е отворена.");
-        if (review.Advice.Kind != PositionAdviceKind.ConsiderClose)
-        {
-            return new PositionActionResult(
-                false,
-                "Последният анализ вече не дава силен сигнал срещу позицията. Обнови таблото.");
-        }
 
         return await marketProvider.ClosePositionAsync(ticket, cancellationToken);
     }
