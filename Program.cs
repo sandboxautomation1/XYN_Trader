@@ -373,9 +373,16 @@ app.MapGet("/api/economic-calendar", async (
 app.MapGet("/api/learning/status", async (
     HttpContext context,
     CandidateGeneratorClient learningClient,
+    double? spreadPrice,
+    double? commissionR,
+    double? slippagePricePerSide,
     CancellationToken cancellationToken) =>
 {
-    var result = await learningClient.GetLearningStatusAsync(cancellationToken);
+    var result = await learningClient.GetLearningStatusAsync(
+        cancellationToken,
+        spreadPrice,
+        commissionR,
+        slippagePricePerSide);
     if (!result.Available || result.Status is null)
         return Results.Json(new { error = result.Message }, statusCode: StatusCodes.Status503ServiceUnavailable);
 

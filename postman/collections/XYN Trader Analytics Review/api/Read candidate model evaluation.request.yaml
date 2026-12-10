@@ -1,9 +1,43 @@
 $kind: http-request
-description: ""
-url: "{{baseUrl}}/api/learning/status"
+description: Optional round-trip cost assumptions control the per-horizon probability-threshold validation. No threshold is marked validated unless all three cost values are available.
+url: '{{baseUrl}}/api/learning/status'
 method: GET
 headers:
   Accept: application/json
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Learning status includes per-horizon threshold validation", function () {
+        pm.response.to.have.status(200);
+        const body = pm.response.json();
+        pm.expect(body.data).to.be.an("object");
+        pm.expect(body.data.horizons).to.be.an("object");
+        const horizons = Object.values(body.data.horizons);
+        pm.expect(horizons.length).to.be.greaterThan(0);
+        horizons.forEach((horizon) => {
+          [horizon.active_threshold_validation, horizon.candidate_threshold_validation].forEach((evaluation) => {
+            pm.expect(evaluation).to.be.an("object");
+            pm.expect(evaluation.status).to.be.oneOf([
+              "validated",
+              "no_validated_thresholds",
+              "costs_required",
+              "insufficient_data",
+              "model_not_eligible",
+              "not_evaluated"
+            ]);
+            pm.expect(evaluation.thresholds).to.be.an("array");
+            evaluation.thresholds.forEach((threshold) => {
+              pm.expect(threshold.probability_threshold).to.be.within(0, 1);
+              pm.expect(threshold.selected_signals).to.be.at.least(60);
+              pm.expect(threshold.coverage_percent).to.be.within(0, 100);
+              pm.expect(threshold.precision_lower_95).to.be.greaterThan(evaluation.baseline_precision);
+              pm.expect(threshold.net_expectancy_r).to.be.greaterThan(0);
+              pm.expect(threshold.profitable_periods).to.be.at.least(2);
+            });
+          });
+        });
+      });
 settings: {}
 examples: ./.resources/Read candidate model evaluation.resources/examples
 order: 1000

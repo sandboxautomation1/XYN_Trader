@@ -13,7 +13,7 @@ configure_joblib_cpu_limit()
 
 import joblib
 import pandas as pd
-from fastapi import BackgroundTasks, FastAPI, HTTPException, Path as ApiPath
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Path as ApiPath, Query
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic.alias_generators import to_camel
 from feature_engineering import FEATURE_COLUMNS as GROUPED_FEATURE_COLUMNS
@@ -727,11 +727,21 @@ def ingest_learning_candles(
 
 
 @app.get("/api/v1/learning/status")
-def learning_status() -> dict[str, object]:
+def learning_status(
+    spread_price: float | None = Query(None, alias="spreadPrice", ge=0),
+    commission_r: float | None = Query(None, alias="commissionR", ge=0),
+    slippage_price_per_side: float | None = Query(None, alias="slippagePricePerSide", ge=0),
+) -> dict[str, object]:
     from learning import get_status
 
     try:
-        return get_status()
+        return get_status(
+            {
+                "spread_price": spread_price,
+                "commission_r": commission_r,
+                "slippage_price_per_side": slippage_price_per_side,
+            }
+        )
     except (OSError, ValueError, TypeError) as error:
         raise HTTPException(status_code=503, detail=f"Learning status unavailable: {type(error).__name__}.") from error
 

@@ -64,8 +64,18 @@
             <label class="search-input"><span aria-hidden="true">⌕</span><input @bind="Search" placeholder="Търси ID" aria-label="Търси сигнал" /></label>
             <select @bind="Status" aria-label="Филтър по статус"><option value="">Всички статуси</option><option value="CREATED">Чака вход</option><option value="TRIGGERED">Активен</option><option value="CLOSED_TP">Цел достигната</option><option value="CLOSED_SL">Стоп</option><option value="EXPIRED">Изтекъл</option></select>
             <select @bind="Direction" aria-label="Филтър по посока"><option value="">Всички посоки</option><option value="BUY BELOW">BUY LIMIT</option><option value="SELL BELOW">SELL LIMIT</option></select>
-            <select @bind="HorizonFilter" aria-label="Филтър по хоризонт"><option value="">Всички хоризонти</option><option value="1">1 час</option><option value="24">24 часа</option><option value="48">48 часа</option></select>
-            <select @bind="MinimumModelProbability" aria-label="Минимална AI вероятност"><option value="">Всички AI оценки</option><option value="40">AI ≥ 40%</option><option value="50">AI ≥ 50%</option><option value="60">AI ≥ 60%</option></select>
+            <select @bind="HorizonFilter" @bind:after="EnsureValidatedThresholdSelection" aria-label="Филтър по хоризонт"><option value="">Всички хоризонти</option><option value="1">1 час</option><option value="24">24 часа</option><option value="48">48 часа</option></select>
+            <select @bind="MinimumModelProbability" aria-label="Минимална AI вероятност">
+                <option value="">Всички AI оценки</option>
+                @foreach (var threshold in ValidatedProbabilityThresholdOptions)
+                {
+                    <option value="@threshold.Percent">AI ≥ @threshold.Percent% · @threshold.Horizons</option>
+                }
+                @if (ValidatedProbabilityThresholdOptions.Count == 0)
+                {
+                    <option value="" disabled>Няма валидиран праг</option>
+                }
+            </select>
             <select @bind="Date" aria-label="Филтър по дата"><option value="">Всички дати</option><option value="today">Днес</option><option value="yesterday">Вчера</option><option value="older">По-стари</option></select>
         </div>
     </div>
@@ -422,6 +432,23 @@
                     {
                         <p>R RMSE на holdout: регресия @horizon.Value.HoldoutReturnRmseR?.ToString("0.000") R · p×R @horizon.Value.HoldoutFormulaEvRmseR?.ToString("0.000") R · база @returnBaselineRmse.ToString("0.000") R</p>
                     }
+                    @if (horizon.Value.ActiveThresholdValidation is { } activeThresholds)
+                    {
+                        <div class="threshold-review">
+                            <strong>Валидирани прагове за активния модел</strong>
+                            @if (activeThresholds.Thresholds.Count > 0)
+                            {
+                                @foreach (var threshold in activeThresholds.Thresholds)
+                                {
+                                    <small>AI ≥ @threshold.ProbabilityThreshold.ToString("P0") · @threshold.SelectedSignals сделки · точност @threshold.Precision.ToString("P1") · покритие @threshold.CoveragePercent.ToString("0.0")% · нетно @threshold.NetExpectancyR.ToString("0.00") R · @threshold.ProfitablePeriods/@threshold.ValidationPeriods периода</small>
+                                }
+                            }
+                            else
+                            {
+                                <small>@activeThresholds.Message</small>
+                            }
+                        </div>
+                    }
                     <small>@horizon.Value.Message</small>
                     @if (!string.IsNullOrWhiteSpace(horizon.Value.ModelVersion))
                     {
@@ -462,6 +489,23 @@
                         <small>Метод за очаквана доходност: @ExpectedValueMethodLabel(recommended.ExpectedValueMethod)</small>
                         <small>Базов Brier @recommended.BaselineBrierScore.ToString("0.000") · Brier Skill @recommended.BrierSkillScore.ToString("P1")</small>
                         <small>@recommended.MaturedLabels узрели етикета · @(recommended.IsCalibrated ? CalibrationMethodLabel(recommended.CalibrationMethod) : "без калибрация")</small>
+                        @if (recommended.ThresholdValidation is { } thresholdValidation)
+                        {
+                            <div class="threshold-review">
+                                <strong>Преминали прагове · walk-forward</strong>
+                                @if (thresholdValidation.Thresholds.Count > 0)
+                                {
+                                    @foreach (var threshold in thresholdValidation.Thresholds)
+                                    {
+                                        <small>AI ≥ @threshold.ProbabilityThreshold.ToString("P0") · @threshold.SelectedSignals сделки · точност @threshold.Precision.ToString("P1") · долна 95% граница @threshold.PrecisionLower95.ToString("P1") · покритие @threshold.CoveragePercent.ToString("0.0")% · нетно @threshold.NetExpectancyR.ToString("0.00") R · @threshold.ProfitablePeriods/@threshold.ValidationPeriods периода</small>
+                                    }
+                                }
+                                else
+                                {
+                                    <small>@thresholdValidation.Message</small>
+                                }
+                            </div>
+                        }
                         <span>Избран е сред запазените кандидати за този хоризонт по Brier Skill и AUC. Активирането сменя само модела за този хоризонт.</span>
                     </div>
                     <button class="candidate-activate-button" @onclick="() => ActivateBestCandidateAsync(recommended.Horizon)" disabled="@(IsActivatingCandidate || string.IsNullOrWhiteSpace(ActivationApprover))">
@@ -562,13 +606,56 @@
     private IReadOnlyList<UserSignalJournalEntry> SavedJournalEntries =>
         UserProfile?.Profile?.SignalJournal ?? [];
 
-    private decimal? MinimumModelProbabilityThreshold => MinimumModelProbability switch
+    private decimal? MinimumModelProbabilityThreshold =>
+        decimal.TryParse(MinimumModelProbability, NumberStyles.Integer, CultureInfo.InvariantCulture, out var percent)
+            ? percent / 100m
+            : null;
+
+    private IReadOnlyList<(int Percent, string Horizons)> ValidatedProbabilityThresholdOptions
     {
-        "40" => 0.40m,
-        "50" => 0.50m,
-        "60" => 0.60m,
-        _ => null
-    };
+        get
+        {
+            var validated = new List<(int Percent, string Horizon)>();
+            if (Learning?.Status?.Horizons is null)
+                return validated;
+
+            foreach (var (horizon, status) in Learning.Status.Horizons)
+            {
+                if (SelectedHorizonHours is { } selectedHours && horizon != $"{selectedHours}h")
+                    continue;
+                foreach (var threshold in status.ActiveThresholdValidation?.Thresholds ?? [])
+                {
+                    validated.Add(((int)Math.Round(threshold.ProbabilityThreshold * 100), horizon));
+                }
+            }
+
+            return validated
+                .GroupBy(item => item.Percent)
+                .OrderBy(group => group.Key)
+                .Select(group => (group.Key, string.Join(", ", group.Select(item => item.Horizon).OrderBy(value => value, StringComparer.Ordinal))))
+                .ToArray();
+        }
+    }
+
+    private bool IsThresholdValidatedForSignal(GeneratedSignalCandidate signal, decimal threshold)
+    {
+        var horizon = $"{signal.HorizonHours}h";
+        if (Learning?.Status?.Horizons is not { } horizons ||
+            !horizons.TryGetValue(horizon, out var status) ||
+            status is null)
+            return false;
+        return status.ActiveThresholdValidation?.Thresholds.Any(item =>
+            Math.Abs((decimal)item.ProbabilityThreshold - threshold) < 0.0001m) == true;
+    }
+
+    private void EnsureValidatedThresholdSelection()
+    {
+        if (MinimumModelProbabilityThreshold is { } threshold &&
+            !ValidatedProbabilityThresholdOptions.Any(item => item.Percent == (int)(threshold * 100)))
+        {
+            MinimumModelProbability = "";
+        }
+    }
 
     private int? SelectedHorizonHours =>
         int.TryParse(HorizonFilter, out var hours) ? hours : null;
@@ -589,6 +676,7 @@
             .Where(signal => SelectedHorizonHours is null || signal.HorizonHours == SelectedHorizonHours.Value)
             .Where(signal => MinimumModelProbabilityThreshold is null ||
                 (signal.ModelProbabilityPositiveOutcome is { } probability &&
+                    IsThresholdValidatedForSignal(signal, MinimumModelProbabilityThreshold.Value) &&
                     (decimal)probability >= MinimumModelProbabilityThreshold.Value))
             .Where(signal => string.IsNullOrWhiteSpace(Search) || signal.SignalId.Contains(Search, StringComparison.OrdinalIgnoreCase))
             .Where(signal => Date switch
@@ -655,6 +743,7 @@
             Generation = await generationTask;
             ObserveLiveEntryZones();
             Learning = await learningTask;
+            EnsureValidatedThresholdSelection();
             UserProfile = await userProfileTask;
             if (UserProfile.Profile is not null)
             {

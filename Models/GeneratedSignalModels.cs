@@ -91,6 +91,30 @@ public sealed record LearningIngestResponse(
     [property: JsonPropertyName("stored_candles")] int StoredCandles,
     [property: JsonPropertyName("training_scheduled")] bool TrainingScheduled);
 
+public sealed record ProbabilityThresholdValidation(
+    [property: JsonPropertyName("status")] string Status,
+    [property: JsonPropertyName("message")] string Message,
+    [property: JsonPropertyName("model_version")] string? ModelVersion,
+    [property: JsonPropertyName("validation_periods")] int ValidationPeriods,
+    [property: JsonPropertyName("baseline_precision")] double? BaselinePrecision,
+    [property: JsonPropertyName("cost_assumptions")] ProbabilityThresholdCostAssumptions? CostAssumptions,
+    [property: JsonPropertyName("thresholds")] IReadOnlyList<ProbabilityThresholdResult> Thresholds);
+
+public sealed record ProbabilityThresholdCostAssumptions(
+    [property: JsonPropertyName("spread_price")] double? SpreadPrice,
+    [property: JsonPropertyName("commission_r")] double? CommissionR,
+    [property: JsonPropertyName("slippage_price_per_side")] double? SlippagePricePerSide);
+
+public sealed record ProbabilityThresholdResult(
+    [property: JsonPropertyName("probability_threshold")] double ProbabilityThreshold,
+    [property: JsonPropertyName("selected_signals")] int SelectedSignals,
+    [property: JsonPropertyName("coverage_percent")] double CoveragePercent,
+    [property: JsonPropertyName("precision")] double Precision,
+    [property: JsonPropertyName("precision_lower_95")] double PrecisionLower95,
+    [property: JsonPropertyName("net_expectancy_r")] double NetExpectancyR,
+    [property: JsonPropertyName("profitable_periods")] int ProfitablePeriods,
+    [property: JsonPropertyName("validation_periods")] int ValidationPeriods);
+
 public sealed record LearningHorizonStatus(
     [property: JsonPropertyName("training_state")] string TrainingState,
     [property: JsonPropertyName("candidate_rows")] int CandidateRows,
@@ -119,7 +143,9 @@ public sealed record LearningHorizonStatus(
     [property: JsonPropertyName("holdout_return_baseline_rmse_r")] double? HoldoutReturnBaselineRmseR = null,
     [property: JsonPropertyName("holdout_return_rmse_r")] double? HoldoutReturnRmseR = null,
     [property: JsonPropertyName("holdout_formula_ev_rmse_r")] double? HoldoutFormulaEvRmseR = null,
-    [property: JsonPropertyName("expected_value_holdout_r2")] double? ExpectedValueHoldoutR2 = null);
+    [property: JsonPropertyName("expected_value_holdout_r2")] double? ExpectedValueHoldoutR2 = null,
+    [property: JsonPropertyName("active_threshold_validation")] ProbabilityThresholdValidation? ActiveThresholdValidation = null,
+    [property: JsonPropertyName("candidate_threshold_validation")] ProbabilityThresholdValidation? CandidateThresholdValidation = null);
 
 public sealed record LearningCandidateRecommendation(
     [property: JsonPropertyName("horizon")] string Horizon,
@@ -139,7 +165,8 @@ public sealed record LearningCandidateRecommendation(
     [property: JsonPropertyName("expected_value_holdout_rmse_r")] double? ExpectedValueHoldoutRmseR = null,
     [property: JsonPropertyName("holdout_return_baseline_rmse_r")] double? HoldoutReturnBaselineRmseR = null,
     [property: JsonPropertyName("expected_value_holdout_r2")] double? ExpectedValueHoldoutR2 = null,
-    [property: JsonPropertyName("reliability_diagram")] ReliabilityDiagram? ReliabilityDiagram = null);
+    [property: JsonPropertyName("reliability_diagram")] ReliabilityDiagram? ReliabilityDiagram = null,
+    [property: JsonPropertyName("threshold_validation")] ProbabilityThresholdValidation? ThresholdValidation = null);
 
 public sealed record ReliabilityDiagram(
     [property: JsonPropertyName("binning")] string Binning,

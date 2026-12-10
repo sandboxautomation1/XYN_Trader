@@ -2,11 +2,12 @@ using System.Globalization;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.Extensions.Configuration;
 using XYN_Trader.Models;
 
 namespace XYN_Trader.Services;
 
-public sealed class CandidateGeneratorClient(HttpClient httpClient)
+public sealed class CandidateGeneratorClient(HttpClient httpClient, IConfiguration configuration)
 {
     public const string DefaultBaseAddress = "http://127.0.0.1:8001/";
 
@@ -146,11 +147,21 @@ public sealed class CandidateGeneratorClient(HttpClient httpClient)
     }
 
     public async Task<LearningStatusResult> GetLearningStatusAsync(
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        double? spreadPrice = null,
+        double? commissionR = null,
+        double? slippagePricePerSide = null)
     {
         try
         {
-            using var response = await httpClient.GetAsync("api/v1/learning/status", cancellationToken);
+            var query = new List<string>();
+            AddCostQuery(query, "spreadPrice", spreadPrice, "BacktestCosts:SpreadPrice");
+            AddCostQuery(query, "commissionR", commissionR, "BacktestCosts:CommissionR");
+            AddCostQuery(query, "slippagePricePerSide", slippagePricePerSide, "BacktestCosts:SlippagePricePerSide");
+            var endpoint = query.Count == 0
+                ? "api/v1/learning/status"
+                : $"api/v1/learning/status?{string.Join("&", query)}";
+            using var response = await httpClient.GetAsync(endpoint, cancellationToken);
             if (!response.IsSuccessStatusCode)
             {
                 var detail = await ReadErrorDetailAsync(response, cancellationToken);
@@ -175,6 +186,24 @@ public sealed class CandidateGeneratorClient(HttpClient httpClient)
         catch (JsonException)
         {
             return LearningStatusResult.Unavailable("AI услугата върна невалиден обучителен статус.");
+        }
+    }
+
+    private void AddCostQuery(List<string> query, string name, double? suppliedValue, string configurationKey)
+    {
+        double? value = suppliedValue;
+        if (value is null && double.TryParse(
+                configuration[configurationKey],
+                NumberStyles.Float,
+                CultureInfo.InvariantCulture,
+                out var configuredValue))
+        {
+            value = configuredValue;
+        }
+
+        if (value is { } cost && double.IsFinite(cost) && cost >= 0)
+        {
+            query.Add($"{name}={Uri.EscapeDataString(cost.ToString("0.################", CultureInfo.InvariantCulture))}");
         }
     }
 

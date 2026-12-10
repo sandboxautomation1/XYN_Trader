@@ -10,6 +10,29 @@ paths:
     get:
       operationId: getLearningStatus
       summary: Read candidate model evaluation
+      description: Optional round-trip cost assumptions control the per-horizon probability-threshold validation. No threshold is marked validated unless all three cost values are available.
+      parameters:
+        - name: spreadPrice
+          in: query
+          required: false
+          description: Assumed full round-trip spread in XAUUSD price units.
+          schema:
+            type: number
+            minimum: 0
+        - name: commissionR
+          in: query
+          required: false
+          description: Round-trip commission as a fraction of initial stop risk, expressed in R.
+          schema:
+            type: number
+            minimum: 0
+        - name: slippagePricePerSide
+          in: query
+          required: false
+          description: Assumed adverse slippage per execution side in XAUUSD price units.
+          schema:
+            type: number
+            minimum: 0
       responses:
         '200':
           description: Learning status, including candidate calibration and return metrics.
@@ -132,7 +155,7 @@ components:
         horizons:
           type: object
           additionalProperties:
-            type: object
+            $ref: '#/components/schemas/LearningHorizonStatus'
     LearningCandidate:
       type: object
       required:
@@ -186,6 +209,86 @@ components:
           oneOf:
             - $ref: '#/components/schemas/ReliabilityDiagram'
             - type: 'null'
+        threshold_validation:
+          $ref: '#/components/schemas/ProbabilityThresholdValidation'
+    LearningHorizonStatus:
+      type: object
+      properties:
+        active_threshold_validation:
+          $ref: '#/components/schemas/ProbabilityThresholdValidation'
+        candidate_threshold_validation:
+          $ref: '#/components/schemas/ProbabilityThresholdValidation'
+    ProbabilityThresholdValidation:
+      type: object
+      required: [status, message, thresholds]
+      properties:
+        status:
+          type: string
+          enum: [validated, no_validated_thresholds, costs_required, insufficient_data, model_not_eligible, not_evaluated]
+        message:
+          type: string
+        model_version:
+          type: [string, 'null']
+        validation_periods:
+          type: integer
+          minimum: 0
+        baseline_precision:
+          type: [number, 'null']
+          minimum: 0
+          maximum: 1
+        cost_assumptions:
+          oneOf:
+            - $ref: '#/components/schemas/ProbabilityThresholdCostAssumptions'
+            - type: 'null'
+        thresholds:
+          type: array
+          description: Contains passing thresholds only.
+          items:
+            $ref: '#/components/schemas/ProbabilityThresholdResult'
+    ProbabilityThresholdCostAssumptions:
+      type: object
+      required: [spread_price, commission_r, slippage_price_per_side]
+      properties:
+        spread_price:
+          type: number
+          minimum: 0
+        commission_r:
+          type: number
+          minimum: 0
+        slippage_price_per_side:
+          type: number
+          minimum: 0
+    ProbabilityThresholdResult:
+      type: object
+      required: [probability_threshold, selected_signals, coverage_percent, precision, precision_lower_95, net_expectancy_r, profitable_periods, validation_periods]
+      properties:
+        probability_threshold:
+          type: number
+          minimum: 0
+          maximum: 1
+        selected_signals:
+          type: integer
+          minimum: 0
+        coverage_percent:
+          type: number
+          minimum: 0
+          maximum: 100
+        precision:
+          type: number
+          minimum: 0
+          maximum: 1
+        precision_lower_95:
+          type: number
+          minimum: 0
+          maximum: 1
+        net_expectancy_r:
+          type: number
+        profitable_periods:
+          type: integer
+          minimum: 0
+        validation_periods:
+          type: integer
+          minimum: 0
     ReliabilityDiagram:
       type: object
       required: [binning, bin_count, raw, calibrated]

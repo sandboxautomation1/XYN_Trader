@@ -1,10 +1,14 @@
 $kind: http-example
 name: Learning status, including candidate calibration and return metrics.
 request:
-  url: "{{baseUrl}}/api/learning/status"
+  url: "{{baseUrl}}/api/learning/status?spreadPrice=7250.616252422333&commissionR=7250.616252422333&slippagePricePerSide=7250.616252422333"
   method: GET
   headers:
     Accept: application/json
+  queryParams:
+    spreadPrice: "7250.616252422333"
+    commissionR: "7250.616252422333"
+    slippagePricePerSide: "7250.616252422333"
   body:
     type: text
     content: ""
@@ -17,72 +21,90 @@ response:
     type: json
     content: |-
       {
-        "timestampUtc": "2009-10-22T12:44:14.424Z",
+        "timestampUtc": "1991-08-29T00:20:08.611Z",
         "traceId": "string",
         "schemaVersion": "string",
         "data": {
           "status": "string",
-          "activeModels": [
+          "active_models": [
             "string",
             "string"
           ],
-          "recommendedCandidates": [
+          "recommended_candidates": [
             {
-              "horizon": "48h",
-              "modelVersion": "string",
-              "holdoutAuc": 3904.472468420863,
-              "holdoutBrierScore": 6309.270961210132,
-              "baselineBrierScore": 2654.5272674411535,
-              "brierSkillScore": 5946.391082834452,
-              "calibrationMethod": "string",
-              "isCalibrated": false,
-              "maturedLabels": 5367,
-              "positiveLabels": 4278,
-              "holdoutExpectedCalibrationError": 6897.972871083766,
-              "rawHoldoutBrierScore": 4665.33787548542,
-              "calibrationRows": 4563,
-              "expectedValueMethod": "string",
-              "expectedValueHoldoutRmseR": 8926.073664333671,
-              "holdoutReturnBaselineRmseR": 1651.605716906488,
-              "expectedValueHoldoutR2": 9872.147245332599,
-              "reliabilityDiagram": {
+              "horizon": "24h",
+              "model_version": "string",
+              "holdout_auc": 4532.649589236826,
+              "holdout_brier_score": 5910.732073243707,
+              "baseline_brier_score": 6531.880535185337,
+              "brier_skill_score": 3816.3907430134714,
+              "calibration_method": "string",
+              "is_calibrated": true,
+              "matured_labels": 240,
+              "positive_labels": 3170,
+              "holdout_expected_calibration_error": 318.19049501791596,
+              "raw_holdout_brier_score": 8584.708548150957,
+              "calibration_rows": 6236,
+              "expected_value_method": "string",
+              "expected_value_holdout_rmse_r": 2865.395413246006,
+              "holdout_return_baseline_rmse_r": 8238.781925756484,
+              "expected_value_holdout_r2": 2837.3631625436246,
+              "reliability_diagram": {
                 "binning": {
                   "value": "<Error: Too many levels of nesting to fake this schema>"
                 },
-                "binCount": {
+                "bin_count": {
                   "value": "<Error: Too many levels of nesting to fake this schema>"
                 },
                 "raw": {
                   "value": "<Error: Too many levels of nesting to fake this schema>"
                 },
                 "calibrated": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                }
+              },
+              "threshold_validation": {
+                "status": "costs_required",
+                "message": "string",
+                "thresholds": [
+                  {
+                    "value": "<Error: Too many levels of nesting to fake this schema>"
+                  },
+                  {
+                    "value": "<Error: Too many levels of nesting to fake this schema>"
+                  }
+                ],
+                "model_version": "string",
+                "validation_periods": 607,
+                "baseline_precision": 0.5015400641132146,
+                "cost_assumptions": {
                   "value": "<Error: Too many levels of nesting to fake this schema>"
                 }
               }
             },
             {
-              "horizon": "48h",
-              "modelVersion": "string",
-              "holdoutAuc": 8011.54516171664,
-              "holdoutBrierScore": 2236.85369361192,
-              "baselineBrierScore": 255.69362565875053,
-              "brierSkillScore": 1473.1933316215873,
-              "calibrationMethod": "string",
-              "isCalibrated": false,
-              "maturedLabels": 8626,
-              "positiveLabels": 6662,
-              "holdoutExpectedCalibrationError": 2427.094883751124,
-              "rawHoldoutBrierScore": 110.12514354661107,
-              "calibrationRows": 2089,
-              "expectedValueMethod": "string",
-              "expectedValueHoldoutRmseR": 4326.440510340035,
-              "holdoutReturnBaselineRmseR": 3608.3304113708436,
-              "expectedValueHoldoutR2": 8319.607959128916,
-              "reliabilityDiagram": {
+              "horizon": "1h",
+              "model_version": "string",
+              "holdout_auc": 9445.588707458228,
+              "holdout_brier_score": 5423.650469165295,
+              "baseline_brier_score": 2527.7426815591753,
+              "brier_skill_score": 1695.471191778779,
+              "calibration_method": "string",
+              "is_calibrated": true,
+              "matured_labels": 6109,
+              "positive_labels": 4825,
+              "holdout_expected_calibration_error": 4933.03969502449,
+              "raw_holdout_brier_score": 6263.058907352388,
+              "calibration_rows": 4423,
+              "expected_value_method": "string",
+              "expected_value_holdout_rmse_r": 8891.999353654683,
+              "holdout_return_baseline_rmse_r": 1942.4286880530417,
+              "expected_value_holdout_r2": 2303.9602278731763,
+              "reliability_diagram": {
                 "binning": {
                   "value": "<Error: Too many levels of nesting to fake this schema>"
                 },
-                "binCount": {
+                "bin_count": {
                   "value": "<Error: Too many levels of nesting to fake this schema>"
                 },
                 "raw": {
@@ -91,14 +113,117 @@ response:
                 "calibrated": {
                   "value": "<Error: Too many levels of nesting to fake this schema>"
                 }
+              },
+              "threshold_validation": {
+                "status": "insufficient_data",
+                "message": "string",
+                "thresholds": [
+                  {
+                    "value": "<Error: Too many levels of nesting to fake this schema>"
+                  },
+                  {
+                    "value": "<Error: Too many levels of nesting to fake this schema>"
+                  }
+                ],
+                "model_version": "string",
+                "validation_periods": 9717,
+                "baseline_precision": 0.2742675840854645,
+                "cost_assumptions": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                }
               }
             }
           ],
+          "recommended_candidate": {
+            "horizon": "24h",
+            "model_version": "string",
+            "holdout_auc": 1888.2981920614839,
+            "holdout_brier_score": 3283.362917136401,
+            "baseline_brier_score": 6334.624825976789,
+            "brier_skill_score": 9596.340106800199,
+            "calibration_method": "string",
+            "is_calibrated": true,
+            "matured_labels": 2021,
+            "positive_labels": 9661,
+            "holdout_expected_calibration_error": 9017.53128040582,
+            "raw_holdout_brier_score": 2090.780276339501,
+            "calibration_rows": 5856,
+            "expected_value_method": "string",
+            "expected_value_holdout_rmse_r": 9272.503203246742,
+            "holdout_return_baseline_rmse_r": 9029.521353077143,
+            "expected_value_holdout_r2": 4260.48377295956,
+            "reliability_diagram": {
+              "binning": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "bin_count": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "raw": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "calibrated": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            },
+            "threshold_validation": {
+              "status": "validated",
+              "message": "string",
+              "thresholds": [
+                {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                }
+              ],
+              "model_version": "string",
+              "validation_periods": 1791,
+              "baseline_precision": 0.020894480403512716,
+              "cost_assumptions": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            }
+          },
           "horizons": {
-            "key_0": {},
-            "key_1": {},
-            "key_2": {},
-            "key_3": {}
+            "key_0": {
+              "active_threshold_validation": {
+                "status": "insufficient_data",
+                "message": "string",
+                "thresholds": [
+                  {
+                    "value": "<Error: Too many levels of nesting to fake this schema>"
+                  },
+                  {
+                    "value": "<Error: Too many levels of nesting to fake this schema>"
+                  }
+                ],
+                "model_version": "string",
+                "validation_periods": 9123,
+                "baseline_precision": null,
+                "cost_assumptions": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                }
+              },
+              "candidate_threshold_validation": {
+                "status": "validated",
+                "message": "string",
+                "thresholds": [
+                  {
+                    "value": "<Error: Too many levels of nesting to fake this schema>"
+                  },
+                  {
+                    "value": "<Error: Too many levels of nesting to fake this schema>"
+                  }
+                ],
+                "model_version": null,
+                "validation_periods": 5640,
+                "baseline_precision": 0.2994626851286739,
+                "cost_assumptions": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                }
+              }
+            }
           }
         }
       }

@@ -25,6 +25,7 @@ MINIMUM_ROWS = 1000
 MINIMUM_CALIBRATION_ROWS = 20
 ISOTONIC_MINIMUM_ROWS = 1000
 PURGE_EMBARGO_HOURS = {"1h": 1, "24h": 24, "48h": 48}
+PROBABILITY_THRESHOLDS = (0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60)
 
 
 def _calibration_error(labels: np.ndarray, probabilities: np.ndarray, bins: int = 10) -> float | None:
@@ -216,6 +217,154 @@ def _out_of_fold_probabilities(
     return np.asarray(labels, dtype=int), np.asarray(probabilities, dtype=float)
 
 
+def _walk_forward_threshold_evaluation(
+    development: pd.DataFrame, target_column: str, horizon: str
+) -> dict[str, object]:
+    """Measure selective signal quality on later, purged folds, never on the final holdout."""
+    required = {"timestamp_utc", "label_end_utc", "return_r", "risk_price", target_column}
+    if not required.issubset(development.columns):
+        return {"status": "unavailable", "period_count": 0, "thresholds": []}
+
+    minimum_rows = max(40, len(development) // 10)
+    split_count = min(5, max(2, len(development) // minimum_rows))
+    if split_count < 4 or len(development) < 40:
+        return {"status": "insufficient_data", "period_count": 0, "thresholds": []}
+
+    previous_predictions: list[dict[str, object]] = []
+    period_rows: list[dict[str, object]] = []
+    threshold_periods: dict[float, list[dict[str, object]]] = {
+        threshold: [] for threshold in PROBABILITY_THRESHOLDS
+    }
+    total_candidates = 0
+    total_positive = 0
+    threshold_splitter = TimeSeriesSplit(n_splits=split_count)
+
+    for fold_number, (train_indices, validation_indices) in enumerate(threshold_splitter.split(development)):
+        validation = development.iloc[validation_indices].copy()
+        validation_start = validation.iloc[0]["timestamp_utc"]
+        fit_rows = development.iloc[train_indices]
+        embargo_start = validation_start - pd.Timedelta(hours=PURGE_EMBARGO_HOURS[horizon])
+        fit_rows = fit_rows.loc[
+            (fit_rows["timestamp_utc"] < embargo_start)
+            & (fit_rows["label_end_utc"] < validation_start)
+        ]
+        if len(fit_rows) < 2 or fit_rows[target_column].nunique() != 2:
+            continue
+
+        model = _new_classifier()
+        model.fit(fit_rows.loc[:, FEATURE_COLUMNS], fit_rows[target_column].astype(int))
+        raw_probabilities = np.asarray(
+            model.predict_proba(validation.loc[:, FEATURE_COLUMNS])[:, 1], dtype=float
+        )
+
+        if fold_number == 0:
+            previous_predictions.extend(
+                {
+                    "label": int(label),
+                    "probability": float(probability),
+                    "label_end_utc": label_end,
+                }
+                for label, probability, label_end in zip(
+                    validation[target_column].astype(int),
+                    raw_probabilities,
+                    validation["label_end_utc"],
+                )
+            )
+            continue
+
+        prior = pd.DataFrame(
+            previous_predictions,
+            columns=("label", "probability", "label_end_utc"),
+        )
+        if not prior.empty:
+            prior = prior.loc[prior["label_end_utc"] < validation_start]
+        calibration_labels = prior["label"].to_numpy(dtype=int) if not prior.empty else np.array([], dtype=int)
+        calibration_probabilities = (
+            prior["probability"].to_numpy(dtype=float) if not prior.empty else np.array([], dtype=float)
+        )
+        calibrator, calibration_method = _fit_calibrator(calibration_labels, calibration_probabilities)
+        probabilities = _apply_calibrator(calibrator, calibration_method, raw_probabilities)
+
+        fold = validation.loc[:, ["timestamp_utc", "label_end_utc", target_column, "return_r", "risk_price"]].copy()
+        fold["probability"] = probabilities
+        fold["return_r"] = pd.to_numeric(fold["return_r"], errors="coerce")
+        fold["risk_price"] = pd.to_numeric(fold["risk_price"], errors="coerce")
+        fold = fold.loc[
+            np.isfinite(fold["probability"])
+            & np.isfinite(fold["return_r"])
+            & np.isfinite(fold["risk_price"])
+            & (fold["risk_price"] > 0)
+        ].sort_values("timestamp_utc")
+        if fold.empty:
+            continue
+
+        total_candidates += len(fold)
+        total_positive += int(fold[target_column].sum())
+        period_rows.append(
+            {
+                "period": len(period_rows) + 1,
+                "start_utc": fold["timestamp_utc"].min().isoformat(),
+                "end_utc": fold["timestamp_utc"].max().isoformat(),
+                "candidate_count": int(len(fold)),
+                "positive_count": int(fold[target_column].sum()),
+                "calibration_method": calibration_method,
+            }
+        )
+
+        for threshold in PROBABILITY_THRESHOLDS:
+            selected_indices: list[int] = []
+            next_available: pd.Timestamp | None = None
+            for index, row in fold.iterrows():
+                if float(row["probability"]) < threshold:
+                    continue
+                if next_available is not None and row["timestamp_utc"] < next_available:
+                    continue
+                selected_indices.append(index)
+                next_available = row["label_end_utc"]
+
+            selected = fold.loc[selected_indices]
+            threshold_periods[threshold].append(
+                {
+                    "period": len(period_rows),
+                    "candidate_count": int(len(fold)),
+                    "selected_signals": int(len(selected)),
+                    "positive_signals": int(selected[target_column].sum()) if not selected.empty else 0,
+                    "gross_return_sum_r": float(selected["return_r"].sum()) if not selected.empty else 0.0,
+                    "inverse_risk_sum": float((1.0 / selected["risk_price"]).sum()) if not selected.empty else 0.0,
+                }
+            )
+
+        previous_predictions.extend(
+            {
+                "label": int(label),
+                "probability": float(probability),
+                "label_end_utc": label_end,
+            }
+            for label, probability, label_end in zip(
+                validation[target_column].astype(int), raw_probabilities, validation["label_end_utc"]
+            )
+        )
+
+    if total_candidates == 0:
+        return {"status": "insufficient_data", "period_count": 0, "thresholds": []}
+
+    return {
+        "status": "ready",
+        "method": "purged_expanding_walk_forward",
+        "probability_scale": "fold-calibrated when prior matured observations permit",
+        "non_overlapping_positions": True,
+        "period_count": len(period_rows),
+        "evaluated_candidate_count": total_candidates,
+        "baseline_positive_count": total_positive,
+        "baseline_precision": total_positive / total_candidates,
+        "periods": period_rows,
+        "thresholds": [
+            {"probability_threshold": threshold, "periods": threshold_periods[threshold]}
+            for threshold in PROBABILITY_THRESHOLDS
+        ],
+    }
+
+
 def train(input_path: Path, output_path: Path, horizon: str) -> dict[str, object]:
     frame = pd.read_csv(input_path)
     target_column = f"target_{horizon}"
@@ -277,6 +426,11 @@ def train(input_path: Path, output_path: Path, horizon: str) -> dict[str, object
         frame["return_r"] = pd.to_numeric(frame["return_r"], errors="raise")
         if not np.isfinite(frame["return_r"].to_numpy(dtype=float)).all():
             raise ValueError("return_r values must be finite for expected-value training.")
+    if "risk_price" in frame:
+        frame["risk_price"] = pd.to_numeric(frame["risk_price"], errors="raise")
+        risk_prices = frame["risk_price"].to_numpy(dtype=float)
+        if not np.isfinite(risk_prices).all() or (risk_prices <= 0).any():
+            raise ValueError("risk_price values must be finite and positive for after-cost threshold evaluation.")
     dataset_class_counts = labels.value_counts().reindex([0, 1], fill_value=0)
     if (dataset_class_counts == 0).any():
         raise ValueError(
@@ -318,6 +472,7 @@ def train(input_path: Path, output_path: Path, horizon: str) -> dict[str, object
     calibration_labels, raw_calibration_probabilities = _out_of_fold_probabilities(
         development, target_column, horizon
     )
+    threshold_evaluation = _walk_forward_threshold_evaluation(development, target_column, horizon)
     calibrator, calibration_method = _fit_calibrator(
         calibration_labels, raw_calibration_probabilities
     )
@@ -514,6 +669,7 @@ def train(input_path: Path, output_path: Path, horizon: str) -> dict[str, object
         "holdout_return_baseline_rmse_r": holdout_return_baseline_rmse_r,
         "outcome_statistics": outcome_statistics,
         "calibrator": calibrator,
+        "threshold_evaluation": threshold_evaluation,
     }
 
     report = {
@@ -575,6 +731,7 @@ def train(input_path: Path, output_path: Path, horizon: str) -> dict[str, object
         "baseline_brier_score": baseline_brier,
         "beats_prevalence_baseline_brier": holdout_brier < baseline_brier,
         "reliability_diagram": reliability_diagram,
+        "threshold_evaluation": threshold_evaluation,
         "positive_outcome": artifact["positive_outcome"],
         "approval_status": "candidate_requires_review",
         "artifact": str(output_path),
@@ -614,6 +771,7 @@ def train(input_path: Path, output_path: Path, horizon: str) -> dict[str, object
         "holdout_expected_calibration_error": holdout_ece,
         "baseline_brier_score": baseline_brier,
         "beats_prevalence_baseline_brier": report["beats_prevalence_baseline_brier"],
+        "threshold_evaluation": threshold_evaluation,
         "artifact": str(output_path),
         "report": str(report_path),
     }

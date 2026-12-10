@@ -1,10 +1,14 @@
 $kind: http-example
 name: Learning status is unavailable.
 request:
-  url: "{{baseUrl}}/api/learning/status"
+  url: "{{baseUrl}}/api/learning/status?spreadPrice=7250.616252422333&commissionR=7250.616252422333&slippagePricePerSide=7250.616252422333"
   method: GET
   headers:
     Accept: application/json
+  queryParams:
+    spreadPrice: "7250.616252422333"
+    commissionR: "7250.616252422333"
+    slippagePricePerSide: "7250.616252422333"
   body:
     type: text
     content: ""

@@ -29,6 +29,10 @@ MAXIMUM_OUTCOME_CANDLES = max(
 )
 HORIZONS = ("1h", "24h", "48h")
 MINIMUM_LABELS = 1000
+MINIMUM_THRESHOLD_SIGNALS = 60
+MINIMUM_THRESHOLD_SIGNALS_PER_PERIOD = 10
+MINIMUM_THRESHOLD_PERIODS = 3
+MINIMUM_PROFITABLE_PERIOD_FRACTION = 2 / 3
 _cycle_lock = threading.Lock()
 
 
@@ -231,7 +235,7 @@ def ingest_candles(
         connection.close()
 
 
-def get_status() -> dict[str, Any]:
+def get_status(cost_assumptions: dict[str, float | None] | None = None) -> dict[str, Any]:
     connection: sqlite3.Connection | None = None
     try:
         connection = _connect()
@@ -245,7 +249,7 @@ def get_status() -> dict[str, Any]:
         state["maximum_stored_candles"] = MAXIMUM_CANDLES
         state["maximum_stored_outcome_candles"] = MAXIMUM_OUTCOME_CANDLES
         state["active_models"] = _active_model_horizons()
-        return _attach_candidate_review(state)
+        return _attach_candidate_review(state, cost_assumptions)
     finally:
         if connection is not None:
             connection.close()
@@ -335,7 +339,153 @@ def _candidate_reliability_diagram(report: dict[str, Any]) -> dict[str, Any] | N
     return {"binning": "equal_width", "bin_count": 10, **validated}
 
 
-def _candidate_reviews(state: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, str]]:
+def _wilson_lower_bound(successes: int, observations: int) -> float | None:
+    if observations <= 0:
+        return None
+    z = 1.96
+    rate = successes / observations
+    denominator = 1 + z * z / observations
+    center = rate + z * z / (2 * observations)
+    margin = z * math.sqrt(rate * (1 - rate) / observations + z * z / (4 * observations * observations))
+    return (center - margin) / denominator
+
+
+def _review_threshold_evaluation(
+    evaluation: object,
+    cost_assumptions: dict[str, float | None] | None,
+    model_version: str | None,
+) -> dict[str, Any]:
+    base = {
+        "status": "not_evaluated",
+        "message": "Няма walk-forward оценка на вероятностните прагове за този модел.",
+        "model_version": model_version,
+        "validation_periods": 0,
+        "baseline_precision": None,
+        "cost_assumptions": None,
+        "thresholds": [],
+    }
+    if not isinstance(evaluation, dict) or evaluation.get("status") != "ready":
+        if isinstance(evaluation, dict) and evaluation.get("status") == "insufficient_data":
+            base.update(status="insufficient_data", message="Няма достатъчно отделни хронологични периоди за оценка.")
+        return base
+
+    raw_costs = cost_assumptions or {}
+    cost_keys = ("spread_price", "commission_r", "slippage_price_per_side")
+    costs: dict[str, float] = {}
+    for key in cost_keys:
+        value = raw_costs.get(key)
+        if value is None:
+            base.update(
+                status="costs_required",
+                message="Задай spread, round-trip комисиона в R и slippage на страна, за да се оцени нетната доходност.",
+            )
+            return base
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            base.update(status="costs_required", message="Разходните параметри трябва да са валидни числа.")
+            return base
+        if not math.isfinite(number) or number < 0:
+            base.update(status="costs_required", message="Разходните параметри трябва да са крайни и неотрицателни.")
+            return base
+        costs[key] = number
+
+    candidate_count = max(0, int(evaluation.get("evaluated_candidate_count", 0) or 0))
+    period_count = max(0, int(evaluation.get("period_count", 0) or 0))
+    baseline_rate = evaluation.get("baseline_precision")
+    if period_count < MINIMUM_THRESHOLD_PERIODS or candidate_count < MINIMUM_THRESHOLD_SIGNALS or not isinstance(baseline_rate, (int, float)):
+        base.update(
+            status="insufficient_data",
+            message=(
+                f"Нужни са поне {MINIMUM_THRESHOLD_PERIODS} последователни периода и "
+                f"{MINIMUM_THRESHOLD_SIGNALS} оценени сигнала."
+            ),
+            validation_periods=period_count,
+            baseline_precision=baseline_rate,
+            cost_assumptions=costs,
+        )
+        return base
+
+    passing: list[dict[str, Any]] = []
+    for threshold in evaluation.get("thresholds", []):
+        periods = threshold.get("periods", []) if isinstance(threshold, dict) else []
+        total_selected = 0
+        total_positive = 0
+        total_gross_return = 0.0
+        total_inverse_risk = 0.0
+        selected_periods = 0
+        profitable_periods = 0
+        for period in periods:
+            selected = int(period.get("selected_signals", 0) or 0)
+            if selected <= 0:
+                continue
+            gross_sum = float(period.get("gross_return_sum_r", 0) or 0)
+            inverse_risk_sum = float(period.get("inverse_risk_sum", 0) or 0)
+            positive = int(period.get("positive_signals", 0) or 0)
+            total_selected += selected
+            total_positive += positive
+            total_gross_return += gross_sum
+            total_inverse_risk += inverse_risk_sum
+            if selected >= MINIMUM_THRESHOLD_SIGNALS_PER_PERIOD:
+                selected_periods += 1
+                period_net = (
+                    gross_sum
+                    - selected * costs["commission_r"]
+                    - (costs["spread_price"] + 2 * costs["slippage_price_per_side"]) * inverse_risk_sum
+                )
+                if period_net > 0:
+                    profitable_periods += 1
+
+        if total_selected == 0:
+            continue
+        net_return = (
+            total_gross_return
+            - total_selected * costs["commission_r"]
+            - (costs["spread_price"] + 2 * costs["slippage_price_per_side"]) * total_inverse_risk
+        )
+        net_expectancy = net_return / total_selected
+        precision = total_positive / total_selected
+        precision_lower = _wilson_lower_bound(total_positive, total_selected)
+        profitable_period_minimum = math.ceil(selected_periods * MINIMUM_PROFITABLE_PERIOD_FRACTION)
+        if (
+            total_selected >= MINIMUM_THRESHOLD_SIGNALS
+            and selected_periods >= MINIMUM_THRESHOLD_PERIODS
+            and precision_lower is not None
+            and precision_lower > float(baseline_rate)
+            and net_expectancy > 0
+            and profitable_periods >= profitable_period_minimum
+        ):
+            passing.append(
+                {
+                    "probability_threshold": float(threshold["probability_threshold"]),
+                    "selected_signals": total_selected,
+                    "coverage_percent": 100 * total_selected / candidate_count,
+                    "precision": precision,
+                    "precision_lower_95": precision_lower,
+                    "net_expectancy_r": net_expectancy,
+                    "profitable_periods": profitable_periods,
+                    "validation_periods": selected_periods,
+                }
+            )
+
+    base.update(
+        status="validated" if passing else "no_validated_thresholds",
+        message=(
+            "Показани са само праговете с положителна нетна R, повишена точност и устойчив резултат по периоди."
+            if passing
+            else "Нито един праг не покрива едновременно изискванията за точност, брой сигнали и нетна доходност."
+        ),
+        validation_periods=period_count,
+        baseline_precision=float(baseline_rate),
+        cost_assumptions=costs,
+        thresholds=passing,
+    )
+    return base
+
+
+def _candidate_reviews(
+    state: dict[str, Any], cost_assumptions: dict[str, float | None] | None = None
+) -> tuple[list[dict[str, Any]], dict[str, str]]:
     """Rank all persisted candidate reports against the same gate used by promotion."""
     from app import MODEL_SCHEMA_VERSION, POLICY_PATH
 
@@ -523,6 +673,9 @@ def _candidate_reviews(state: dict[str, Any]) -> tuple[list[dict[str, Any]], dic
                 "raw_holdout_brier_score": raw_holdout_brier,
                 "calibration_rows": calibration_rows,
                 "reliability_diagram": _candidate_reliability_diagram(report),
+                "threshold_validation": _review_threshold_evaluation(
+                    report.get("threshold_evaluation"), cost_assumptions, model_version
+                ),
                 "expected_value_method": expected_value_method,
                 "expected_value_holdout_rmse_r": return_rmse,
                 "holdout_return_baseline_rmse_r": return_baseline_rmse,
@@ -571,9 +724,21 @@ def _public_candidate(candidate: dict[str, Any]) -> dict[str, Any]:
     return {key: value for key, value in candidate.items() if key != "candidate_path"}
 
 
-def _attach_candidate_review(state: dict[str, Any]) -> dict[str, Any]:
-    eligible, reasons = _candidate_reviews(state)
+def _attach_candidate_review(
+    state: dict[str, Any], cost_assumptions: dict[str, float | None] | None = None
+) -> dict[str, Any]:
+    eligible, reasons = _candidate_reviews(state, cost_assumptions)
     active_versions = _active_model_versions(_model_directory())
+    eligible_latest = {
+        item["horizon"]: item
+        for item in eligible
+        if item["model_version"] == state.get("horizons", {}).get(item["horizon"], {}).get("model_version")
+    }
+    model_directory = _model_directory()
+    if model_directory.is_file():
+        active_model_directory: Path | None = None
+    else:
+        active_model_directory = model_directory
     for horizon in HORIZONS:
         horizon_state = state["horizons"].setdefault(horizon, _empty_horizon())
         latest_version = horizon_state.get("model_version")
@@ -583,6 +748,29 @@ def _attach_candidate_review(state: dict[str, Any]) -> dict[str, Any]:
         )
         horizon_state["activation_reason"] = reasons.get(horizon, "Няма наличен отчет за кандидата.")
         horizon_state["active_model_version"] = active_versions.get(horizon)
+        candidate = eligible_latest.get(horizon)
+        candidate_evaluation = horizon_state.get("threshold_evaluation")
+        if candidate is not None:
+            horizon_state["candidate_threshold_validation"] = candidate["threshold_validation"]
+        elif isinstance(candidate_evaluation, dict):
+            horizon_state["candidate_threshold_validation"] = {
+                **_review_threshold_evaluation(candidate_evaluation, cost_assumptions, latest_version),
+                "status": "model_not_eligible",
+                "message": reasons.get(horizon, "Кандидатът не покрива общите прагове за активиране."),
+                "thresholds": [],
+            }
+        else:
+            horizon_state["candidate_threshold_validation"] = _review_threshold_evaluation(
+                None, cost_assumptions, latest_version
+            )
+
+        active_validation = _review_active_threshold(active_model_directory, horizon, cost_assumptions)
+        if active_validation is not None:
+            horizon_state["active_threshold_validation"] = active_validation
+        else:
+            horizon_state["active_threshold_validation"] = _review_threshold_evaluation(
+                None, cost_assumptions, active_versions.get(horizon)
+            )
     state["recommended_candidates"] = [
         _public_candidate(candidate)
         for horizon in HORIZONS
@@ -590,6 +778,27 @@ def _attach_candidate_review(state: dict[str, Any]) -> dict[str, Any]:
     ]
     state["recommended_candidate"] = _public_candidate(eligible[0]) if eligible else None
     return state
+
+
+def _review_active_threshold(
+    model_directory: Path | None, horizon: str, cost_assumptions: dict[str, float | None] | None
+) -> dict[str, Any] | None:
+    if model_directory is None:
+        return None
+    model_path = model_directory / f"lightgbm_{horizon}.joblib"
+    if not model_path.is_file():
+        return None
+    try:
+        import joblib
+
+        artifact = joblib.load(model_path)
+    except Exception:
+        return None
+    if not isinstance(artifact, dict):
+        return None
+    return _review_threshold_evaluation(
+        artifact.get("threshold_evaluation"), cost_assumptions, artifact.get("model_version")
+    )
 
 
 def activate_best_candidate(approved_by: str, horizon: str | None = None) -> dict[str, Any]:
@@ -790,6 +999,7 @@ def run_cycle() -> dict[str, Any]:
                         holdout_return_rmse_r=report.get("holdout_return_rmse_r"),
                         holdout_formula_ev_rmse_r=report.get("holdout_formula_ev_rmse_r"),
                         expected_value_holdout_r2=report.get("expected_value_holdout_r2"),
+                        threshold_evaluation=report.get("threshold_evaluation"),
                         message="Кандидатът е обучен и чака човешки преглед; live моделът не е сменен.",
                     )
                 except Exception as error:  # Training requirements can remain unmet while data accumulates.

@@ -1,17 +1,17 @@
 $kind: http-example
 name: Historical data or the backtesting engine is unavailable.
 request:
-  url: "{{baseUrl}}/api/backtesting?horizon=48h&start=1963-01-07T07:27:38.508Z&end=1963-01-07T07:27:38.508Z&spread_price=4792.6251869648695&commission_r=4792.6251869648695&slippage_price_per_side=4792.6251869648695"
+  url: "{{baseUrl}}/api/backtesting?horizon=48h&start=1972-01-24T10:52:24.057Z&end=1972-01-24T10:52:24.057Z&spreadPrice=7250.616252422333&commissionR=7250.616252422333&slippagePricePerSide=7250.616252422333"
   method: GET
   headers:
     Accept: application/json
   queryParams:
     horizon: 48h
-    start: 1963-01-07T07:27:38.508Z
-    end: 1963-01-07T07:27:38.508Z
-    spread_price: "4792.6251869648695"
-    commission_r: "4792.6251869648695"
-    slippage_price_per_side: "4792.6251869648695"
+    start: 1972-01-24T10:52:24.057Z
+    end: 1972-01-24T10:52:24.057Z
+    spreadPrice: "7250.616252422333"
+    commissionR: "7250.616252422333"
+    slippagePricePerSide: "7250.616252422333"
   body:
     type: text
     content: ""

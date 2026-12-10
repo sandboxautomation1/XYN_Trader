@@ -1,5 +1,5 @@
 $kind: http-request
-description: Runs the full stored window for 48h. Add spreadPrice, commissionR, and slippagePricePerSide together to calculate net metrics.
+description: Net metrics are present only when all three cost assumptions are supplied.
 url: '{{baseUrl}}/api/backtesting?horizon=48h'
 method: GET
 headers:
@@ -8,26 +8,6 @@ queryParams:
   - key: horizon
     value: 48h
     description: Outcome horizon used by the signal policy.
-  - key: start
-    value: ''
-    disabled: true
-    description: Inclusive UTC signal creation time lower bound.
-  - key: end
-    value: ''
-    disabled: true
-    description: Inclusive UTC signal creation time upper bound.
-  - key: spreadPrice
-    value: '0'
-    disabled: true
-    description: Assumed full round-trip spread in XAUUSD price units.
-  - key: commissionR
-    value: '0'
-    disabled: true
-    description: Round-trip commission as a fraction of initial stop risk, expressed in R.
-  - key: slippagePricePerSide
-    value: '0'
-    disabled: true
-    description: Assumed adverse slippage per execution side in XAUUSD price units.
 settings: {}
 examples: ./.resources/Run a policy backtest with optional round-trip cost assumptions.resources/examples
 order: 2000

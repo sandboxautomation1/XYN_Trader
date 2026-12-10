@@ -1,17 +1,17 @@
 $kind: http-example
 name: Gross results and, when costs are supplied, net results.
 request:
-  url: "{{baseUrl}}/api/backtesting?horizon=48h&start=1963-01-07T07:27:38.508Z&end=1963-01-07T07:27:38.508Z&spread_price=4792.6251869648695&commission_r=4792.6251869648695&slippage_price_per_side=4792.6251869648695"
+  url: "{{baseUrl}}/api/backtesting?horizon=48h&start=1972-01-24T10:52:24.057Z&end=1972-01-24T10:52:24.057Z&spreadPrice=7250.616252422333&commissionR=7250.616252422333&slippagePricePerSide=7250.616252422333"
   method: GET
   headers:
     Accept: application/json
   queryParams:
     horizon: 48h
-    start: 1963-01-07T07:27:38.508Z
-    end: 1963-01-07T07:27:38.508Z
-    spread_price: "4792.6251869648695"
-    commission_r: "4792.6251869648695"
-    slippage_price_per_side: "4792.6251869648695"
+    start: 1972-01-24T10:52:24.057Z
+    end: 1972-01-24T10:52:24.057Z
+    spreadPrice: "7250.616252422333"
+    commissionR: "7250.616252422333"
+    slippagePricePerSide: "7250.616252422333"
   body:
     type: text
     content: ""
@@ -24,18 +24,18 @@ response:
     type: json
     content: |-
       {
-        "timestampUtc": "1961-07-07T06:53:37.306Z",
+        "timestampUtc": "1994-07-24T08:56:22.160Z",
         "traceId": "string",
         "schemaVersion": "string",
         "data": {
           "available": true,
           "message": "string",
           "result": {
-            "horizon": "24h",
-            "candidateCount": 153,
-            "closedTrades": 7455,
-            "grossR": 95.90214118361473,
-            "netR": 1325.8767896331847,
+            "horizon": "1h",
+            "candidateCount": 2851,
+            "closedTrades": 2477,
+            "grossR": 5293.241150211543,
+            "netR": 6213.804308790714,
             "trades": [
               {
                 "signalId": {
@@ -67,6 +67,9 @@ response:
                 },
                 "netResultR": {
                   "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "tradingCostsR": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
                 }
               },
               {
@@ -99,23 +102,31 @@ response:
                 },
                 "netResultR": {
                   "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "tradingCostsR": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
                 }
               }
             ],
-            "winRatePercent": 292.9541631601751,
-            "expectancyR": 2028.8971811532974,
-            "profitFactor": 9651.3568633236,
-            "maxDrawdownPercent": 6715.539575088769,
-            "grossExpectancyR": 6161.372761707753,
-            "grossProfitFactor": 1380.3060865029693,
-            "grossMaxDrawdownPercent": 9055.794049054384,
-            "netTradeCount": 4674,
-            "netWinRatePercent": 7104.398682713509,
-            "netExpectancyR": 6909.010026138276,
-            "netProfitFactor": 4792.032525874674,
-            "netMaxDrawdownPercent": 8840.56766750291,
-            "netEquityEnd": 3251.2580626644194,
-            "totalTradingCostsR": 614.6850879304111,
+            "winRatePercent": 9631.268742959946,
+            "expectancyR": 9488.843735307455,
+            "profitFactor": 3077.650717459619,
+            "maxDrawdownPercent": 7326.8425348214805,
+            "grossWinRatePercent": 2007.437243591994,
+            "grossExpectancyR": 2357.6275259256363,
+            "grossProfitFactor": 7485.067551024258,
+            "grossMaxDrawdownPercent": 3245.7247329875827,
+            "grossEquityStart": 6349.942488595843,
+            "grossEquityEnd": 9441.216860432178,
+            "equityStart": 6712.737760972232,
+            "equityEnd": 105.73770385235548,
+            "netTradeCount": 1298,
+            "netWinRatePercent": 8538.713513407856,
+            "netExpectancyR": 5385.445838328451,
+            "netProfitFactor": 445.17564587295055,
+            "netMaxDrawdownPercent": 7961.107352748513,
+            "netEquityEnd": 1505.9723821468651,
+            "totalTradingCostsR": 5612.511013168842,
             "costAssumptions": {
               "spreadPrice": {
                 "value": "<Error: Too many levels of nesting to fake this schema>"
@@ -126,6 +137,14 @@ response:
               "slippagePricePerSide": {
                 "value": "<Error: Too many levels of nesting to fake this schema>"
               }
+            },
+            "executionAssumptions": {
+              "entry": "string",
+              "exit": "string",
+              "ambiguousBar": "string",
+              "portfolio": "string",
+              "dateFilter": "string",
+              "costs": "string"
             }
           }
         }
