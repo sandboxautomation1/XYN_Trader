@@ -1,0 +1,22 @@
+$kind: http-example
+name: No candidate feed has been saved.
+request:
+  url: "{{baseUrl}}/api/v1/candidates/latest"
+  method: GET
+  headers:
+    Accept: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 404
+  statusText: Not Found
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "detail": "string"
+      }
+order: 2000

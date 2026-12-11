@@ -1,0 +1,9 @@
+$kind: http-request
+description: Returns the latest archived candidate feed. Unresolved outcomes are preserved while the feed is stale.
+url: "{{baseUrl}}/api/v1/candidates/latest"
+method: GET
+headers:
+  Accept: application/json
+settings: {}
+examples: ./.resources/Get the latest saved candidates.resources/examples
+order: 2000

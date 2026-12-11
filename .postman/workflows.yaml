@@ -4,3 +4,5 @@ workflows:
       collection: ../postman/collections/MT5 Bridge Pending Orders
     - spec: ../postman/specs/analytics-review.yaml
       collection: ../postman/collections/XYN Trader Analytics Review
+    - spec: ../postman/specs/candidate-signals.yaml
+      collection: ../postman/collections/XYN Trader Candidate Signals

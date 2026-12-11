@@ -1,0 +1,100 @@
+$kind: http-example
+name: The latest saved candidate feed.
+request:
+  url: "{{baseUrl}}/api/v1/candidates/latest"
+  method: GET
+  headers:
+    Accept: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "symbol": "string",
+        "timeframe": "string",
+        "generatedAtUtc": "1955-05-14T19:31:11.690Z",
+        "asOfUtc": "1971-05-13T04:41:16.785Z",
+        "horizonHours": 2998,
+        "policyVersion": "string",
+        "policySha256": "string",
+        "modelStatus": "string",
+        "candidates": [
+          {
+            "signalId": "string",
+            "symbol": "string",
+            "timeframe": "string",
+            "timestampUtc": "1956-02-10T03:38:46.593Z",
+            "direction": "BUY BELOW",
+            "status": "CREATED",
+            "horizonHours": 1849,
+            "entryLow": 4812.710762489587,
+            "entryHigh": 1196.0265296511352,
+            "stopLoss": 2960.7256036251783,
+            "tp1": 1354.1238475590944,
+            "tp2": 710.8055078424513,
+            "tp3": 9448.883507866412,
+            "tp1RiskReward": 270.1333165168762,
+            "tp2RiskReward": 7176.06124933809,
+            "tp3RiskReward": 1339.0372367575765,
+            "zoneTouchCount": 3437,
+            "adx14": 9164.261645637453,
+            "policyVersion": "string",
+            "policySha256": "string",
+            "entryOrderType": "null",
+            "entryPrice": 5662.326547317207,
+            "modelProbabilityPositiveOutcome": 135.98843244835734,
+            "modelRawProbabilityPositiveOutcome": 3696.2689366191626,
+            "modelOutcomeHorizonHours": 9141,
+            "modelVersion": "string",
+            "modelCalibrationMethod": "string",
+            "modelIsCalibrated": false,
+            "modelExpectedValueGrossR": 9692.462764214724,
+            "modelExpectedDurationHours": 1722.4339675158262,
+            "modelExpectedValueMethod": "string"
+          },
+          {
+            "signalId": "string",
+            "symbol": "string",
+            "timeframe": "string",
+            "timestampUtc": "1949-01-12T13:13:55.466Z",
+            "direction": "BUY BELOW",
+            "status": "CLOSED_SL",
+            "horizonHours": 7034,
+            "entryLow": 6255.0692819058895,
+            "entryHigh": 8609.76995434612,
+            "stopLoss": 4047.8926501236856,
+            "tp1": 931.3033148646355,
+            "tp2": 930.4914926178753,
+            "tp3": 3440.563790500164,
+            "tp1RiskReward": 6465.95002617687,
+            "tp2RiskReward": 2345.3589319251478,
+            "tp3RiskReward": 9426.945622544736,
+            "zoneTouchCount": 2971,
+            "adx14": 2596.0883731022477,
+            "policyVersion": "string",
+            "policySha256": "string",
+            "entryOrderType": "SELL LIMIT",
+            "entryPrice": 9311.911654658616,
+            "modelProbabilityPositiveOutcome": 7737.9915048368275,
+            "modelRawProbabilityPositiveOutcome": 4389.281098265201,
+            "modelOutcomeHorizonHours": 7271,
+            "modelVersion": "string",
+            "modelCalibrationMethod": "string",
+            "modelIsCalibrated": false,
+            "modelExpectedValueGrossR": 3137.691509909928,
+            "modelExpectedDurationHours": 3242.610131856054,
+            "modelExpectedValueMethod": "string"
+          }
+        ],
+        "message": "string",
+        "isStale": false,
+        "modelOutcomeHorizonHours": 2420
+      }
+order: 1000

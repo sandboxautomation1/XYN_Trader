@@ -1,0 +1,266 @@
+openapi: 3.1.0
+info:
+  title: XYN Trader Candidate Signals API
+  version: 1.0.0
+  description: Generates and retrieves XAUUSD rule-based signal candidates with outcome statuses resolved from stored H1 and M5 candles.
+servers:
+  - url: http://127.0.0.1:8001
+paths:
+  /api/v1/candidates/generate:
+    post:
+      operationId: generateSignalCandidates
+      summary: Generate XAUUSD signal candidates
+      description: >-
+        Generates candidates from closed H1 candles and evaluates their outcomes
+        against stored M5 outcome candles. If the ordering of entry, stop loss,
+        and TP1 cannot be established because required M5 candles are missing
+        or a single M5 candle touches multiple relevant levels, the candidate
+        status is UNRESOLVED. A later generation can update that status when
+        more M5 candles become available.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CandidateGenerationRequest'
+      responses:
+        '200':
+          description: Candidates and their current lifecycle or outcome statuses.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CandidateGenerationResponse'
+        '422':
+          description: The request body or its candle data is invalid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '503':
+          description: The candle feed is stale or candidate generation is unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/candidates/latest:
+    get:
+      operationId: getLatestSignalCandidates
+      summary: Get the latest saved candidates
+      description: Returns the latest archived candidate feed. Unresolved outcomes are preserved while the feed is stale.
+      responses:
+        '200':
+          description: The latest saved candidate feed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CandidateGenerationResponse'
+        '404':
+          description: No candidate feed has been saved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: The saved candidate feed is unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    CandidateGenerationRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        symbol:
+          type: string
+          const: XAUUSD
+          default: XAUUSD
+        interval:
+          type: string
+          const: 1h
+          default: 1h
+        candles:
+          type: array
+          minItems: 100
+          maxItems: 2500
+          items:
+            $ref: '#/components/schemas/CandidateCandle'
+      required: [candles]
+    CandidateCandle:
+      type: object
+      additionalProperties: false
+      properties:
+        timestampUtc:
+          type: string
+          format: date-time
+        open:
+          type: number
+          exclusiveMinimum: 0
+        high:
+          type: number
+          exclusiveMinimum: 0
+        low:
+          type: number
+          exclusiveMinimum: 0
+        close:
+          type: number
+          exclusiveMinimum: 0
+      required: [timestampUtc, open, high, low, close]
+    CandidateGenerationResponse:
+      type: object
+      properties:
+        symbol:
+          type: string
+        timeframe:
+          type: string
+        generatedAtUtc:
+          type: string
+          format: date-time
+        asOfUtc:
+          type: string
+          format: date-time
+        horizonHours:
+          type: integer
+        policyVersion:
+          type: string
+        policySha256:
+          type: string
+        modelStatus:
+          type: string
+        isStale:
+          type: boolean
+          default: false
+        candidates:
+          type: array
+          items:
+            $ref: '#/components/schemas/GeneratedCandidate'
+        message:
+          type: string
+        modelOutcomeHorizonHours:
+          type: [integer, 'null']
+      required:
+        - symbol
+        - timeframe
+        - generatedAtUtc
+        - asOfUtc
+        - horizonHours
+        - policyVersion
+        - policySha256
+        - modelStatus
+        - candidates
+        - message
+    GeneratedCandidate:
+      type: object
+      properties:
+        signalId:
+          type: string
+        symbol:
+          type: string
+        timeframe:
+          type: string
+        timestampUtc:
+          type: string
+          format: date-time
+        direction:
+          type: string
+          enum: [BUY BELOW, SELL BELOW]
+        entryOrderType:
+          type: [string, 'null']
+          enum: [BUY LIMIT, SELL LIMIT, null]
+        entryPrice:
+          type: [number, 'null']
+        status:
+          type: string
+          description: UNRESOLVED means H1/M5 data cannot establish the order of entry and exit levels. It may be recomputed by a later generation.
+          enum: [CREATED, TRIGGERED, CLOSED_TP, CLOSED_SL, UNRESOLVED, EXPIRED]
+        horizonHours:
+          type: integer
+        entryLow:
+          type: number
+        entryHigh:
+          type: number
+        stopLoss:
+          type: number
+        tp1:
+          type: number
+        tp2:
+          type: number
+        tp3:
+          type: number
+        tp1RiskReward:
+          type: number
+        tp2RiskReward:
+          type: number
+        tp3RiskReward:
+          type: number
+        zoneTouchCount:
+          type: integer
+        adx14:
+          type: number
+        policyVersion:
+          type: string
+        policySha256:
+          type: string
+        modelProbabilityPositiveOutcome:
+          type: [number, 'null']
+        modelRawProbabilityPositiveOutcome:
+          type: [number, 'null']
+        modelOutcomeHorizonHours:
+          type: [integer, 'null']
+        modelVersion:
+          type: [string, 'null']
+        modelCalibrationMethod:
+          type: [string, 'null']
+        modelIsCalibrated:
+          type: [boolean, 'null']
+        modelExpectedValueGrossR:
+          type: [number, 'null']
+        modelExpectedDurationHours:
+          type: [number, 'null']
+        modelExpectedValueMethod:
+          type: [string, 'null']
+      required:
+        - signalId
+        - symbol
+        - timeframe
+        - timestampUtc
+        - direction
+        - status
+        - horizonHours
+        - entryLow
+        - entryHigh
+        - stopLoss
+        - tp1
+        - tp2
+        - tp3
+        - tp1RiskReward
+        - tp2RiskReward
+        - tp3RiskReward
+        - zoneTouchCount
+        - adx14
+        - policyVersion
+        - policySha256
+    ErrorResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+      required: [detail]
+    ValidationErrorResponse:
+      type: object
+      properties:
+        detail:
+          type: array
+          items:
+            type: object
+            properties:
+              loc:
+                type: array
+                items: {}
+              msg:
+                type: string
+              type:
+                type: string
+            required: [loc, msg, type]
+      required: [detail]

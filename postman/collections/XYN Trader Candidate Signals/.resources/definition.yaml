@@ -1,0 +1,5 @@
+$kind: collection
+description: Generates and retrieves XAUUSD candidates. Set candidateGenerationPayload to real closed H1 XAUUSD candles before sending the generate request.
+variables:
+  baseUrl: http://127.0.0.1:8001
+  candidateGenerationPayload: ''

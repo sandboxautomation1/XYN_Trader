@@ -62,7 +62,7 @@
         <div><div class="panel-kicker">ПРАВИЛОВ ГЕНЕРАТОР · H1 / 1H · 24H · 48H</div><h2>Сигнали<small>(@FilteredSignals.Count())</small></h2></div>
         <div class="filters">
             <label class="search-input"><span aria-hidden="true">⌕</span><input @bind="Search" placeholder="Търси ID" aria-label="Търси сигнал" /></label>
-            <select @bind="Status" aria-label="Филтър по статус"><option value="">Всички статуси</option><option value="CREATED">Чака вход</option><option value="TRIGGERED">Активен</option><option value="CLOSED_TP">Цел достигната</option><option value="CLOSED_SL">Стоп</option><option value="EXPIRED">Изтекъл</option></select>
+            <select @bind="Status" aria-label="Филтър по статус"><option value="">Всички статуси</option><option value="CREATED">Чака вход</option><option value="TRIGGERED">Активен</option><option value="CLOSED_TP">Цел достигната</option><option value="CLOSED_SL">Стоп</option><option value="UNRESOLVED">Неуточнени</option><option value="EXPIRED">Изтекъл</option></select>
             <select @bind="Direction" aria-label="Филтър по посока"><option value="">Всички посоки</option><option value="BUY BELOW">BUY LIMIT</option><option value="SELL BELOW">SELL LIMIT</option></select>
             <select @bind="HorizonFilter" @bind:after="EnsureValidatedThresholdSelection" aria-label="Филтър по хоризонт"><option value="">Всички хоризонти</option><option value="1">1 час</option><option value="24">24 часа</option><option value="48">48 часа</option></select>
             <select @bind="MinimumModelProbability" aria-label="Минимална AI вероятност">
@@ -105,6 +105,10 @@
                         <span class="status @(IsLiveEntryReached(signal) ? "live_entry" : signal.Status.ToLowerInvariant())">
                             @(IsLiveEntryReached(signal) ? "ВХОД ДОСТИГНАТ" : GetStatusLabel(signal.Status))
                         </span>
+                        @if (signal.Status == "UNRESOLVED")
+                        {
+                            <small class="signal-status-note">Наличните M5 свещи не установяват кое ниво е достигнато първо.</small>
+                        }
                     </div>
 
                     <div class="signal-card-meta">
@@ -536,6 +540,7 @@
         ("АКТИВНИ", "OPEN", "Очакват вход или развиват се", "green"),
         ("TP1", "CLOSED_TP", "Първа цел е достигната", "green"),
         ("СТОП", "CLOSED_SL", "Сценарийът е приключил", "red"),
+        ("НЕУТОЧНЕНИ", "UNRESOLVED", "M5 свещите не установяват реда на събитията", "muted"),
         ("ИЗТЕКЛИ", "EXPIRED", "Хоризонтът е изтекъл", "muted")
     ];
 
@@ -912,6 +917,7 @@
         "TRIGGERED" => "АКТИВЕН",
         "CLOSED_TP" => "ЦЕЛ ДОСТИГНАТА",
         "CLOSED_SL" => "СТОП",
+        "UNRESOLVED" => "НЕУТОЧНЕН",
         "EXPIRED" => "ИЗТЕКЪЛ",
         _ => status
     };

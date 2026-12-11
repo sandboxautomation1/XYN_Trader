@@ -1680,6 +1680,19 @@ p {
         background: #302221;
     }
 
+    .status.unresolved {
+        color: #e2c68d;
+        border: 1px solid #50452f;
+        background: #302a1f;
+    }
+
+    .signal-status-note {
+        display: block;
+        margin-top: 0.3rem;
+        color: #cabb98;
+        font-size: 0.75rem;
+    }
+
     .status.expired {
         color: #a2a69b;
         border: 1px solid #3a3d37;

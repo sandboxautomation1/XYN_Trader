@@ -1,0 +1,22 @@
+$kind: http-example
+name: The saved candidate feed is unavailable.
+request:
+  url: "{{baseUrl}}/api/v1/candidates/latest"
+  method: GET
+  headers:
+    Accept: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 503
+  statusText: Service Unavailable
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "detail": "string"
+      }
+order: 3000

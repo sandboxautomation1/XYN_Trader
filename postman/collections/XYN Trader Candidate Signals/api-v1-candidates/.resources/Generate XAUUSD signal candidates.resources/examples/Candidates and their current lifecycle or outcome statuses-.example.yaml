@@ -1,0 +1,246 @@
+$kind: http-example
+name: Candidates and their current lifecycle or outcome statuses.
+request:
+  url: "{{baseUrl}}/api/v1/candidates/generate"
+  method: POST
+  headers:
+    Accept: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "candles": [
+          {
+            "timestampUtc": "1988-03-28T15:56:47.065Z",
+            "open": 7488.503266943619,
+            "high": 6909.436590417521,
+            "low": 2330.900512767723,
+            "close": 7429.728676455794
+          },
+          {
+            "timestampUtc": "1967-02-18T17:58:54.358Z",
+            "open": 3935.446193563519,
+            "high": 6602.9779021155555,
+            "low": 2484.2562829558738,
+            "close": 139.40262791584246
+          },
+          {
+            "timestampUtc": "1947-01-22T01:15:46.648Z",
+            "open": 3176.8058991606813,
+            "high": 2023.3915559637826,
+            "low": 4759.182128880639,
+            "close": 6012.916832799558
+          },
+          {
+            "timestampUtc": "2017-09-04T13:29:40.248Z",
+            "open": 2104.4214336012956,
+            "high": 8566.050529061351,
+            "low": 1963.8746382540558,
+            "close": 1240.5830568592064
+          },
+          {
+            "timestampUtc": "1948-01-17T17:10:02.406Z",
+            "open": 606.4653992373496,
+            "high": 2003.35587048647,
+            "low": 4615.0351958530955,
+            "close": 1384.1027346870396
+          },
+          {
+            "timestampUtc": "1993-11-09T17:44:39.743Z",
+            "open": 7722.202947881306,
+            "high": 8189.504207063001,
+            "low": 2773.2440360053442,
+            "close": 7999.294053902617
+          },
+          {
+            "timestampUtc": "1989-06-07T11:06:48.152Z",
+            "open": 9386.247745936038,
+            "high": 8366.78569679032,
+            "low": 2117.7216505976394,
+            "close": 2082.234496364603
+          },
+          {
+            "timestampUtc": "1984-12-03T19:11:00.619Z",
+            "open": 8865.554760966683,
+            "high": 3556.4410347209778,
+            "low": 8552.106634634081,
+            "close": 3682.50293789641
+          },
+          {
+            "timestampUtc": "1961-01-20T02:05:43.499Z",
+            "open": 1877.8091513754334,
+            "high": 8807.917792958673,
+            "low": 6102.40205959091,
+            "close": 4500.896016458282
+          },
+          {
+            "timestampUtc": "1950-03-12T05:24:33.783Z",
+            "open": 5562.7293753949925,
+            "high": 3932.549790628953,
+            "low": 5148.587709781714,
+            "close": 9138.313701483421
+          },
+          {
+            "timestampUtc": "1948-09-20T07:22:23.165Z",
+            "open": 5263.72910856735,
+            "high": 278.41530889552087,
+            "low": 4253.644202335505,
+            "close": 8882.391156477155
+          },
+          {
+            "timestampUtc": "1984-11-26T17:00:09.125Z",
+            "open": 9174.765637355624,
+            "high": 7027.348992781015,
+            "low": 7754.429013433633,
+            "close": 3548.982773883734
+          },
+          {
+            "timestampUtc": "1999-03-23T10:19:24.607Z",
+            "open": 8480.804291284643,
+            "high": 9163.232300182106,
+            "low": 2957.9071137937717,
+            "close": 9245.079522557324
+          },
+          {
+            "timestampUtc": "1958-01-14T08:33:08.772Z",
+            "open": 8596.440387086943,
+            "high": 42.18431352614425,
+            "low": 983.5360080678947,
+            "close": 2368.8862929509487
+          },
+          {
+            "timestampUtc": "1999-08-17T11:01:01.612Z",
+            "open": 2172.33338473388,
+            "high": 3338.662588215433,
+            "low": 6674.056925004348,
+            "close": 9811.155022217892
+          },
+          {
+            "timestampUtc": "1996-02-09T18:46:31.585Z",
+            "open": 665.3041910110041,
+            "high": 1418.5958294272423,
+            "low": 1758.3600341861602,
+            "close": 3202.682784173172
+          },
+          {
+            "timestampUtc": "2026-04-06T22:38:20.432Z",
+            "open": 6854.185571925249,
+            "high": 1323.892588827759,
+            "low": 135.9529699292034,
+            "close": 2421.281086402945
+          },
+          {
+            "timestampUtc": "1965-01-10T08:41:46.580Z",
+            "open": 269.7476533972658,
+            "high": 3455.54958357499,
+            "low": 7949.692073422018,
+            "close": 572.5176417708863
+          },
+          {
+            "timestampUtc": "1970-04-30T07:53:48.673Z",
+            "open": 5432.136950187618,
+            "high": 6516.384333644761,
+            "low": 807.8468880939763,
+            "close": 2275.4758688739967
+          },
+          {
+            "timestampUtc": "1977-05-08T03:27:21.510Z",
+            "open": 7898.838592741173,
+            "high": 5163.613299376564,
+            "low": 251.7335413233377,
+            "close": 4484.869336588308
+          }
+        ],
+        "symbol": "XAUUSD",
+        "interval": "1h"
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "symbol": "string",
+        "timeframe": "string",
+        "generatedAtUtc": "1955-05-14T19:31:11.690Z",
+        "asOfUtc": "1971-05-13T04:41:16.785Z",
+        "horizonHours": 2998,
+        "policyVersion": "string",
+        "policySha256": "string",
+        "modelStatus": "string",
+        "candidates": [
+          {
+            "signalId": "string",
+            "symbol": "string",
+            "timeframe": "string",
+            "timestampUtc": "1956-02-10T03:38:46.593Z",
+            "direction": "BUY BELOW",
+            "status": "CREATED",
+            "horizonHours": 1849,
+            "entryLow": 4812.710762489587,
+            "entryHigh": 1196.0265296511352,
+            "stopLoss": 2960.7256036251783,
+            "tp1": 1354.1238475590944,
+            "tp2": 710.8055078424513,
+            "tp3": 9448.883507866412,
+            "tp1RiskReward": 270.1333165168762,
+            "tp2RiskReward": 7176.06124933809,
+            "tp3RiskReward": 1339.0372367575765,
+            "zoneTouchCount": 3437,
+            "adx14": 9164.261645637453,
+            "policyVersion": "string",
+            "policySha256": "string",
+            "entryOrderType": "null",
+            "entryPrice": 5662.326547317207,
+            "modelProbabilityPositiveOutcome": 135.98843244835734,
+            "modelRawProbabilityPositiveOutcome": 3696.2689366191626,
+            "modelOutcomeHorizonHours": 9141,
+            "modelVersion": "string",
+            "modelCalibrationMethod": "string",
+            "modelIsCalibrated": false,
+            "modelExpectedValueGrossR": 9692.462764214724,
+            "modelExpectedDurationHours": 1722.4339675158262,
+            "modelExpectedValueMethod": "string"
+          },
+          {
+            "signalId": "string",
+            "symbol": "string",
+            "timeframe": "string",
+            "timestampUtc": "1949-01-12T13:13:55.466Z",
+            "direction": "BUY BELOW",
+            "status": "CLOSED_SL",
+            "horizonHours": 7034,
+            "entryLow": 6255.0692819058895,
+            "entryHigh": 8609.76995434612,
+            "stopLoss": 4047.8926501236856,
+            "tp1": 931.3033148646355,
+            "tp2": 930.4914926178753,
+            "tp3": 3440.563790500164,
+            "tp1RiskReward": 6465.95002617687,
+            "tp2RiskReward": 2345.3589319251478,
+            "tp3RiskReward": 9426.945622544736,
+            "zoneTouchCount": 2971,
+            "adx14": 2596.0883731022477,
+            "policyVersion": "string",
+            "policySha256": "string",
+            "entryOrderType": "SELL LIMIT",
+            "entryPrice": 9311.911654658616,
+            "modelProbabilityPositiveOutcome": 7737.9915048368275,
+            "modelRawProbabilityPositiveOutcome": 4389.281098265201,
+            "modelOutcomeHorizonHours": 7271,
+            "modelVersion": "string",
+            "modelCalibrationMethod": "string",
+            "modelIsCalibrated": false,
+            "modelExpectedValueGrossR": 3137.691509909928,
+            "modelExpectedDurationHours": 3242.610131856054,
+            "modelExpectedValueMethod": "string"
+          }
+        ],
+        "message": "string",
+        "isStale": false,
+        "modelOutcomeHorizonHours": 2420
+      }
+order: 1000

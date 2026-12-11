@@ -1,0 +1,17 @@
+$kind: http-request
+description: >-
+  Generates candidates from closed H1 candles and evaluates their outcomes against
+  stored M5 outcome candles. Set candidateGenerationPayload to a valid JSON
+  request containing 100 to 2500 real, closed H1 XAUUSD candles before sending.
+  If M5 data cannot establish the order of entry, stop loss, and TP1, the status
+  is UNRESOLVED and may be updated by a later generation.
+url: '{{baseUrl}}/api/v1/candidates/generate'
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: '{{candidateGenerationPayload}}'
+settings: {}
+order: 1000

@@ -8,6 +8,7 @@ import math
 import os
 import sqlite3
 import threading
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -76,6 +77,39 @@ def _connect() -> sqlite3.Connection:
     )
     connection.commit()
     return connection
+
+
+def load_outcome_candles(start_utc: pd.Timestamp, end_utc: pd.Timestamp) -> pd.DataFrame:
+    """Read stored, closed M5 outcome candles without creating or changing the database."""
+    columns = ["timestamp_utc", "open", "high", "low", "close", "bar_close_utc"]
+    start = pd.Timestamp(start_utc)
+    end = pd.Timestamp(end_utc)
+    if start.tzinfo is None or end.tzinfo is None or end <= start or not DATABASE_PATH.exists():
+        return pd.DataFrame(columns=columns)
+
+    try:
+        database_uri = f"{DATABASE_PATH.resolve().as_uri()}?mode=ro"
+        with closing(sqlite3.connect(database_uri, uri=True, timeout=5)) as connection:
+            table = connection.execute(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'outcome_candles'"
+            ).fetchone()
+            if table is None:
+                return pd.DataFrame(columns=columns)
+            frame = pd.read_sql_query(
+                "SELECT timestamp_utc, open, high, low, close FROM outcome_candles "
+                "WHERE symbol = 'XAUUSD' AND timestamp_utc >= ? AND timestamp_utc < ? "
+                "ORDER BY timestamp_utc",
+                connection,
+                params=(start.tz_convert("UTC").isoformat(), end.tz_convert("UTC").isoformat()),
+            )
+    except (OSError, sqlite3.Error, pd.errors.DatabaseError):
+        return pd.DataFrame(columns=columns)
+
+    if frame.empty:
+        return pd.DataFrame(columns=columns)
+    frame["timestamp_utc"] = pd.to_datetime(frame["timestamp_utc"], utc=True)
+    frame["bar_close_utc"] = frame["timestamp_utc"] + pd.Timedelta(minutes=5)
+    return frame.loc[frame["bar_close_utc"] <= end.tz_convert("UTC")].reset_index(drop=True)
 
 
 def _load_state(connection: sqlite3.Connection) -> dict[str, Any]:
@@ -884,13 +918,14 @@ def run_cycle() -> dict[str, Any]:
                 "SELECT COUNT(*) AS count FROM outcome_candles WHERE symbol = 'XAUUSD'"
             ).fetchone()["count"]
             if outcome_count < 100:
-                horizon_state = state["horizons"].get("1h", _empty_horizon())
-                horizon_state["training_state"] = "collecting_outcome_candles"
-                horizon_state["message"] = (
-                    "За правилно етикетиране на резултатите в рамките на 1 час са нужни поне "
-                    "100 затворени M5 свещи."
-                )
-                state["horizons"]["1h"] = horizon_state
+                for horizon in HORIZONS:
+                    horizon_state = state["horizons"].get(horizon, _empty_horizon())
+                    horizon_state["training_state"] = "collecting_outcome_candles"
+                    horizon_state["message"] = (
+                        "За правилно етикетиране с M5 свещи са нужни поне "
+                        "100 затворени outcome свещи."
+                    )
+                    state["horizons"][horizon] = horizon_state
 
             try:
                 generation = generate_candidates(
@@ -905,24 +940,31 @@ def run_cycle() -> dict[str, Any]:
                 _save_state(connection, state)
                 return state
 
+            outcome_path: Path | None = None
+            outcome_interval: str | None = None
+            if outcome_count >= 100:
+                try:
+                    outcome_frame = pd.read_sql_query(
+                        "SELECT timestamp_utc, open, high, low, close FROM outcome_candles "
+                        "WHERE symbol = 'XAUUSD' ORDER BY timestamp_utc",
+                        connection,
+                    )
+                    outcome_path = data_directory / "outcome_candles.csv"
+                    outcome_frame.to_csv(outcome_path, index=False)
+                    outcome_interval = "5min"
+                except Exception as error:  # Preserve intake and surface a failed M5 outcome read.
+                    state["status"] = "cycle_error"
+                    state["last_error"] = f"M5 outcome candles could not be prepared ({type(error).__name__})."
+                    _save_state(connection, state)
+                    return state
+
             for horizon in HORIZONS:
                 horizon_state = state["horizons"].get(horizon, _empty_horizon())
                 dataset_path = data_directory / "datasets" / f"{horizon}.csv"
                 try:
-                    outcome_path: Path | None = None
-                    outcome_interval: str | None = None
-                    if horizon == "1h":
-                        if outcome_count < 100:
-                            state["horizons"][horizon] = horizon_state
-                            continue
-                        outcome_frame = pd.read_sql_query(
-                            "SELECT timestamp_utc, open, high, low, close FROM outcome_candles "
-                            "WHERE symbol = 'XAUUSD' ORDER BY timestamp_utc",
-                            connection,
-                        )
-                        outcome_path = data_directory / "outcome_candles.csv"
-                        outcome_frame.to_csv(outcome_path, index=False)
-                        outcome_interval = "5min"
+                    if outcome_path is None or outcome_interval is None:
+                        state["horizons"][horizon] = horizon_state
+                        continue
                     prepared = prepare_dataset(
                         candle_path,
                         candidates_path,
@@ -931,6 +973,7 @@ def run_cycle() -> dict[str, Any]:
                         "1h",
                         outcome_path,
                         outcome_interval,
+                        ambiguous_policy="remove",
                     )
                     horizon_state.update(
                         candidate_rows=prepared["candidate_rows"],

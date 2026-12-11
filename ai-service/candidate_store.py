@@ -14,6 +14,7 @@ from storage_paths import learning_database_path
 ROOT = Path(__file__).resolve().parent
 DATABASE_PATH = learning_database_path(ROOT)
 MAXIMUM_ARCHIVED_CANDIDATES = max(100, int(os.environ.get("XYN_MAX_ARCHIVED_CANDIDATES", "2000")))
+STATUS_RESOLUTION_VERSION = "m5-sequence-v1"
 
 
 def _connect() -> sqlite3.Connection:
@@ -49,6 +50,7 @@ def save_candidate_feed(response: dict[str, Any]) -> None:
             (json.dumps({key: value for key, value in response.items() if key != "candidates"}),),
         )
         for candidate in candidates:
+            archived_candidate = {**candidate, "_statusResolutionVersion": STATUS_RESOLUTION_VERSION}
             connection.execute(
                 "INSERT INTO candidate_archive(signal_id, timestamp_utc, candidate_json) VALUES(?, ?, ?) "
                 "ON CONFLICT(signal_id) DO UPDATE SET timestamp_utc=excluded.timestamp_utc, "
@@ -56,7 +58,7 @@ def save_candidate_feed(response: dict[str, Any]) -> None:
                 (
                     str(candidate["signalId"]),
                     str(candidate["timestampUtc"]),
-                    json.dumps(candidate, ensure_ascii=False),
+                    json.dumps(archived_candidate, ensure_ascii=False),
                 ),
             )
         connection.execute(
@@ -88,7 +90,14 @@ def get_latest_candidate_feed() -> dict[str, Any] | None:
         candidates = [json.loads(row["candidate_json"]) for row in rows]
         now = datetime.now(timezone.utc)
         for candidate in candidates:
-            if candidate.get("status") not in {"CLOSED_TP", "CLOSED_SL", "EXPIRED"}:
+            resolution_version = candidate.pop("_statusResolutionVersion", None)
+            if resolution_version != STATUS_RESOLUTION_VERSION and candidate.get("status") in {
+                "CLOSED_TP",
+                "CLOSED_SL",
+            }:
+                # Legacy H1-only terminal outcomes did not establish intrabar order.
+                candidate["status"] = "UNRESOLVED"
+            if candidate.get("status") not in {"CLOSED_TP", "CLOSED_SL", "UNRESOLVED", "EXPIRED"}:
                 timestamp_text = str(candidate.get("timestampUtc", ""))
                 try:
                     timestamp = datetime.fromisoformat(timestamp_text.replace("Z", "+00:00"))

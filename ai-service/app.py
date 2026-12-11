@@ -326,7 +326,7 @@ class GeneratedCandidate(BaseModel):
     direction: Literal["BUY BELOW", "SELL BELOW"]
     entry_order_type: Literal["BUY LIMIT", "SELL LIMIT"] | None = None
     entry_price: float | None = None
-    status: Literal["CREATED", "TRIGGERED", "CLOSED_TP", "CLOSED_SL", "EXPIRED"]
+    status: Literal["CREATED", "TRIGGERED", "CLOSED_TP", "CLOSED_SL", "UNRESOLVED", "EXPIRED"]
     horizon_hours: int
     entry_low: float
     entry_high: float
@@ -373,11 +373,75 @@ class CandidateFeedUnavailable(ValueError):
     """The request does not contain a fresh, usable H1 market feed."""
 
 
+def _resolve_h1_event_with_m5(
+    candidate: dict[str, object],
+    h1_bar: object,
+    outcome_candles: pd.DataFrame | None,
+    entered: bool,
+) -> str:
+    """Resolve an H1 entry/exit overlap only when M5 chronology supports it."""
+    if outcome_candles is None or outcome_candles.empty:
+        return "UNRESOLVED"
+
+    bar_start = pd.Timestamp(getattr(h1_bar, "timestamp_utc"))
+    bar_end = bar_start + pd.Timedelta(hours=1)
+    segment = outcome_candles.loc[
+        (outcome_candles["timestamp_utc"] >= bar_start)
+        & (outcome_candles["timestamp_utc"] < bar_end)
+    ]
+    bars_by_time = {
+        pd.Timestamp(bar.timestamp_utc): bar
+        for bar in segment.itertuples(index=False)
+    }
+
+    direction = str(candidate["direction"])
+    for offset in range(12):
+        timestamp = bar_start + pd.Timedelta(minutes=5 * offset)
+        bar = bars_by_time.get(timestamp)
+        if bar is None:
+            return "UNRESOLVED"
+
+        entry_touched = (
+            float(bar.low) <= float(candidate["entry_high"])
+            and float(bar.high) >= float(candidate["entry_low"])
+        )
+        stop_hit = (
+            float(bar.low) <= float(candidate["stop_loss"])
+            if direction == "BUY BELOW"
+            else float(bar.high) >= float(candidate["stop_loss"])
+        )
+        tp_hit = (
+            float(bar.high) >= float(candidate["tp1"])
+            if direction == "BUY BELOW"
+            else float(bar.low) <= float(candidate["tp1"])
+        )
+
+        if not entered:
+            if entry_touched:
+                if stop_hit or tp_hit:
+                    return "UNRESOLVED"
+                entered = True
+            elif stop_hit or tp_hit:
+                return "EXPIRED"
+            continue
+
+        if stop_hit and tp_hit:
+            return "UNRESOLVED"
+        if stop_hit:
+            return "CLOSED_SL"
+        if tp_hit:
+            return "CLOSED_TP"
+
+    # H1 showed an entry/exit event, but the complete M5 sequence did not confirm it.
+    return "UNRESOLVED"
+
+
 def _candidate_status(
     candidate: dict[str, object],
     candles: pd.DataFrame,
     as_of_utc: pd.Timestamp,
     horizon_hours: int,
+    outcome_candles: pd.DataFrame | None = None,
 ) -> str:
     direction = str(candidate["direction"])
     decision_time = pd.Timestamp(candidate["timestamp_utc"])
@@ -394,16 +458,16 @@ def _candidate_status(
         tp_hit = float(bar.high) >= float(candidate["tp1"]) if direction == "BUY BELOW" else float(bar.low) <= float(candidate["tp1"])
         if not entered:
             if entry_touched:
-                if stop_hit:
-                    return "CLOSED_SL"
-                if tp_hit:
-                    return "CLOSED_TP"
+                if stop_hit or tp_hit:
+                    return _resolve_h1_event_with_m5(candidate, bar, outcome_candles, entered)
                 entered = True
                 status = "TRIGGERED"
             elif stop_hit or tp_hit:
                 return "EXPIRED"
             continue
         if entered:
+            if stop_hit and tp_hit:
+                return _resolve_h1_event_with_m5(candidate, bar, outcome_candles, entered)
             if stop_hit:
                 return "CLOSED_SL"
             if tp_hit:
@@ -437,6 +501,7 @@ def _candidate_scoring_model(
 
 def _generate_candidate_response(request: CandidateGenerationRequest) -> CandidateGenerationResponse:
     from generate_candidates import generate_candidates
+    from learning import load_outcome_candles
 
     now = pd.Timestamp.now(tz="UTC")
     frame = pd.DataFrame(
@@ -463,6 +528,12 @@ def _generate_candidate_response(request: CandidateGenerationRequest) -> Candida
     if now - as_of_utc > MAXIMUM_CLOSED_CANDLE_AGE:
         raise CandidateFeedUnavailable("The latest closed H1 candle is older than four hours.")
 
+    candidate_horizons = (1, 24, 48)
+    outcome_candles = load_outcome_candles(
+        as_of_utc - pd.Timedelta(hours=max(candidate_horizons)),
+        as_of_utc,
+    )
+
     with tempfile.TemporaryDirectory(prefix="xyn-candidates-") as temporary_directory:
         temporary_path = Path(temporary_directory)
         candles_path = temporary_path / "candles.csv"
@@ -473,7 +544,6 @@ def _generate_candidate_response(request: CandidateGenerationRequest) -> Candida
 
     policy_version = str(metadata["policy_version"])
     policy_sha256 = str(metadata["policy_sha256"])
-    candidate_horizons = (1, 24, 48)
     horizon_models = {
         horizon: _candidate_scoring_model(policy_version, policy_sha256, horizon)
         for horizon in candidate_horizons
@@ -533,7 +603,7 @@ def _generate_candidate_response(request: CandidateGenerationRequest) -> Candida
                     direction=str(row["direction"]),
                     entry_order_type=str(row["entry_order_type"]),
                     entry_price=float(row["entry_price"]),
-                    status=_candidate_status(row, frame, as_of_utc, horizon_hours),
+                    status=_candidate_status(row, frame, as_of_utc, horizon_hours, outcome_candles),
                     horizon_hours=horizon_hours,
                     entry_low=float(row["entry_low"]),
                     entry_high=float(row["entry_high"]),
