@@ -508,6 +508,7 @@ p {
 
     .market-status-panel.market-stale,
     .market-status-panel.market-error {
+        box-shadow: 0 5px 18px #31452b;
         border-color: #58332e;
         background: #251b19;
     }
@@ -600,6 +601,7 @@ p {
     border: 1px solid var(--border);
     border-radius: 7px;
     background: linear-gradient(135deg, #191c17, #171915);
+    box-shadow: 0 5px 18px #31452b !important;
 }
 
 .metric-label {
@@ -4286,11 +4288,12 @@ body {
     background: #ffffff00 !important;
     border-color: #dfe6dc !important;
     color: #29372c !important;
-    box-shadow: 0 5px 18px #31452b08;
+    box-shadow: 0 5px 18px #31452b;
 }
 
 :is(.connection-pill, .demo-banner, .live-quote-strip, .live-entry-alert, .market-status-panel, .metric-card, .panel, .market-chart-unavailable, .position-card, .position-protection-editor, .position-limit-editor, .stat-card, .signal-card, .signal-entry, .signal-level, .signal-metric, .signal-expected-value, .signal-pnl-summary, .signal-disclosure, .signal-order-form, .signal-factor-group, .signal-factor-group li, .scenario-card, .scenario-levels > div, .prediction-card, .generated-signal-fields > div, .sentiment-panel, .news-page-item, .news-item, .calendar-event, .calendar-day, .saved-journal-entry, .learning-horizon, .candidate-activation-card, .user-profile-panel, .saved-journal-panel, .context-score, .signal-row, .indicator-panel) :is(h1, h2, h3, h4, strong, b, span, small, p, label, time, dt, dd, summary, a) {
     color: #29372c !important;
+
 }
 
 .demo-banner,
@@ -4427,7 +4430,7 @@ body {
 .scenario-status.waiting,
 .scenario-status.unavailable,
 .sentiment-tag.neutral {
-    color: #946914 !important;
+    color: white !important;
 }
 
 .status,
@@ -4668,6 +4671,7 @@ body {
 }
 
 .trend-check-panel {
+    box-shadow: 0 5px 18px #31452b;
     margin-bottom: 13px;
     padding: 15px;
 }
@@ -4822,6 +4826,7 @@ body {
     gap: 12px;
     margin-bottom: 13px;
     padding: 16px;
+    box-shadow: 0 5px 18px #31452b;
 }
 
 .trend-signal-heading {

@@ -158,7 +158,7 @@
               "ViewState": "AgIAACwAAAAAAAAAAAAQwDcAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
               "WhenOpened": "2026-11-15T21:34:05.853Z",
-              "EditorCaption": ""
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -170,7 +170,8 @@
               "RelativeToolTip": "Services\\NewsFeedService.cs",
               "ViewState": "AgIAAOUAAAAAAAAAAAAewAcBAAA2AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-15T16:16:20.727Z"
+              "WhenOpened": "2026-11-15T16:16:20.727Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -182,7 +183,8 @@
               "RelativeToolTip": "Components\\Layout\\MainLayout.razor.css",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAASAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
-              "WhenOpened": "2026-11-26T09:58:03.542Z"
+              "WhenOpened": "2026-11-26T09:58:03.542Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -194,7 +196,8 @@
               "RelativeToolTip": "Components\\Layout\\ReconnectModal.razor.css",
               "ViewState": "AgIAAFcAAAAAAAAAAAAAAGwAAAAQAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
-              "WhenOpened": "2026-11-26T09:58:07.041Z"
+              "WhenOpened": "2026-11-26T09:58:07.041Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -206,7 +209,8 @@
               "RelativeToolTip": "Components\\Pages\\Home.razor",
               "ViewState": "AgIAAH8BAAAAAAAAAAAQwHwBAAAWAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-11-15T21:34:11.702Z"
+              "WhenOpened": "2026-11-15T21:34:11.702Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -218,7 +222,8 @@
               "RelativeToolTip": "Components\\Pages\\Scenarios.razor.css",
               "ViewState": "AgIAAEsAAAAAAAAAAAAAAGwAAAASAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
-              "WhenOpened": "2026-11-29T14:45:22.45Z"
+              "WhenOpened": "2026-11-29T14:45:22.45Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -230,7 +235,8 @@
               "RelativeToolTip": "Components\\Layout\\MainLayout.razor",
               "ViewState": "AgIAABoAAAAAAAAAAAAAADUAAAAhAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-11-16T17:27:52.102Z"
+              "WhenOpened": "2026-11-16T17:27:52.102Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -242,7 +248,8 @@
               "RelativeToolTip": "appsettings.json",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAArAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2026-11-12T17:51:25.108Z"
+              "WhenOpened": "2026-11-12T17:51:25.108Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -254,7 +261,8 @@
               "RelativeToolTip": "Components\\Pages\\Scenarios.razor",
               "ViewState": "AgIAACsAAAAAAAAAAAAewEYAAAAjAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-11-29T14:45:19.867Z"
+              "WhenOpened": "2026-11-29T14:45:19.867Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -264,10 +272,11 @@
               "RelativeDocumentMoniker": "wwwroot\\app.css",
               "ToolTip": "E:\\Projects_MT5\\XYN_Trader\\wwwroot\\app.css*",
               "RelativeToolTip": "wwwroot\\app.css*",
-              "ViewState": "AgIAAA8TAAAAAAAAAAAiwCcTAAAiAAAAAAAAAA==",
+              "ViewState": "AgIAAKgQAAAAAAAAAAAgwMcQAAAgAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
               "WhenOpened": "2026-11-12T17:22:06.133Z",
-              "EditorCaption": ""
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -279,7 +288,8 @@
               "RelativeToolTip": "Properties\\launchSettings.json",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAABcAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2026-11-12T17:21:44.514Z"
+              "WhenOpened": "2026-11-12T17:21:44.514Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -291,7 +301,8 @@
               "RelativeToolTip": "Components\\Layout\\ReconnectModal.razor.js",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
-              "WhenOpened": "2026-11-29T14:44:06.957Z"
+              "WhenOpened": "2026-11-29T14:44:06.957Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -303,7 +314,8 @@
               "RelativeToolTip": "Components\\App.razor",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAArAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-11-15T21:33:46.996Z"
+              "WhenOpened": "2026-11-15T21:33:46.996Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -315,7 +327,8 @@
               "RelativeToolTip": "README.md",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAABcAAAAoAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
-              "WhenOpened": "2026-11-16T00:56:52.656Z"
+              "WhenOpened": "2026-11-16T00:56:52.656Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -325,7 +338,8 @@
               "ToolTip": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\MSBuild\\Current\\Bin\\amd64\\Microsoft.Common.CurrentVersion.targets",
               "ViewState": "AgIAAFQVAAAAAAAAAAAQwGAVAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003801|",
-              "WhenOpened": "2026-11-12T18:02:50.109Z"
+              "WhenOpened": "2026-11-12T18:02:50.109Z",
+              "OwnerCaption": "%3"
             },
             {
               "$type": "Document",
@@ -337,7 +351,8 @@
               "RelativeToolTip": "Components\\Pages\\Error.razor",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-11-12T17:23:09.399Z"
+              "WhenOpened": "2026-11-12T17:23:09.399Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -349,7 +364,8 @@
               "RelativeToolTip": "Components\\Routes.razor",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-11-16T00:24:03.718Z"
+              "WhenOpened": "2026-11-16T00:24:03.718Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -361,7 +377,8 @@
               "RelativeToolTip": "Components\\_Imports.razor",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-11-15T21:34:02.937Z"
+              "WhenOpened": "2026-11-15T21:34:02.937Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -373,7 +390,8 @@
               "RelativeToolTip": "Components\\ChartText.razor",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-11-16T00:23:59.773Z"
+              "WhenOpened": "2026-11-16T00:23:59.773Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -385,7 +403,8 @@
               "RelativeToolTip": "Components\\Pages\\PricePrediction.razor",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-11-23T09:09:25.283Z"
+              "WhenOpened": "2026-11-23T09:09:25.283Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -397,7 +416,8 @@
               "RelativeToolTip": "Components\\Pages\\News.razor",
               "ViewState": "AgIAAIgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-11-15T21:34:07.039Z"
+              "WhenOpened": "2026-11-15T21:34:07.039Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -409,7 +429,8 @@
               "RelativeToolTip": "Components\\Pages\\News.razor.css",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
-              "WhenOpened": "2026-11-16T17:24:49.315Z"
+              "WhenOpened": "2026-11-16T17:24:49.315Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -421,7 +442,8 @@
               "RelativeToolTip": "Components\\Pages\\Analysis.razor",
               "ViewState": "AgIAAHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-11-16T17:27:32.207Z"
+              "WhenOpened": "2026-11-16T17:27:32.207Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -433,7 +455,8 @@
               "RelativeToolTip": "Components\\Pages\\NotFound.razor",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAEAAAANAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-11-14T14:20:29.589Z"
+              "WhenOpened": "2026-11-14T14:20:29.589Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -445,7 +468,8 @@
               "RelativeToolTip": "ai-service\\signal_policy.json",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAABIAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2026-11-13T14:05:22.244Z"
+              "WhenOpened": "2026-11-13T14:05:22.244Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -457,7 +481,8 @@
               "RelativeToolTip": "Components\\Layout\\ReconnectModal.razor",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-11-16T18:48:23.278Z"
+              "WhenOpened": "2026-11-16T18:48:23.278Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -469,7 +494,8 @@
               "RelativeToolTip": "XYN_Trader.csproj",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
-              "WhenOpened": "2026-11-16T00:22:15.151Z"
+              "WhenOpened": "2026-11-16T00:22:15.151Z",
+              "OwnerCaption": "XYN_Trader.csproj"
             },
             {
               "$type": "Document",
@@ -480,7 +506,8 @@
               "ToolTip": "E:\\Projects_MT5\\XYN_Trader\\XYN_Trader.csproj",
               "RelativeToolTip": "XYN_Trader.csproj",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
-              "WhenOpened": "2026-11-16T00:22:51.069Z"
+              "WhenOpened": "2026-11-16T00:22:51.069Z",
+              "OwnerCaption": "XYN_Trader"
             },
             {
               "$type": "Document",
@@ -492,7 +519,8 @@
               "RelativeToolTip": "ai-service\\requirements.txt",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003109|",
-              "WhenOpened": "2026-11-12T17:41:30.074Z"
+              "WhenOpened": "2026-11-12T17:41:30.074Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -504,7 +532,8 @@
               "RelativeToolTip": "Program.cs",
               "ViewState": "AgIAAP4AAAAAAAAAAAAAAAAAAAASAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-12T17:22:17.692Z"
+              "WhenOpened": "2026-11-12T17:22:17.692Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -516,7 +545,8 @@
               "RelativeToolTip": "appsettings.example.json",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2026-11-12T19:38:09.844Z"
+              "WhenOpened": "2026-11-12T19:38:09.844Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -528,7 +558,8 @@
               "RelativeToolTip": "appsettings.Development.json",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2026-11-12T19:38:09.005Z"
+              "WhenOpened": "2026-11-12T19:38:09.005Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -540,7 +571,8 @@
               "RelativeToolTip": "Services\\DemoMarketDataService.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-12T17:22:13.671Z"
+              "WhenOpened": "2026-11-12T17:22:13.671Z",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -552,7 +584,8 @@
               "RelativeToolTip": "Services\\TwelveDataMarketDataProvider.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAAsAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-12T18:02:05.467Z"
+              "WhenOpened": "2026-11-12T18:02:05.467Z",
+              "OwnerCaption": "%2"
             }
           ]
         }
