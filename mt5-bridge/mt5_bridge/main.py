@@ -544,15 +544,15 @@ class PendingOrderRequest(BaseModel):
     order_type: Literal["BUY LIMIT", "SELL LIMIT", "BUY STOP", "SELL STOP"]
     volume: float = Field(gt=0)
     entry_price: float = Field(gt=0)
-    stop_loss: float = Field(gt=0)
-    take_profit: float = Field(gt=0)
+    stop_loss: float = Field(default=0, ge=0)
+    take_profit: float = Field(default=0, ge=0)
     signal_id: str = Field(min_length=1, max_length=128)
-    expires_at: datetime
+    expires_at: datetime | None = None
 
     @field_validator("expires_at")
     @classmethod
-    def expiry_must_include_timezone(cls, value: datetime) -> datetime:
-        if value.tzinfo is None or value.utcoffset() is None:
+    def expiry_must_include_timezone(cls, value: datetime | None) -> datetime | None:
+        if value is not None and (value.tzinfo is None or value.utcoffset() is None):
             raise ValueError("expires_at must include a timezone")
         return value
 
@@ -562,7 +562,7 @@ class PendingOrderReceipt(BaseModel):
     state: Literal["pending", "executed"]
     order_type: Literal["BUY LIMIT", "SELL LIMIT", "BUY STOP", "SELL STOP"]
     price: float
-    expires_at: datetime
+    expires_at: datetime | None
     existing: bool
 
 class ApiError(BaseModel):

@@ -723,18 +723,18 @@ class MT5Handler:
         sl: float,
         tp: float,
         signal_id: str,
-        expires_at: datetime,
+        expires_at: Optional[datetime],
         magic: int = 123456,
     ) -> tuple[Optional[Dict[str, Any]], Optional[str]]:
-        """Place an expiring pending order at the exact signal entry price."""
+        """Place a pending order at its exact entry price, optionally with an expiry."""
         if order_type not in ("BUY LIMIT", "SELL LIMIT", "BUY STOP", "SELL STOP"):
             return None, "INVALID: Unsupported pending order type."
         if not symbol.strip() or not signal_id.strip() or volume <= 0 or entry_price <= 0:
             return None, "INVALID: Symbol, signal id, volume and entry price are required."
-        if expires_at.tzinfo is None or expires_at.utcoffset() is None:
+        if expires_at is not None and (expires_at.tzinfo is None or expires_at.utcoffset() is None):
             return None, "INVALID: Expiry must include a timezone."
-        expiry_utc = expires_at.astimezone(timezone.utc)
-        if expiry_utc <= datetime.now(timezone.utc):
+        expiry_utc = expires_at.astimezone(timezone.utc) if expires_at is not None else None
+        if expiry_utc is not None and expiry_utc <= datetime.now(timezone.utc):
             return None, "INVALID: The signal has already expired."
 
         if not self.connected and not self.initialize():
@@ -790,7 +790,7 @@ class MT5Handler:
                     "state": "pending",
                     "order_type": order_type,
                     "price": float(existing.price_open),
-                    "expires_at": expiry_utc.isoformat().replace("+00:00", "Z"),
+                    "expires_at": expiry_utc.isoformat().replace("+00:00", "Z") if expiry_utc is not None else None,
                     "existing": True,
                 }, None
 
@@ -808,7 +808,7 @@ class MT5Handler:
                     f"INVALID: Entry price {entry_price} is not aligned to the {symbol} tick size "
                     f"{tick_size:g}. Nearest valid prices are {lower_price:.{digits}f} and {upper_price:.{digits}f}."
                 )
-            if not is_on_step(sl, tick_size) or not is_on_step(tp, tick_size):
+            if (sl > 0 and not is_on_step(sl, tick_size)) or (tp > 0 and not is_on_step(tp, tick_size)):
                 return None, f"INVALID: Stop Loss and Take Profit must align to the {symbol} tick size {tick_size:g}."
             if volume < float(getattr(info, "volume_min", 0) or 0) or volume > float(getattr(info, "volume_max", float("inf"))):
                 return None, f"INVALID: Volume is outside the broker limits for {symbol}."
@@ -828,9 +828,12 @@ class MT5Handler:
                 return None, f"INVALID: Entry is inside the broker's minimum pending-order distance ({minimum_distance:g})."
 
             is_buy = order_type.startswith("BUY")
-            if (is_buy and not (sl < entry_price < tp)) or (not is_buy and not (tp < entry_price < sl)):
-                return None, "INVALID: Stop Loss and Take Profit must be on the correct sides of the signal entry."
-            if min(abs(entry_price - sl), abs(tp - entry_price)) + 1e-12 < minimum_distance:
+            if is_buy and ((sl > 0 and sl >= entry_price) or (tp > 0 and tp <= entry_price)):
+                return None, "INVALID: Stop Loss and Take Profit must be on the correct sides of the entry."
+            if not is_buy and ((sl > 0 and sl <= entry_price) or (tp > 0 and tp >= entry_price)):
+                return None, "INVALID: Stop Loss and Take Profit must be on the correct sides of the entry."
+            if ((sl > 0 and abs(entry_price - sl) + 1e-12 < minimum_distance) or
+                    (tp > 0 and abs(tp - entry_price) + 1e-12 < minimum_distance)):
                 return None, f"INVALID: Stop Loss or Take Profit is inside the broker's minimum distance ({minimum_distance:g})."
 
             request = {
@@ -844,8 +847,8 @@ class MT5Handler:
                 "deviation": 20,
                 "magic": magic,
                 "comment": comment,
-                "type_time": mt5.ORDER_TIME_SPECIFIED,
-                "expiration": int(expiry_utc.timestamp()),
+                "type_time": mt5.ORDER_TIME_SPECIFIED if expiry_utc is not None else mt5.ORDER_TIME_GTC,
+                "expiration": int(expiry_utc.timestamp()) if expiry_utc is not None else 0,
                 "type_filling": mt5.ORDER_FILLING_RETURN,
             }
             result = mt5.order_send(request)
@@ -875,7 +878,7 @@ class MT5Handler:
                 "state": state,
                 "order_type": order_type,
                 "price": entry_price,
-                "expires_at": expiry_utc.isoformat().replace("+00:00", "Z"),
+                "expires_at": expiry_utc.isoformat().replace("+00:00", "Z") if expiry_utc is not None else None,
                 "existing": False,
             }, None
 

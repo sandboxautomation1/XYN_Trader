@@ -1,0 +1,48 @@
+$kind: http-example
+name: The request body is invalid.
+request:
+  url: "{{baseUrl}}/order"
+  method: POST
+  headers:
+    Accept: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "symbol": "XAUUSD",
+        "type": "BUY",
+        "volume": 0.1,
+        "sl": 0,
+        "tp": 0,
+        "comment": "XYN dashboard manual order",
+        "magic": 123456
+      }
+response:
+  statusCode: 422
+  statusText: Unprocessable Entity (WebDAV) (RFC 4918)
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "detail": [
+          {
+            "loc": [
+              "string",
+              "string"
+            ],
+            "msg": "string",
+            "type": "string"
+          },
+          {
+            "loc": [
+              "string",
+              "string"
+            ],
+            "msg": "string",
+            "type": "string"
+          }
+        ]
+      }
+order: 2000

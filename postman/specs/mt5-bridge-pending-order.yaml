@@ -2,10 +2,51 @@ openapi: 3.0.3
 info:
   title: MT5 Bridge Trading Routes
   version: 1.0.0
-  description: Creates an expiring MetaTrader 5 pending order at the exact entry price supplied by a trading signal.
+  description: Sends market orders and places MetaTrader 5 pending orders at a specified entry price.
 servers:
   - url: http://localhost:8000
 paths:
+  /order:
+    post:
+      operationId: createMarketOrder
+      summary: Open a market position
+      description: Sends a BUY or SELL market order to the connected MetaTrader 5 terminal.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarketOrderRequest'
+            example:
+              symbol: XAUUSD
+              type: BUY
+              volume: 0.1
+              sl: 0
+              tp: 0
+              comment: XYN dashboard manual order
+              magic: 123456
+      responses:
+        '200':
+          description: The market order was accepted and a ticket was returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarketOrderReceipt'
+              example:
+                status: ok
+                ticket: 123456789
+        '422':
+          description: The request body is invalid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HttpValidationError'
+        '500':
+          description: MetaTrader 5 rejected the order or did not return a ticket.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
   /tick/{symbol}:
     get:
       operationId: getSymbolTick
@@ -40,12 +81,13 @@ paths:
   /pending-order:
     post:
       operationId: createPendingOrder
-      summary: Place an expiring pending order
+      summary: Place a pending order at a specific price
       description: >-
-        Records a pending order in the connected MetaTrader 5 terminal. Repeating
-        a request with the same symbol and signal_id returns the existing active
-        order instead of placing a duplicate. The bridge never converts the
-        request into a market order.
+        Records a pending order in the connected MetaTrader 5 terminal. The order
+        remains active until filled or canceled when expires_at is omitted.
+        Repeating a request with the same symbol and signal_id returns the
+        existing active order instead of placing a duplicate. The bridge never
+        converts the request into a market order.
       requestBody:
         required: true
         content:
@@ -57,13 +99,12 @@ paths:
               order_type: BUY LIMIT
               volume: 0.1
               entry_price: 2650.0
-              stop_loss: 2640.0
-              take_profit: 2670.0
+              stop_loss: 0
+              take_profit: 0
               signal_id: xau-h1-20261210-001
-              expires_at: '2026-12-10T18:00:00Z'
       responses:
         '201':
-          description: A pending order was placed in MetaTrader 5.
+          description: A pending order was placed in MetaTrader 5. expires_at is null for a good-till-canceled order.
           content:
             application/json:
               schema:
@@ -74,7 +115,7 @@ paths:
                 state: pending
                 order_type: BUY LIMIT
                 price: 2650.0
-                expires_at: '2026-12-10T18:00:00Z'
+                expires_at: null
                 existing: false
         '200':
           description: An active order for this signal already exists and is returned unchanged.
@@ -108,6 +149,45 @@ paths:
                 $ref: '#/components/schemas/ApiError'
 components:
   schemas:
+    MarketOrderRequest:
+      type: object
+      required: [symbol, type, volume]
+      properties:
+        symbol:
+          type: string
+          minLength: 1
+        type:
+          type: string
+          description: BUY or SELL market direction.
+        volume:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+        sl:
+          type: number
+          minimum: 0
+          default: 0
+        tp:
+          type: number
+          minimum: 0
+          default: 0
+        comment:
+          type: string
+          default: ''
+        magic:
+          type: integer
+          format: int64
+          default: 123456
+    MarketOrderReceipt:
+      type: object
+      required: [status, ticket]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+        ticket:
+          type: integer
+          format: int64
     MarketTick:
       type: object
       required: [time, time_msc, bid, ask, last, volume, tick_size]
@@ -138,10 +218,7 @@ components:
         - order_type
         - volume
         - entry_price
-        - stop_loss
-        - take_profit
         - signal_id
-        - expires_at
       properties:
         symbol:
           type: string
@@ -160,11 +237,11 @@ components:
         stop_loss:
           type: number
           minimum: 0
-          exclusiveMinimum: true
+          default: 0
         take_profit:
           type: number
           minimum: 0
-          exclusiveMinimum: true
+          default: 0
         signal_id:
           type: string
           minLength: 1
@@ -172,6 +249,8 @@ components:
         expires_at:
           type: string
           format: date-time
+          nullable: true
+          description: Omit or set to null for a good-till-canceled order.
     PendingOrderReceipt:
       type: object
       required: [status, ticket, state, order_type, price, expires_at, existing]
@@ -193,6 +272,7 @@ components:
         expires_at:
           type: string
           format: date-time
+          nullable: true
         existing:
           type: boolean
     ApiError:

@@ -318,6 +318,74 @@ public sealed class Mt5MarketDataProvider
         }
     }
 
+    public async Task<Mt5DealsResult> GetRecentDealsAsync(
+        string symbol,
+        int days = 90,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(symbol))
+            return Mt5DealsResult.Unavailable("Символът за историята на сделките е празен.");
+
+        var end = DateTimeOffset.UtcNow;
+        var start = end.AddDays(-Math.Clamp(days, 1, 365));
+        var response = await GetJsonAsync(
+            $"history/deals?start={start.ToUnixTimeSeconds()}&end={end.ToUnixTimeSeconds()}",
+            cancellationToken);
+        if (response.Error is not null)
+            return Mt5DealsResult.Unavailable(response.Error);
+
+        try
+        {
+            using var document = JsonDocument.Parse(response.Body!);
+            if (document.RootElement.ValueKind != JsonValueKind.Array)
+                return Mt5DealsResult.Unavailable("MT5 bridge върна невалидна история на сделките.");
+
+            var deals = new List<Mt5Deal>();
+            foreach (var item in document.RootElement.EnumerateArray())
+            {
+                var ticket = ReadInt64(item, "ticket");
+                var symbolValue = item.TryGetProperty("symbol", out var symbolElement) ? symbolElement.GetString() : null;
+                var type = item.TryGetProperty("type", out var typeElement) ? typeElement.GetString() : null;
+                var entry = item.TryGetProperty("entry", out var entryElement) ? entryElement.GetString() : null;
+                var seconds = ReadInt64(item, "time");
+                var profit = ReadDecimal(item, "profit");
+                var commission = ReadDecimal(item, "commission");
+                var swap = ReadDecimal(item, "swap");
+                if (ticket is null || string.IsNullOrWhiteSpace(symbolValue) ||
+                    !symbolValue.Equals(symbol.Trim(), StringComparison.OrdinalIgnoreCase) || string.IsNullOrWhiteSpace(type) ||
+                    string.IsNullOrWhiteSpace(entry) || seconds is null or <= 0 ||
+                    profit is null || commission is null || swap is null)
+                {
+                    continue;
+                }
+
+                deals.Add(new Mt5Deal(
+                    ticket.Value,
+                    symbolValue,
+                    type,
+                    entry,
+                    DateTimeOffset.FromUnixTimeSeconds(seconds.Value),
+                    profit.Value,
+                    commission.Value,
+                    swap.Value));
+            }
+
+            return new Mt5DealsResult(true, deals.OrderByDescending(deal => deal.TimeUtc).ToArray(), null);
+        }
+        catch (JsonException)
+        {
+            return Mt5DealsResult.Unavailable("MT5 bridge върна невалиден JSON за историята на сделките.");
+        }
+        catch (InvalidOperationException)
+        {
+            return Mt5DealsResult.Unavailable("MT5 bridge върна неочакван формат за историята на сделките.");
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return Mt5DealsResult.Unavailable("MT5 bridge върна невалидно време за историята на сделките.");
+        }
+    }
+
     public async Task<SignalRiskCalculationResult> CalculateSignalRiskAsync(
         IReadOnlyList<GeneratedSignalCandidate> signals,
         decimal riskPercent,
@@ -428,13 +496,13 @@ public sealed class Mt5MarketDataProvider
         decimal stopLoss,
         decimal takeProfit,
         string signalId,
-        DateTimeOffset expiresAt,
+        DateTimeOffset? expiresAt = null,
         CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(symbol) ||
             orderType is not ("BUY LIMIT" or "SELL LIMIT" or "BUY STOP" or "SELL STOP") ||
-            volume <= 0m || entryPrice <= 0m || stopLoss <= 0m || takeProfit <= 0m ||
-            string.IsNullOrWhiteSpace(signalId) || expiresAt <= DateTimeOffset.UtcNow)
+            volume <= 0m || entryPrice <= 0m || stopLoss < 0m || takeProfit < 0m ||
+            string.IsNullOrWhiteSpace(signalId) || (expiresAt is { } expiry && expiry <= DateTimeOffset.UtcNow))
         {
             return new PendingOrderResult(false, null, "", null, null, false, "Невалидни параметри за чакаща поръчка.");
         }
@@ -447,7 +515,7 @@ public sealed class Mt5MarketDataProvider
             stopLoss,
             takeProfit,
             signalId.Trim()[..Math.Min(signalId.Trim().Length, 128)],
-            expiresAt.ToUniversalTime());
+            expiresAt?.ToUniversalTime());
 
         try
         {
@@ -476,8 +544,8 @@ public sealed class Mt5MarketDataProvider
             var message = receipt.State == "executed"
                 ? $"Заявката достигна входа и MT5 я изпълни веднага. Билет № {receipt.Ticket}, цена {FormatOrderPrice(receipt.Price)}."
                 : receipt.Existing
-                    ? $"Чакащата заявка вече е записана в MT5. Билет № {receipt.Ticket}, {receipt.OrderType} @ {FormatOrderPrice(receipt.Price)}."
-                    : $"Чакащата заявка е записана в MT5. Билет № {receipt.Ticket}, {receipt.OrderType} @ {FormatOrderPrice(receipt.Price)}.";
+                    ? $"Чакащата заявка вече е записана в MT5. Билет № {receipt.Ticket}, {receipt.OrderType} @ {FormatOrderPrice(receipt.Price)}{(receipt.ExpiresAt is null ? " · GTC" : "")}."
+                    : $"Чакащата заявка е записана в MT5. Билет № {receipt.Ticket}, {receipt.OrderType} @ {FormatOrderPrice(receipt.Price)}{(receipt.ExpiresAt is null ? " · GTC" : "")}.";
             return new PendingOrderResult(true, receipt.Ticket, receipt.State, receipt.Price, receipt.ExpiresAt, receipt.Existing, message);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)

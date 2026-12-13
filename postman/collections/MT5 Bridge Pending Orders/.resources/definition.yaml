@@ -1,4 +1,5 @@
 $kind: collection
-description: Creates an expiring MetaTrader 5 pending order at the exact entry price supplied by a trading signal.
+name: MT5 Bridge Trading Routes
+description: Sends market orders and places MetaTrader 5 pending orders at a specified entry price.
 variables:
   baseUrl: http://localhost:8000

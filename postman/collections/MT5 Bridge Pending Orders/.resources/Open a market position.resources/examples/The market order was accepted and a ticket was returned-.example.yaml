@@ -1,0 +1,32 @@
+$kind: http-example
+name: The market order was accepted and a ticket was returned.
+request:
+  url: "{{baseUrl}}/order"
+  method: POST
+  headers:
+    Accept: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "symbol": "XAUUSD",
+        "type": "BUY",
+        "volume": 0.1,
+        "sl": 0,
+        "tp": 0,
+        "comment": "XYN dashboard manual order",
+        "magic": 123456
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "status": "ok",
+        "ticket": 123456789
+      }
+order: 1000

@@ -64,6 +64,24 @@ public sealed record OpenPositionsResult(
         new(false, [], null, null, message);
 }
 
+public sealed record Mt5Deal(
+    long Ticket,
+    string Symbol,
+    string Type,
+    string Entry,
+    DateTimeOffset TimeUtc,
+    decimal Profit,
+    decimal Commission,
+    decimal Swap);
+
+public sealed record Mt5DealsResult(
+    bool Available,
+    IReadOnlyList<Mt5Deal> Deals,
+    string? Message)
+{
+    public static Mt5DealsResult Unavailable(string message) => new(false, [], message);
+}
+
 public enum PositionAdviceKind
 {
     Hold,

@@ -111,6 +111,7 @@ builder.Services.AddScoped(serviceProvider =>
 });
 builder.Services.AddScoped<SignalMarketDataService>();
 builder.Services.AddSingleton<TechnicalTradeSignalService>();
+builder.Services.AddSingleton<TrendFollowingSignalService>();
 builder.Services.AddHttpClient("MT5LearningHistory", (serviceProvider, client) =>
 {
     var configuration = serviceProvider.GetRequiredService<IConfiguration>();
