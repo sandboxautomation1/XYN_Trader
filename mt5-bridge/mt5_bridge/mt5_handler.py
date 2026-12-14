@@ -25,6 +25,21 @@ from typing import Any, Optional, Dict, List, Union
 
 
 class MT5Handler:
+    _MAX_MT5_COMMENT_UNITS = 29
+
+    @classmethod
+    def _normalize_order_comment(cls, value: str) -> str:
+        """Keep comments within the Python MT5 binding's effective length limit."""
+        comment: list[str] = []
+        units = 0
+        for character in value or "":
+            character_units = 2 if ord(character) > 0xFFFF else 1
+            if units + character_units > cls._MAX_MT5_COMMENT_UNITS:
+                break
+            comment.append(character)
+            units += character_units
+        return "".join(comment)
+
     # サーバータイムゾーンオフセットとして現実的に取りうる範囲 (秒)。
     # 実在するブローカーのサーバー時間は概ね UTC-12 ～ UTC+14 に収まる。
     _MIN_OFFSET_SEC = -12 * 3600
@@ -769,7 +784,7 @@ class MT5Handler:
                 "BUY STOP": mt5.ORDER_TYPE_BUY_STOP,
                 "SELL STOP": mt5.ORDER_TYPE_SELL_STOP,
             }
-            comment = signal_id[:31]
+            comment = self._normalize_order_comment(signal_id)
             orders = mt5.orders_get(symbol=symbol)
             if orders is None:
                 return None, f"UNAVAILABLE: Could not check active pending orders for {symbol}: {mt5.last_error()}."
@@ -932,7 +947,7 @@ class MT5Handler:
             "tp": tp,
             "deviation": 20,  # Slippage tolerance
             "magic": magic,   # Magic number
-            "comment": comment,
+            "comment": self._normalize_order_comment(comment),
             "type_time": mt5.ORDER_TIME_GTC,
         }
 

@@ -1,4 +1,4 @@
-﻿@page "/"
+@page "/"
 @page "/dashboard"
 @rendermode InteractiveServer
 @implements IAsyncDisposable
@@ -12,6 +12,7 @@
 @inject EconomicCalendarService EconomicCalendar
 @inject PositionReviewService PositionReview
 @inject TrendFollowingSignalService TrendSignalService
+@inject TimeframePreferenceService TimeframePreference
 @inject IConfiguration Configuration
 @inject IJSRuntime JS
 
@@ -144,21 +145,20 @@
         <div>
             <div class="panel-kicker">XAUUSD · СИГНАЛ ПО ПРАВИЛА · ЗАТВОРЕНИ СВЕЩИ</div>
             <h2>Сигнал според тренда</h2>
-            <p>Оценява H4 стратегията или консервативния D1 пробив. Не изпраща поръчка към MT5.</p>
+            <p>Оценява трендовата стратегия за избрания общ интервал. Не изпраща поръчка към MT5.</p>
         </div>
         <button class="trend-signal-generate" @onclick="GenerateTrendSignalAsync" disabled="@IsGeneratingTrendSignal">
             @(IsGeneratingTrendSignal ? "Изчисляване…" : "Сигнал според тренда")
         </button>
     </div>
     <div class="trend-signal-controls" aria-label="Настройки на стратегията">
-        <div class="trend-signal-choice" role="group" aria-label="Времева рамка на стратегията">
-            <span>Стратегия</span>
-            <button class="@(TrendSignalTimeframe == "H4" ? "selected" : "")" @onclick='() => SelectTrendSignalTimeframe("H4")' disabled="@IsGeneratingTrendSignal" aria-pressed="@(TrendSignalTimeframe == "H4")">H4 · основна</button>
-            <button class="@(TrendSignalTimeframe == "D1" ? "selected" : "")" @onclick='() => SelectTrendSignalTimeframe("D1")' disabled="@IsGeneratingTrendSignal" aria-pressed="@(TrendSignalTimeframe == "D1")">D1 · консервативна</button>
+        <div class="trend-signal-choice" aria-label="Обща времева рамка на стратегията">
+            <span>Общ интервал</span>
+            <font size="2">@SelectedTimeframe · синхронизиран от таблото</font>
         </div>
-        @if (TrendSignalTimeframe == "H4")
+        @if (TrendSignalTimeframe != "D1")
         {
-            <div class="trend-signal-choice" role="group" aria-label="Изход на H4 стратегията">
+            <div class="trend-signal-choice" role="group" aria-label="Управление на изхода според общия интервал">
                 <span>Изход</span>
                 <button class="@(!UseTrendChandelierExit ? "selected" : "")" @onclick="() => SetTrendChandelierExit(false)" disabled="@IsGeneratingTrendSignal" aria-pressed="@(!UseTrendChandelierExit)">TP 2R</button>
                 <button class="@(UseTrendChandelierExit ? "selected" : "")" @onclick="() => SetTrendChandelierExit(true)" disabled="@IsGeneratingTrendSignal" aria-pressed="@UseTrendChandelierExit">Chandelier</button>
@@ -225,11 +225,11 @@
         {
             <div class="trend-signal-lot-note">@trendSignal.LotSizingMessage</div>
         }
-        <div class="trend-signal-note">H4: риск 0,75%, до 2 позиции в посока; при +1R стопът се мести на вход, а изход по тренд е затваряне отвъд EMA50. D1: риск 0,5%, SL 2×ATR14, без фиксиран TP и Chandelier 3×ATR14. След загуба се изчакват 3 затворени свещи. Преди уикенда позициите се затварят или стопът се затяга. Петъчният праг използва MT5Bridge:ServerUtcOffsetHours; по подразбиране е UTC, понеже текущият bridge не предоставя offset-а на брокера. Зоната е проекция по ATR, measured move и ключови нива, не обещана цел. Информационен сигнал, не финансов съвет.</div>
+        <div class="trend-signal-note">Рискът на сделка е 0,25% за M1–M30, 0,5% за H1 и D1, и 0,75% за H4. H4 използва до 2 позиции в посока; при +1R стопът се мести на вход, а изход по тренд е затваряне отвъд EMA50. D1 използва SL 2×ATR14 без фиксиран TP и Chandelier 3×ATR14. Останалите интервали използват pullback към EMA21 и пробив на 20-свещен диапазон. След загуба се изчакват 3 затворени свещи. Преди уикенда позициите се затварят или стопът се затяга. Петъчният праг използва MT5Bridge:ServerUtcOffsetHours; по подразбиране е UTC, понеже текущият bridge не предоставя offset-а на брокера. Зоната е проекция по ATR, measured move и ключови нива, не обещана цел. Информационен сигнал, не финансов съвет.</div>
     }
     else
     {
-        <div class="trend-signal-empty"><strong>Готов за изчисляване</strong><span>Избери H4 или D1 и натисни „Сигнал според тренда“. Ще се използва само последната затворена свещ.</span></div>
+        <div class="trend-signal-empty"><strong>Готов за изчисляване</strong><span>Избрана е общата рамка @TrendSignalTimeframe. Натисни „Сигнал според тренда“; ще се използва само последната затворена свещ.</span></div>
     }
 </section>
 
@@ -266,7 +266,7 @@
         }
     </article>
     <article class="metric-card"><div class="metric-label">ПАЗАРЕН РЕЖИМ · MT5</div><div class="metric-value">@(analysis?.Regime ?? "Няма данни")</div><div class="metric-foot"><span>Технически баланс</span><span>@(analysis is null ? "—" : $"{analysis.TechnicalScore}/100")</span></div></article>
-    <article class="metric-card"><div class="metric-label">СИГНАЛИ</div><div class="metric-value">@(CandidateGeneration?.Available == true ? CandidateGeneration.Candidates.Count.ToString("00") : "—")</div><div class="metric-foot"><span>@(CandidateGeneration?.Available == true ? "H1 swing-zones" : "няма генератор")</span><span>@(CandidateGeneration?.PolicyVersion ?? "неактивен")</span></div></article>
+    <article class="metric-card"><div class="metric-label">СИГНАЛИ</div><div class="metric-value">@(CandidateGeneration?.Available == true ? CandidateGeneration.Candidates.Count.ToString("00") : "—")</div><div class="metric-foot"><span>@(CandidateGeneration?.Available == true ? $"{CandidateGeneration.Timeframe} swing-zones" : "няма генератор")</span><span>@(CandidateGeneration?.PolicyVersion ?? "неактивен")</span></div></article>
     <article class="metric-card"><div class="metric-label">ОТВОРЕНИ ПОЗИЦИИ</div><div class="metric-value">@(PositionData is { Available: true } positions ? positions.Reviews.Count.ToString("00") : "—")</div><div class="metric-foot"><span>Активни сделки в MT5</span><span>@(PositionData is { Available: true } ? "свързано" : "недостъпни")</span></div></article>
 </section>
 
@@ -293,7 +293,7 @@
     }
     @if (PositionData is null && IsRefreshingPositions)
     {
-        <div class="empty-state position-empty"><strong>Зареждане на отворените позиции…</strong><span>Четат се позициите и H1 данните от MT5.</span></div>
+        <div class="empty-state position-empty"><strong>Зареждане на отворените позиции…</strong><span>Четат се позициите и @SelectedTimeframe данните от MT5.</span></div>
     }
     else if (PositionData is { Available: false } unavailable)
     {
@@ -399,7 +399,7 @@
                         <div class="position-review-context">
                             @if (review.Analysis is { } positionAnalysis)
                             {
-                                <span>H1 баланс <b>@positionAnalysis.TechnicalScore/100</b></span>
+                                <span>@SelectedTimeframe баланс <b>@positionAnalysis.TechnicalScore/100</b></span>
                                 <span>Режим <b>@positionAnalysis.Regime</b></span>
                                 <span>Свежест <b class="@(review.Freshness == MarketFreshness.Fresh ? "positive" : "negative")">@(review.Freshness == MarketFreshness.Fresh ? "свежи" : "остарели")</b></span>
                             }
@@ -433,7 +433,7 @@
     <article class="panel chart-panel">
         <div class="panel-header">
             <div><div class="panel-kicker">@(liveMarket is null ? "MT5 ГРАФИКА · НЕДОСТЪПНА" : $"METATRADER 5 · {FreshnessLabel.ToUpperInvariant()}")</div><div class="chart-title"><strong>XAUUSD</strong>@if (liveMarket is not null) { <span>@FormatMarketPrice(liveMarket.Price, liveMarket.TickSize)</span> }</div></div>
-            <div class="timeframe-switch">
+            <div class="timeframe-switch" role="group" aria-label="Обща времева рамка за приложението">
                 @foreach (var timeframe in Timeframes)
                 {
                     <button class="@(SelectedTimeframe == timeframe ? "selected" : "")" @onclick="() => SelectTimeframeAsync(timeframe)" disabled="@IsRefreshing" aria-pressed="@(SelectedTimeframe == timeframe)">@timeframe</button>
@@ -481,7 +481,7 @@
     </article>
 
     <article class="panel latest-signals">
-        <div class="panel-header"><div><div class="panel-kicker">H1 SWING-ZONES · POLICY</div><h2>Сигнали</h2></div><a href="/signals">Всички →</a></div>
+        <div class="panel-header"><div><div class="panel-kicker">@SelectedTimeframe SWING-ZONES · POLICY</div><h2>Сигнали</h2></div><a href="/signals">Всички →</a></div>
         @foreach (var signal in signals)
         {
             <a class="signal-row" href="/signals">
@@ -499,7 +499,7 @@
         }
         @if (signals.Length == 0)
         {
-            <div class="model-note"><span>✦</span><div><strong>@(CandidateGeneration?.Available == false ? "Генераторът не е наличен" : CandidateGeneration is null ? "Зареждане на сценарии…" : "NEUTRAL · няма валиден setup")</strong><small>@(CandidateGeneration?.Message ?? "Сценариите се изчисляват от H1 свещите.")</small></div></div>
+            <div class="model-note"><span>✦</span><div><strong>@(CandidateGeneration?.Available == false ? "Генераторът не е наличен" : CandidateGeneration is null ? "Зареждане на сценарии…" : "NEUTRAL · няма валиден setup")</strong><small>@(CandidateGeneration?.Message ?? $"Сценариите се изчисляват от {SelectedTimeframe} свещите.")</small></div></div>
         }
         else
         {
@@ -586,7 +586,7 @@
 </section>
 
 @code {
-    private static readonly string[] Timeframes = ["M1", "M5", "M15", "M30", "H1", "H4", "D1"];
+    private static readonly string[] Timeframes = TimeframePreferenceService.SupportedTimeframes;
     private static readonly decimal[] AxisPrices = [2700, 2682, 2664, 2646, 2628];
     private IReadOnlyList<Candle> ChartCandles => LiveMarket?.Snapshot?.Candles.TakeLast(60).ToArray() ?? [];
     private string[] ChartLabels
@@ -605,7 +605,7 @@
                 .ToArray();
         }
     }
-    private string SelectedTimeframe { get; set; } = "H1";
+    private string SelectedTimeframe => TimeframePreference.SelectedTimeframe;
     private MarketDataResult? LiveMarket { get; set; }
     private MarketTick? LatestTick { get; set; }
     private CandidateGenerationResult? CandidateGeneration { get; set; }
@@ -616,11 +616,14 @@
     private PositionReviewsResult? PositionData { get; set; }
     private TrendFollowingSignal? TrendSignal { get; set; }
     private string? TrendSignalError { get; set; }
-    private string TrendSignalTimeframe { get; set; } = "H4";
+    private string TrendSignalTimeframe => SelectedTimeframe;
     private bool UseTrendChandelierExit { get; set; }
     private bool IsGeneratingTrendSignal { get; set; }
     private bool IsRefreshing { get; set; }
     private bool IsRefreshingPositions { get; set; }
+    private int _marketRefreshRequestId;
+    private int _positionRefreshRequestId;
+    private bool _scenarioAssessmentPending;
     private long? ActionInProgressTicket { get; set; }
     private string? PositionActionNotice { get; set; }
     private bool PositionActionSucceeded { get; set; }
@@ -755,6 +758,7 @@
 
     protected override async Task OnInitializedAsync()
     {
+        TimeframePreference.Changed += OnTimeframePreferenceChanged;
         await Task.WhenAll(RefreshMarketAsync(), RefreshNewsAsync(), RefreshCalendarAsync(), RefreshPositionsAsync());
         _ = PollLatestTickAsync(_lifetime.Token);
         _ = PollNewsAsync(_lifetime.Token);
@@ -795,7 +799,7 @@
         {
             while (await timer.WaitForNextTickAsync(cancellationToken))
             {
-                var result = await PositionReview.GetReviewsAsync(cancellationToken);
+                var result = await PositionReview.GetReviewsAsync(cancellationToken, SelectedTimeframe);
                 await InvokeAsync(() =>
                 {
                     PositionData = result;
@@ -834,11 +838,20 @@
         }
 
         if (!entered)
+        {
+            _scenarioAssessmentPending = true;
             return;
+        }
 
         try
         {
-            var report = await ScenarioAssessment.AssessAsync(cancellationToken);
+            var timeframe = SelectedTimeframe;
+            var report = await ScenarioAssessment.AssessAsync(cancellationToken, timeframe);
+            if (timeframe != SelectedTimeframe)
+            {
+                _scenarioAssessmentPending = true;
+                return;
+            }
             await InvokeAsync(() =>
             {
                 ScenarioReport = report;
@@ -860,6 +873,10 @@
         finally
         {
             ScenarioAssessmentRefreshGate.Release();
+            var refreshPending = _scenarioAssessmentPending;
+            _scenarioAssessmentPending = false;
+            if (refreshPending && !cancellationToken.IsCancellationRequested)
+                await RefreshScenarioAssessmentAsync(cancellationToken);
         }
     }
 
@@ -935,6 +952,7 @@
 
     public ValueTask DisposeAsync()
     {
+        TimeframePreference.Changed -= OnTimeframePreferenceChanged;
         _lifetime.Cancel();
         _lifetime.Dispose();
         return ValueTask.CompletedTask;
@@ -942,31 +960,29 @@
 
     private async Task RefreshMarketAsync()
     {
+        var requestId = Interlocked.Increment(ref _marketRefreshRequestId);
+        var timeframe = SelectedTimeframe;
         IsRefreshing = true;
         try
         {
-            var marketResult = await MarketProvider.GetSnapshotAsync(GetProviderInterval(SelectedTimeframe));
+            var marketResult = await MarketProvider.GetSnapshotAsync(GetProviderInterval(timeframe), _lifetime.Token);
+            var candidateGeneration = await SignalService.GetCandidatesAsync(timeframe, _lifetime.Token);
+            if (requestId != _marketRefreshRequestId || timeframe != SelectedTimeframe)
+                return;
             LiveMarket = marketResult;
             LatestTick = marketResult.Snapshot is { } snapshot
                 ? new MarketTick(snapshot.Price, snapshot.Bid ?? snapshot.Price, snapshot.Ask ?? snapshot.Price, snapshot.UpdatedAtUtc)
                 : null;
-            CandidateGeneration = await SignalService.GetCandidatesAsync(_lifetime.Token);
+            CandidateGeneration = candidateGeneration;
             _ = RefreshScenarioAssessmentAsync(_lifetime.Token);
         }
         finally
         {
-            IsRefreshing = false;
+            if (requestId == _marketRefreshRequestId)
+                IsRefreshing = false;
         }
     }
 
-    private void SelectTrendSignalTimeframe(string timeframe)
-    {
-        if (timeframe is not ("H4" or "D1"))
-            return;
-        TrendSignalTimeframe = timeframe;
-        TrendSignal = null;
-        TrendSignalError = null;
-    }
 
     private void SetTrendChandelierExit(bool enabled)
     {
@@ -1100,7 +1116,7 @@
         else
         {
             var tickSize = market.TickSize.GetValueOrDefault();
-            var barDuration = signal.Timeframe == "D1" ? TimeSpan.FromDays(1) : TimeSpan.FromHours(4);
+            var barDuration = TimeframePreferenceService.CandleDuration(signal.Timeframe);
             var historicSpreads = market.Candles
                 .Where(candle => candle.Spread > 0 && candle.TimeUtc + barDuration <= nowUtc)
                 .TakeLast(20)
@@ -1165,7 +1181,7 @@
             var netResult = latestClosingDeal is null ? 0m : latestClosingDeal.Profit + latestClosingDeal.Commission + latestClosingDeal.Swap;
             if (latestClosingDeal is not null && netResult < 0m)
             {
-                var barDuration = signal.Timeframe == "D1" ? TimeSpan.FromDays(1) : TimeSpan.FromHours(4);
+                var barDuration = TimeframePreferenceService.CandleDuration(signal.Timeframe);
                 var closedBarsSinceLoss = market.Candles.Count(candle =>
                     candle.TimeUtc + barDuration <= nowUtc && candle.TimeUtc + barDuration > latestClosingDeal.TimeUtc);
                 if (closedBarsSinceLoss < 3)
@@ -1296,17 +1312,19 @@
 
     private async Task RefreshPositionsAsync()
     {
-        if (IsRefreshingPositions)
-            return;
-
+        var requestId = Interlocked.Increment(ref _positionRefreshRequestId);
+        var timeframe = SelectedTimeframe;
         IsRefreshingPositions = true;
         try
         {
-            PositionData = await PositionReview.GetReviewsAsync(_lifetime.Token);
+            var result = await PositionReview.GetReviewsAsync(_lifetime.Token, timeframe);
+            if (requestId == _positionRefreshRequestId && timeframe == SelectedTimeframe)
+                PositionData = result;
         }
         finally
         {
-            IsRefreshingPositions = false;
+            if (requestId == _positionRefreshRequestId)
+                IsRefreshingPositions = false;
         }
     }
 
@@ -1661,7 +1679,7 @@
 
         await ExecutePositionActionAsync(
             review.Position.Ticket,
-            () => PositionReview.ApplySuggestedStopLossAsync(review.Position.Ticket, stopLoss, _lifetime.Token));
+            () => PositionReview.ApplySuggestedStopLossAsync(review.Position.Ticket, stopLoss, _lifetime.Token, SelectedTimeframe));
     }
 
     private async Task ClosePositionAsync(OpenPositionReview review)
@@ -1674,7 +1692,7 @@
 
         await ExecutePositionActionAsync(
             review.Position.Ticket,
-            () => PositionReview.CloseOpenPositionAsync(review.Position.Ticket, _lifetime.Token));
+            () => PositionReview.CloseOpenPositionAsync(review.Position.Ticket, _lifetime.Token, SelectedTimeframe));
     }
 
     private async Task<bool> ExecutePositionActionAsync(long ticket, Func<Task<PositionActionResult>> action)
@@ -1790,9 +1808,20 @@
 
     private async Task SelectTimeframeAsync(string timeframe)
     {
-        SelectedTimeframe = timeframe;
-        await RefreshMarketAsync();
+        await TimeframePreference.SetAsync(timeframe, JS);
     }
+
+    private void OnTimeframePreferenceChanged() =>
+        _ = InvokeAsync(async () =>
+        {
+            TrendSignal = null;
+            TrendSignalError = null;
+            await Task.WhenAll(
+                RefreshMarketAsync(),
+                RefreshPositionsAsync(),
+                RefreshScenarioAssessmentAsync(_lifetime.Token));
+            StateHasChanged();
+        });
 
     private static string GetProviderInterval(string timeframe) => timeframe switch
     {

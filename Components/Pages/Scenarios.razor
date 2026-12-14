@@ -2,12 +2,13 @@
 @rendermode InteractiveServer
 @implements IAsyncDisposable
 @inject ScenarioAssessmentService AssessmentService
+@inject TimeframePreferenceService TimeframePreference
 
 <PageTitle>Сценарии — XYN Trader</PageTitle>
 
 <div class="page-heading scenarios-heading">
     <div>
-        <div class="eyebrow"><span></span> XAUUSD · MT5 / H1 + M5</div>
+        <div class="eyebrow"><span></span> XAUUSD · MT5 / @SelectedTimeframe + @ShortTermTimeframe</div>
         <h1>Сценарии<span>.</span></h1>
         <p>Пазарна оценка на описаните сценарии по затворени свещи от MetaTrader 5.</p>
     </div>
@@ -35,7 +36,7 @@
     <article class="metric-card">
         <div class="metric-label">ОПИСАНИ СЦЕНАРИИ</div>
         <div class="metric-value">@ScenarioCount.ToString("00")</div>
-        <div class="metric-foot"><span>H1 и M5</span><span>MT5</span></div>
+        <div class="metric-foot"><span>@SelectedTimeframe и @ShortTermTimeframe</span><span>MT5</span></div>
     </article>
     <article class="metric-card">
         <div class="metric-label">ПОТВЪРДЕН СИГНАЛ</div>
@@ -139,10 +140,13 @@
     private static readonly TimeSpan RefreshInterval = TimeSpan.FromMinutes(1);
     private readonly CancellationTokenSource _lifetime = new();
     private readonly SemaphoreSlim _refreshGate = new(1, 1);
+    private bool _refreshPending;
 
     private ScenarioAssessmentReport? Report { get; set; }
     private bool IsRefreshing { get; set; }
     private string? LoadError { get; set; }
+    private string SelectedTimeframe => TimeframePreference.SelectedTimeframe;
+    private string ShortTermTimeframe => ScenarioAssessmentService.LowerConfirmationTimeframe(SelectedTimeframe);
 
     private IReadOnlyList<ScenarioAssessmentResult> Assessments =>
         Report?.Scenarios ?? Array.Empty<ScenarioAssessmentResult>();
@@ -182,6 +186,7 @@
 
     protected override async Task OnInitializedAsync()
     {
+        TimeframePreference.Changed += OnTimeframePreferenceChanged;
         await RefreshAsync(_lifetime.Token);
         _ = PollAsync(_lifetime.Token);
     }
@@ -201,7 +206,10 @@
         }
 
         if (!entered)
+        {
+            _refreshPending = true;
             return;
+        }
 
         await InvokeAsync(() =>
         {
@@ -211,7 +219,13 @@
 
         try
         {
-            var result = await AssessmentService.AssessAsync(cancellationToken);
+            var timeframe = SelectedTimeframe;
+            var result = await AssessmentService.AssessAsync(cancellationToken, timeframe);
+            if (timeframe != SelectedTimeframe)
+            {
+                _refreshPending = true;
+                return;
+            }
             await InvokeAsync(() =>
             {
                 Report = result;
@@ -233,6 +247,8 @@
         finally
         {
             _refreshGate.Release();
+            var refreshPending = _refreshPending;
+            _refreshPending = false;
             if (!_lifetime.IsCancellationRequested)
             {
                 await InvokeAsync(() =>
@@ -240,9 +256,14 @@
                     IsRefreshing = false;
                     StateHasChanged();
                 });
+                if (refreshPending)
+                    await RefreshAsync(cancellationToken);
             }
         }
     }
+
+    private void OnTimeframePreferenceChanged() =>
+        _ = InvokeAsync(() => RefreshAsync(_lifetime.Token));
 
     private async Task PollAsync(CancellationToken cancellationToken)
     {
@@ -281,6 +302,7 @@
 
     public ValueTask DisposeAsync()
     {
+        TimeframePreference.Changed -= OnTimeframePreferenceChanged;
         _lifetime.Cancel();
         _lifetime.Dispose();
         return ValueTask.CompletedTask;

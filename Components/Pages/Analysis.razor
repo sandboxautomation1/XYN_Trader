@@ -5,6 +5,8 @@
 @inject TechnicalDashboardService DashboardService
 @inject TechnicalAnalysisService AnalysisService
 @inject NewsFeedService NewsFeed
+@inject TimeframePreferenceService TimeframePreference
+@inject IJSRuntime JS
 
 <PageTitle>Технически анализ — XYN Trader</PageTitle>
 
@@ -261,10 +263,11 @@ else
     private static readonly string[] MainTimeframes = ["M5", "M30", "H1", "D1"];
     private static readonly string[] MoreTimeframes = ["M1", "M15", "H4"];
     private readonly CancellationTokenSource _lifetime = new();
-    private string SelectedTimeframe { get; set; } = "H1";
+    private string SelectedTimeframe => TimeframePreference.SelectedTimeframe;
     private MarketDataResult? LiveMarket { get; set; }
     private NewsFeedSnapshot? NewsData { get; set; }
     private bool IsRefreshing { get; set; }
+    private int _marketRefreshRequestId;
     private bool ShowMoreTimeframes { get; set; }
 
     private string NewsRiskTone => NewsData?.RiskLevel switch
@@ -303,6 +306,7 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        TimeframePreference.Changed += OnTimeframePreferenceChanged;
         await Task.WhenAll(RefreshMarketAsync(), RefreshNewsAsync());
         _ = PollLatestTickAsync(_lifetime.Token);
         _ = PollNewsAsync(_lifetime.Token);
@@ -366,23 +370,36 @@ else
 
     private async Task RefreshMarketAsync()
     {
+        var requestId = Interlocked.Increment(ref _marketRefreshRequestId);
+        var timeframe = SelectedTimeframe;
         IsRefreshing = true;
         try
         {
-            LiveMarket = await MarketProvider.GetSnapshotAsync(SelectedTimeframe, _lifetime.Token);
+            var result = await MarketProvider.GetSnapshotAsync(timeframe, _lifetime.Token);
+            if (requestId == _marketRefreshRequestId && timeframe == SelectedTimeframe)
+                LiveMarket = result;
         }
         finally
         {
-            IsRefreshing = false;
+            if (requestId == _marketRefreshRequestId)
+                IsRefreshing = false;
         }
     }
 
     private async Task SelectTimeframeAsync(string timeframe)
     {
-        SelectedTimeframe = timeframe;
+        if (!TimeframePreferenceService.SupportedTimeframes.Contains(timeframe, StringComparer.OrdinalIgnoreCase))
+            return;
         ShowMoreTimeframes = false;
-        await RefreshMarketAsync();
+        await TimeframePreference.SetAsync(timeframe, JS);
     }
+
+    private void OnTimeframePreferenceChanged() =>
+        _ = InvokeAsync(async () =>
+        {
+            await RefreshMarketAsync();
+            StateHasChanged();
+        });
 
     private async Task PollLatestTickAsync(CancellationToken cancellationToken)
     {
@@ -511,6 +528,7 @@ else
 
     public ValueTask DisposeAsync()
     {
+        TimeframePreference.Changed -= OnTimeframePreferenceChanged;
         _lifetime.Cancel();
         _lifetime.Dispose();
         return ValueTask.CompletedTask;

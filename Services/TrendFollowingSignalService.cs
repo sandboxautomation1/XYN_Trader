@@ -21,14 +21,19 @@ public sealed class TrendFollowingSignalService
         ArgumentNullException.ThrowIfNull(market);
         ArgumentNullException.ThrowIfNull(dailyCandles);
 
-        var normalizedTimeframe = timeframe.Equals("D1", StringComparison.OrdinalIgnoreCase) ? "D1" : "H4";
-        var duration = normalizedTimeframe == "D1" ? TimeSpan.FromDays(1) : TimeSpan.FromHours(4);
+        var normalizedTimeframe = TimeframePreferenceService.Normalize(timeframe);
+        var duration = CandleDuration(normalizedTimeframe);
         var candles = market.Candles
             .Where(IsValidCandle)
             .OrderBy(candle => candle.TimeUtc)
             .Where(candle => candle.TimeUtc + duration <= generatedAtUtc)
             .ToArray();
-        var riskPercent = normalizedTimeframe == "D1" ? 0.5m : 0.75m;
+        var riskPercent = normalizedTimeframe switch
+        {
+            "M1" or "M5" or "M15" or "M30" => 0.25m,
+            "H1" or "D1" => 0.5m,
+            _ => 0.75m
+        };
 
         if (candles.Length < MinimumCandleCount)
         {
@@ -103,13 +108,13 @@ public sealed class TrendFollowingSignalService
         if (stopLoss is { } rawStopLoss && tickSize > 0m)
             stopLoss = AlignToTick(rawStopLoss, tickSize, direction);
         decimal? riskDistance = stopLoss is { } stop ? Math.Abs(latest.Close - stop) : null;
-        decimal? takeProfit = normalizedTimeframe == "H4" && !useChandelierExit && direction != "WAIT" && riskDistance is { } risk
+        decimal? takeProfit = normalizedTimeframe != "D1" && !useChandelierExit && direction != "WAIT" && riskDistance is { } risk
             ? direction == "BUY" ? latest.Close + 2m * risk : latest.Close - 2m * risk
             : null;
         if (takeProfit is { } rawTakeProfit && tickSize > 0m)
             takeProfit = AlignToTick(rawTakeProfit, tickSize, direction);
         var chandelierAtr = normalizedTimeframe == "D1" ? atr14 : atr22;
-        decimal? currentChandelier = direction == "WAIT" || chandelierAtr <= 0m || normalizedTimeframe == "H4" && !useChandelierExit
+        decimal? currentChandelier = direction == "WAIT" || chandelierAtr <= 0m || normalizedTimeframe != "D1" && !useChandelierExit
             ? null
             : CalculateChandelierReference(candles, direction, chandelierAtr);
         if (currentChandelier is { } rawChandelier && tickSize > 0m)
@@ -131,7 +136,7 @@ public sealed class TrendFollowingSignalService
 
         var modeLabel = normalizedTimeframe == "D1"
             ? "D1 консервативен · без фиксиран TP · Chandelier 3×ATR"
-            : useChandelierExit ? "H4 · trailing Chandelier 3×ATR22" : "H4 · TP 2R и безубезност при +1R";
+            : useChandelierExit ? $"{normalizedTimeframe} · trailing Chandelier 3×ATR22" : $"{normalizedTimeframe} · TP 2R и безубезност при +1R";
         var message = direction == "WAIT"
             ? $"Няма потвърден вход по затворената свещ. Трендова посока: {trendBias}. {modeLabel}."
             : $"{direction} {market.Symbol} {normalizedTimeframe} · {setupType}. Входът е цената на последната затворена свещ. {modeLabel}.";
@@ -563,6 +568,17 @@ public sealed class TrendFollowingSignalService
         }
         return ranges;
     }
+
+    private static TimeSpan CandleDuration(string timeframe) => timeframe switch
+    {
+        "M1" => TimeSpan.FromMinutes(1),
+        "M5" => TimeSpan.FromMinutes(5),
+        "M15" => TimeSpan.FromMinutes(15),
+        "M30" => TimeSpan.FromMinutes(30),
+        "H4" => TimeSpan.FromHours(4),
+        "D1" => TimeSpan.FromDays(1),
+        _ => TimeSpan.FromHours(1)
+    };
 
     private static bool IsValidCandle(Candle candle) =>
         candle.Open > 0m && candle.High >= Math.Max(candle.Open, candle.Close) &&

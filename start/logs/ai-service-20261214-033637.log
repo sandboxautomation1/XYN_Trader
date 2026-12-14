@@ -1,0 +1,63 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261214033637
+Username: DESKTOP-ADBRT2P\KamboJah
+RunAs User: DESKTOP-ADBRT2P\KamboJah
+Configuration Name: 
+Machine: DESKTOP-ADBRT2P (Microsoft Windows NT 10.0.26300.0)
+Host Application: powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start-ai-service.ps1
+Process ID: 26900
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is E:\Projects_MT5\XYN_Trader\start\logs\ai-service-20261214-033637.log
+Checked 8 packages in 437ms
+INFO:     Started server process [19900]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8001 (Press CTRL+C to quit)
+INFO:     127.0.0.1:63560 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63560 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52947 - "GET /api/v1/user/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52948 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52949 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54007 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55836 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62821 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62821 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62821 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62821 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62821 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53761 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53761 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55035 - "GET /api/v1/candidates/latest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61745 - "GET /api/v1/user/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61745 - "GET /api/v1/candidates/latest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61746 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61745 - "GET /api/v1/user/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61745 - "GET /api/v1/candidates/latest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61746 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61745 - "GET /api/v1/user/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61745 - "GET /api/v1/candidates/latest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61746 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52688 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54935 - "GET /api/v1/candidates/latest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60753 - "GET /api/v1/user/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60754 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60755 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64997 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65401 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62573 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62573 - "GET /api/v1/candidates/latest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62573 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62573 - "GET /api/v1/candidates/latest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62573 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62573 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57813 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53295 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK

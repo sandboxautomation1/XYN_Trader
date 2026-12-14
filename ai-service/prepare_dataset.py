@@ -24,6 +24,7 @@ CANDLE_INTERVALS = {
     "30min": pd.Timedelta(minutes=30),
     "1h": pd.Timedelta(hours=1),
     "4h": pd.Timedelta(hours=4),
+    "1d": pd.Timedelta(days=1),
 }
 CANDLE_COLUMNS = {"timestamp_utc", "open", "high", "low", "close"}
 CANDIDATE_COLUMNS = {
@@ -74,7 +75,11 @@ def _read_candles(path: Path) -> pd.DataFrame:
     return frame.sort_values("timestamp_utc").reset_index(drop=True)
 
 
-def _add_features(candles: pd.DataFrame, interval: str = "1h") -> pd.DataFrame:
+def _add_features(
+    candles: pd.DataFrame,
+    interval: str = "1h",
+    include_grouped_features: bool = True,
+) -> pd.DataFrame:
     result = candles.copy()
     close = result["close"]
     high = result["high"]
@@ -117,6 +122,8 @@ def _add_features(candles: pd.DataFrame, interval: str = "1h") -> pd.DataFrame:
     result["_atr"] = atr
     result["_adx"] = adx
     result["_regime_trending"] = (adx >= 25).astype(float)
+    if not include_grouped_features:
+        return result
     return add_grouped_features(result, CANDLE_INTERVALS[interval])
 
 

@@ -2,6 +2,7 @@
 @rendermode InteractiveServer
 @implements IAsyncDisposable
 @inject LiveSignalService SignalService
+@inject TimeframePreferenceService TimeframePreference
 @inject CandidateGeneratorClient LearningClient
 @inject Mt5MarketDataProvider Mt5
 @inject IConfiguration Configuration
@@ -9,7 +10,7 @@
 <PageTitle>Сигнали — XYN Trader</PageTitle>
 
 <div class="page-heading">
-    <div><div class="eyebrow"><span></span> XAUUSD / СИГНАЛИ ОТ MT5</div><h1>Сигнали<span>.</span></h1><p>Предложения за 1, 24 и 48 часа по потвърдени swing зони и затворени H1 свещи от MetaTrader 5. Всеки хоризонт се оценява със съответния обучен модел.</p></div>
+    <div><div class="eyebrow"><span></span> XAUUSD / СИГНАЛИ ОТ MT5 · @SelectedTimeframe</div><h1>Сигнали<span>.</span></h1><p>Предложения за 1, 24 и 48 часа по потвърдени swing зони и затворени @SelectedTimeframe свещи от MetaTrader 5. AI оценка се показва само при съвместим обучен модел за избраната рамка.</p></div>
     <div class="signal-actions">
         <span class="demo-total"><i class="dot @(Generation?.Available == true && Generation.IsStale == false ? "green" : "amber")"></i> @(IsRefreshing ? "генериране…" : Generation?.Available == true ? $"{FilteredSignals.Count()} сценария{(Generation.IsStale ? " · кеш" : "")}" : "генераторът е недостъпен")</span>
         <button class="refresh-button" @onclick="RefreshAsync" disabled="@IsRefreshing">@(IsRefreshing ? "Обновяване…" : "Обнови")</button>
@@ -59,30 +60,37 @@
 
 <section class="panel signals-panel">
         <div class="panel-header signals-header">
-        <div><div class="panel-kicker">ПРАВИЛОВ ГЕНЕРАТОР · H1 / 1H · 24H · 48H</div><h2>Сигнали<small>(@FilteredSignals.Count())</small></h2></div>
+        <div><div class="panel-kicker">ПРАВИЛОВ ГЕНЕРАТОР · @SelectedTimeframe / 1H · 24H · 48H</div><h2>Сигнали<small>(@FilteredSignals.Count())</small></h2></div>
         <div class="filters">
             <label class="search-input"><span aria-hidden="true">⌕</span><input @bind="Search" placeholder="Търси ID" aria-label="Търси сигнал" /></label>
             <select @bind="Status" aria-label="Филтър по статус"><option value="">Всички статуси</option><option value="CREATED">Чака вход</option><option value="TRIGGERED">Активен</option><option value="CLOSED_TP">Цел достигната</option><option value="CLOSED_SL">Стоп</option><option value="UNRESOLVED">Неуточнени</option><option value="EXPIRED">Изтекъл</option></select>
             <select @bind="Direction" aria-label="Филтър по посока"><option value="">Всички посоки</option><option value="BUY BELOW">BUY LIMIT</option><option value="SELL BELOW">SELL LIMIT</option></select>
             <select @bind="HorizonFilter" @bind:after="EnsureValidatedThresholdSelection" aria-label="Филтър по хоризонт"><option value="">Всички хоризонти</option><option value="1">1 час</option><option value="24">24 часа</option><option value="48">48 часа</option></select>
-            <select @bind="MinimumModelProbability" aria-label="Минимална AI вероятност">
-                <option value="">Всички AI оценки</option>
-                @foreach (var threshold in ValidatedProbabilityThresholdOptions)
-                {
-                    <option value="@threshold.Percent">AI ≥ @threshold.Percent% · @threshold.Horizons</option>
-                }
-                @if (ValidatedProbabilityThresholdOptions.Count == 0)
-                {
-                    <option value="" disabled>Няма валидиран праг</option>
-                }
-            </select>
+            @if (SelectedTimeframe == "H1")
+            {
+                <select @bind="MinimumModelProbability" aria-label="Минимална AI вероятност">
+                    <option value="">Всички AI оценки</option>
+                    @foreach (var threshold in ValidatedProbabilityThresholdOptions)
+                    {
+                        <option value="@threshold.Percent">AI ≥ @threshold.Percent% · @threshold.Horizons</option>
+                    }
+                    @if (ValidatedProbabilityThresholdOptions.Count == 0)
+                    {
+                        <option value="" disabled>Няма валидиран праг</option>
+                    }
+                </select>
+            }
+            else
+            {
+                <span class="timeframe-chip">AI вероятности: H1</span>
+            }
             <select @bind="Date" aria-label="Филтър по дата"><option value="">Всички дати</option><option value="today">Днес</option><option value="yesterday">Вчера</option><option value="older">По-стари</option></select>
         </div>
     </div>
 
     @if (IsRefreshing && Generation is null)
     {
-        <div class="empty-state"><strong>Изчисляване на сценарии…</strong><span>Използват се реални затворени H1 свещи от MetaTrader 5.</span></div>
+        <div class="empty-state"><strong>Изчисляване на сценарии…</strong><span>Използват се реални затворени @SelectedTimeframe свещи от MetaTrader 5.</span></div>
     }
     else if (FilteredSignals.Any())
     {
@@ -313,7 +321,7 @@
     }
     <div class="table-foot">
         <span>@(Generation?.IsStale == true ? $"Последно успешно генериране: {FormatLocalTime(Generation.GeneratedAtUtc, "yyyy-MM-dd HH:mm")}" : Generation?.Available == true ? $"Затворени свещи към {FormatLocalTime(Generation.AsOfUtc, "yyyy-MM-dd HH:mm")} · policy {Generation.PolicyVersion}" : "Сценариите изискват наличен Python генератор.")</span>
-        <span>@(Generation?.IsStale == true ? "Кеширани сценарии · пазарният статус може да е остарял" : Generation?.ModelStatus == "loaded" ? "Всеки сценарий е оценен със съответния 1h, 24h или 48h модел" : Generation?.ModelStatus == "partially_loaded" ? "AI оценка има само за хоризонтите със съвместим активен модел" : Generation?.ModelStatus == "policy_mismatch" ? "Активните модели не съвпадат с версията на правилата" : "Правилови сценарии · няма съвместим активен AI модел")</span>
+        <span>@(Generation?.IsStale == true ? "Кеширани сценарии · пазарният статус може да е остарял" : Generation?.ModelStatus == "loaded" ? "Всеки сценарий е оценен със съответния 1h, 24h или 48h модел" : Generation?.ModelStatus == "partially_loaded" ? "AI оценка има само за хоризонтите със съвместим активен модел" : Generation?.ModelStatus == "policy_mismatch" ? "Активните модели не съвпадат с версията на правилата" : Generation?.ModelStatus == "not_compatible" ? "Правилови сценарии · AI моделите за момента са обучени само за H1" : "Правилови сценарии · няма съвместим активен AI модел")</span>
     </div>
 </section>
 
@@ -361,7 +369,7 @@
     </div>
     <div class="user-profile-copy">
         @(UserProfile?.Available == true
-            ? "Любимите сценарии и бележките се пазят локално и не се изтриват при ротация на H1 историята."
+            ? "Любимите сценарии и бележките се пазят локално и не се изтриват при ротация на пазарната история."
             : UserProfile?.Message ?? "Зареждане на личните данни…")
         @if (!string.IsNullOrWhiteSpace(JournalNotice))
         {
@@ -577,6 +585,7 @@
             ? "Сценариите са кеширани; известията за вход са спрени"
             : "Проверка на входните зони през 5 секунди";
     private readonly CancellationTokenSource _lifetime = new();
+    private int _refreshRequestId;
     private readonly HashSet<string> _alertedSignalIds = new(StringComparer.Ordinal);
     private DateTimeOffset _nextGenerationRetryUtc = DateTimeOffset.MinValue;
     private Dictionary<string, LiveEntryAlert> LiveEntryAlerts { get; } = new(StringComparer.Ordinal);
@@ -621,7 +630,7 @@
         get
         {
             var validated = new List<(int Percent, string Horizon)>();
-            if (Learning?.Status?.Horizons is null)
+            if (SelectedTimeframe != "H1" || Learning?.Status?.Horizons is null)
                 return validated;
 
             foreach (var (horizon, status) in Learning.Status.Horizons)
@@ -705,8 +714,11 @@
             ? Generation.Message
             : "Променете филтрите или обновете пазарните данни.";
 
+    private string SelectedTimeframe => TimeframePreference.SelectedTimeframe;
+
     protected override Task OnInitializedAsync()
     {
+        TimeframePreference.Changed += OnTimeframePreferenceChanged;
         IsRefreshing = true;
         _ = InitializePageAsync(_lifetime.Token);
         _ = PollLatestTickAsync(_lifetime.Token);
@@ -738,13 +750,17 @@
 
     private async Task RefreshAsync()
     {
+        var requestId = Interlocked.Increment(ref _refreshRequestId);
+        var timeframe = SelectedTimeframe;
         IsRefreshing = true;
         try
         {
-            var generationTask = SignalService.GetCandidatesAsync(_lifetime.Token);
+            var generationTask = SignalService.GetCandidatesAsync(timeframe, _lifetime.Token);
             var learningTask = LearningClient.GetLearningStatusAsync(_lifetime.Token);
             var userProfileTask = LearningClient.GetUserProfileAsync(_lifetime.Token);
             await Task.WhenAll(generationTask, learningTask, userProfileTask);
+            if (requestId != _refreshRequestId || timeframe != SelectedTimeframe)
+                return;
             Generation = await generationTask;
             ObserveLiveEntryZones();
             Learning = await learningTask;
@@ -768,9 +784,21 @@
         }
         finally
         {
-            IsRefreshing = false;
+            if (requestId == _refreshRequestId)
+                IsRefreshing = false;
         }
     }
+
+    private void OnTimeframePreferenceChanged() =>
+        _ = InvokeAsync(async () =>
+        {
+            Generation = null;
+            MinimumModelProbability = "";
+            LiveEntryAlerts.Clear();
+            _alertedSignalIds.Clear();
+            await RefreshAsync();
+            StateHasChanged();
+        });
 
     private async Task RefreshRiskCalculationsAsync()
     {
@@ -1141,6 +1169,7 @@
 
     public ValueTask DisposeAsync()
     {
+        TimeframePreference.Changed -= OnTimeframePreferenceChanged;
         _lifetime.Cancel();
         _lifetime.Dispose();
         return ValueTask.CompletedTask;

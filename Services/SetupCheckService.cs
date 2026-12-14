@@ -878,7 +878,10 @@ public sealed class SetupCheckService(
 
     private static string NormalizeTimeframe(string timeframe) => timeframe.Trim().ToUpperInvariant() switch
     {
+        "M1" or "1M" or "1MIN" => "M1",
+        "M5" or "5M" or "5MIN" => "M5",
         "M15" or "15M" or "15MIN" => "M15",
+        "M30" or "30M" or "30MIN" => "M30",
         "H4" or "4H" => "H4",
         "D1" or "1D" or "1DAY" => "D1",
         _ => "H1"
@@ -886,7 +889,10 @@ public sealed class SetupCheckService(
 
     private static TimeSpan CandleDuration(string timeframe) => timeframe switch
     {
+        "M1" => TimeSpan.FromMinutes(1),
+        "M5" => TimeSpan.FromMinutes(5),
         "M15" => TimeSpan.FromMinutes(15),
+        "M30" => TimeSpan.FromMinutes(30),
         "H4" => TimeSpan.FromHours(4),
         "D1" => TimeSpan.FromDays(1),
         _ => TimeSpan.FromHours(1)

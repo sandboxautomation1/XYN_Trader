@@ -16,14 +16,20 @@ public sealed class SignalMarketDataService(
     private string ConfiguredInterval => configuration["MarketData:Interval"]?.Trim() ?? "5min";
     public bool PrefersTwelveData => !IsMt5Source(ConfiguredSource);
 
-    public string IntervalLabel => PrefersTwelveData
-        ? ToTwelveDataInterval(ConfiguredInterval)
-        : ToMt5Timeframe(ConfiguredInterval);
+    public string IntervalLabel => GetIntervalLabel(ConfiguredInterval);
+
+    public string GetIntervalLabel(string timeframe) => PrefersTwelveData
+        ? ToTwelveDataInterval(NormalizeInterval(timeframe))
+        : ToMt5Timeframe(NormalizeInterval(timeframe));
 
     public async Task<MarketDataResult> GetSnapshotAsync(CancellationToken cancellationToken = default)
+        => await GetSnapshotAsync(ConfiguredInterval, cancellationToken);
+
+    public async Task<MarketDataResult> GetSnapshotAsync(string timeframe, CancellationToken cancellationToken = default)
     {
+        var interval = NormalizeInterval(timeframe);
         if (!PrefersTwelveData)
-            return await GetMt5SnapshotAsync(cancellationToken);
+            return await GetMt5SnapshotAsync(interval, cancellationToken);
 
         var symbol = configuration["MarketData:Symbol"]?.Trim();
         if (string.IsNullOrWhiteSpace(symbol))
@@ -33,13 +39,13 @@ public sealed class SignalMarketDataService(
 
         var twelveDataResult = await twelveData.GetSignalSnapshotAsync(
             symbol,
-            ToTwelveDataInterval(ConfiguredInterval),
+            ToTwelveDataInterval(interval),
             SignalCandleCount,
             cancellationToken);
         if (twelveDataResult.Snapshot is not null)
             return twelveDataResult;
 
-        var mt5Result = await GetMt5SnapshotAsync(cancellationToken);
+        var mt5Result = await GetMt5SnapshotAsync(interval, cancellationToken);
         if (mt5Result.Snapshot is not null)
         {
             return mt5Result with
@@ -54,7 +60,7 @@ public sealed class SignalMarketDataService(
         };
     }
 
-    private Task<MarketDataResult> GetMt5SnapshotAsync(CancellationToken cancellationToken)
+    private Task<MarketDataResult> GetMt5SnapshotAsync(string interval, CancellationToken cancellationToken)
     {
         var symbol = configuration["MarketData:Symbol"]?.Trim();
         if (string.IsNullOrWhiteSpace(symbol))
@@ -64,10 +70,22 @@ public sealed class SignalMarketDataService(
 
         return mt5.GetSignalSnapshotAsync(
             symbol,
-            ToMt5Timeframe(ConfiguredInterval),
+            ToMt5Timeframe(interval),
             SignalCandleCount,
             cancellationToken);
     }
+
+    private static string NormalizeInterval(string interval) => interval.Trim().ToLowerInvariant() switch
+    {
+        "m1" or "1m" or "1min" => "1min",
+        "m5" or "5m" or "5min" => "5min",
+        "m15" or "15m" or "15min" => "15min",
+        "m30" or "30m" or "30min" => "30min",
+        "h1" or "1h" => "1h",
+        "h4" or "4h" => "4h",
+        "d1" or "1d" or "1day" => "1day",
+        _ => "1h"
+    };
 
     private static bool IsMt5Source(string source) =>
         source.Equals("MT5", StringComparison.OrdinalIgnoreCase) ||

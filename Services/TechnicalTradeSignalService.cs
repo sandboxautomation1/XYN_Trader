@@ -4,13 +4,16 @@ using XYN_Trader.Models;
 namespace XYN_Trader.Services;
 
 /// <summary>
-/// Generates a directional signal from SMA20, MACD and RSI only. News and sentiment are not read here.
+/// Combines technical votes with the live swing structure and price-action checks shown on Setup Checks.
 /// </summary>
 public sealed class TechnicalTradeSignalService
 {
     public const int MinimumCandleCount = 26;
 
-    public GeneratedTechnicalSignal Generate(MarketSnapshot market, DateTimeOffset generatedAtUtc)
+    public GeneratedTechnicalSignal Generate(
+        MarketSnapshot market,
+        DateTimeOffset generatedAtUtc,
+        SetupCheckReport? setupReport = null)
     {
         ArgumentNullException.ThrowIfNull(market);
 
@@ -31,7 +34,9 @@ public sealed class TechnicalTradeSignalService
                 candles.Length,
                 0,
                 0,
-                $"Изчакване: нужни са поне {MinimumCandleCount} валидни свещи, налични са {candles.Length}. Сигналът не е изчислен.");
+                $"Изчакване: нужни са поне {MinimumCandleCount} валидни свещи, налични са {candles.Length}. Сигналът не е изчислен.",
+                "UNAVAILABLE",
+                "Структурата не е оценена, защото няма достатъчно валидни свещи.");
         }
 
         var closes = candles.Select(candle => candle.Close).ToArray();
@@ -45,12 +50,25 @@ public sealed class TechnicalTradeSignalService
         var rsiVote = rsi14 > 50m && rsi14 <= 70m ? 1
             : rsi14 >= 30m && rsi14 < 50m ? -1
             : 0;
-        var bullishVotes = new[] { priceVote, macdVote, rsiVote }.Count(vote => vote > 0);
-        var bearishVotes = new[] { priceVote, macdVote, rsiVote }.Count(vote => vote < 0);
+        var indicatorBullishVotes = new[] { priceVote, macdVote, rsiVote }.Count(vote => vote > 0);
+        var indicatorBearishVotes = new[] { priceVote, macdVote, rsiVote }.Count(vote => vote < 0);
+        var structure = AnalyzeMarketStructure(setupReport, entry);
 
-        var direction = bullishVotes >= 2 && bullishVotes > bearishVotes ? "BUY"
-            : bearishVotes >= 2 && bearishVotes > bullishVotes ? "SELL"
+        var indicatorDirection = indicatorBullishVotes >= 2 && indicatorBullishVotes > indicatorBearishVotes ? "BUY"
+            : indicatorBearishVotes >= 2 && indicatorBearishVotes > indicatorBullishVotes ? "SELL"
             : "WAIT";
+        if ((indicatorDirection is "BUY" or "SELL") &&
+            (structure.Direction is "BUY" or "SELL") &&
+            structure.Direction != indicatorDirection)
+        {
+            structure = structure with
+            {
+                Status = "CONFLICT",
+                Explanation = $"Индикаторите сочат {indicatorDirection}, а структурата потвърждава {structure.Direction}. {structure.Explanation}"
+            };
+        }
+
+        var direction = indicatorDirection;
         var indicatorSummary = string.Join("; ",
         [
             DescribeVote("Цена/SMA20", priceVote, $"{Format(entry)} спрямо {Format(sma20)}"),
@@ -60,6 +78,7 @@ public sealed class TechnicalTradeSignalService
 
         if (direction == "WAIT")
         {
+            var waitReason = $"няма мнозинство от поне 2 от 3 технически гласа (бичи {indicatorBullishVotes}, мечи {indicatorBearishVotes})";
             return new GeneratedTechnicalSignal(
                 direction,
                 entry,
@@ -67,17 +86,19 @@ public sealed class TechnicalTradeSignalService
                 null,
                 generatedAtUtc,
                 candles.Length,
-                bullishVotes,
-                bearishVotes,
-                $"Изчакване: няма ясно мнозинство от поне 2 от 3 гласа с по-силна страна. Бичи {bullishVotes}, мечи {bearishVotes}. {indicatorSummary}.");
+                indicatorBullishVotes,
+                indicatorBearishVotes,
+                $"Изчакване: {waitReason}. {indicatorSummary}. Статус на структурата: {structure.Explanation}",
+                structure.Status,
+                structure.Explanation);
         }
 
         var riskDistance = Math.Max(atr14 * 1.5m, entry * 0.001m);
         var stopLoss = direction == "BUY" ? entry - riskDistance : entry + riskDistance;
         var takeProfit = direction == "BUY" ? entry + riskDistance * 2m : entry - riskDistance * 2m;
         var explanation = direction == "BUY"
-            ? $"BUY: бичите гласове са по-силни ({bullishVotes} срещу {bearishVotes}). {indicatorSummary}. Stop loss е на 1.5 × ATR14 (минимум 0,1% от входа), take profit е 2R."
-            : $"SELL: мечите гласове са по-силни ({bearishVotes} срещу {bullishVotes}). {indicatorSummary}. Stop loss е на 1.5 × ATR14 (минимум 0,1% от входа), take profit е 2R.";
+            ? $"BUY: техническите индикатори дават мнозинство ({indicatorBullishVotes} бичи срещу {indicatorBearishVotes} мечи гласа). {indicatorSummary}. Статус на структурата: {structure.Explanation}. Stop loss е на 1.5 × ATR14 (минимум 0,1% от входа), take profit е 2R."
+            : $"SELL: техническите индикатори дават мнозинство ({indicatorBearishVotes} мечи срещу {indicatorBullishVotes} бичи гласа). {indicatorSummary}. Статус на структурата: {structure.Explanation}. Stop loss е на 1.5 × ATR14 (минимум 0,1% от входа), take profit е 2R.";
 
         return new GeneratedTechnicalSignal(
             direction,
@@ -86,9 +107,103 @@ public sealed class TechnicalTradeSignalService
             takeProfit,
             generatedAtUtc,
             candles.Length,
-            bullishVotes,
-            bearishVotes,
-            explanation);
+            indicatorBullishVotes,
+            indicatorBearishVotes,
+            explanation,
+            structure.Status,
+            structure.Explanation);
+    }
+
+    private static StructureAssessment AnalyzeMarketStructure(SetupCheckReport? report, decimal entry)
+    {
+        if (report is null || !report.IsMarketAvailable || report.Freshness != "АКТУАЛНИ" || report.Candles.Count < 20)
+            return StructureAssessment.Wait("Няма достатъчно актуални данни от Setup проверки за избраната рамка и контекста H4/D1.");
+
+        var direction = report.H4Trend.Direction == "UP" && report.D1Trend.Direction == "UP"
+            ? "BUY"
+            : report.H4Trend.Direction == "DOWN" && report.D1Trend.Direction == "DOWN"
+                ? "SELL"
+                : null;
+        if (direction is null)
+        {
+            var opposingTrends = (report.H4Trend.Direction is "UP" or "DOWN") &&
+                (report.D1Trend.Direction is "UP" or "DOWN");
+            var summary = $"H4/D1 swing посоките не са подравнени (H4 {report.H4Trend.Direction}, D1 {report.D1Trend.Direction}).";
+            return opposingTrends
+                ? StructureAssessment.Conflict(summary)
+                : StructureAssessment.Wait(summary);
+        }
+
+        var candles = report.Candles;
+        var candleDuration = GetCandleDuration(report.Timeframe);
+        var lastClosedCandle = candles[^1].TimeUtc + candleDuration;
+        var recentPattern = report.Patterns
+            .Where(pattern => pattern.Status == "ПОТВЪРДЕНА" && (pattern.Direction is "BUY" or "SELL"))
+            .Where(pattern => pattern.SignalUtc <= lastClosedCandle && lastClosedCandle - pattern.SignalUtc <= TimeSpan.FromTicks(candleDuration.Ticks * 4))
+            .OrderByDescending(pattern => pattern.SignalUtc)
+            .FirstOrDefault();
+        if (recentPattern is null)
+            return StructureAssessment.Wait($"Няма скорошна потвърдена {report.Timeframe} формация по посоката {direction}.");
+        if (recentPattern.Direction != direction)
+            return StructureAssessment.Conflict($"H4/D1 сочат {direction}, но последната потвърдена {report.Timeframe} формация „{recentPattern.Name}“ сочи {recentPattern.Direction}: {recentPattern.Summary}");
+
+        var atr = CalculateStructureAtr(candles);
+        if (atr <= 0m)
+            return StructureAssessment.Wait("ATR за структурните нива не може да се изчисли.");
+
+        var currentPrice = report.CurrentPrice ?? entry;
+        var confluence = report.Levels
+            .Where(level =>
+                (recentPattern.BoundaryPrice is { } boundary && Math.Abs(level.Price - boundary) <= atr * 0.45m) ||
+                Math.Abs(level.Price - currentPrice) <= atr * 0.45m)
+            .OrderBy(level => Math.Min(
+                recentPattern.BoundaryPrice is { } boundary ? Math.Abs(level.Price - boundary) : decimal.MaxValue,
+                Math.Abs(level.Price - currentPrice)))
+            .FirstOrDefault();
+        if (confluence is null)
+            return StructureAssessment.Wait($"Формацията „{recentPattern.Name}“ няма съвпадение с близко дневно, swing или психологическо ниво.");
+
+        return new StructureAssessment(
+            direction,
+            "CONFIRMED",
+            $"H4 и D1 swing структурата е {(direction == "BUY" ? "възходяща" : "низходяща")}; {report.Timeframe} формация „{recentPattern.Name}“: {recentPattern.Summary} Съвпадение с {confluence.Name} на {Format(confluence.Price)}.");
+    }
+
+    private static decimal CalculateStructureAtr(IReadOnlyList<Candle> candles)
+    {
+        if (candles.Count < 2)
+            return 0m;
+
+        var start = Math.Max(1, candles.Count - 14);
+        decimal total = 0m;
+        var count = 0;
+        for (var index = start; index < candles.Count; index++)
+        {
+            var candle = candles[index];
+            var previousClose = candles[index - 1].Close;
+            total += Math.Max(candle.High - candle.Low,
+                Math.Max(Math.Abs(candle.High - previousClose), Math.Abs(candle.Low - previousClose)));
+            count++;
+        }
+
+        return count == 0 ? 0m : total / count;
+    }
+
+    private static TimeSpan GetCandleDuration(string timeframe) => timeframe switch
+    {
+        "M1" => TimeSpan.FromMinutes(1),
+        "M5" => TimeSpan.FromMinutes(5),
+        "M15" => TimeSpan.FromMinutes(15),
+        "M30" => TimeSpan.FromMinutes(30),
+        "H4" => TimeSpan.FromHours(4),
+        "D1" => TimeSpan.FromDays(1),
+        _ => TimeSpan.FromHours(1)
+    };
+
+    private sealed record StructureAssessment(string Direction, string Status, string Explanation)
+    {
+        public static StructureAssessment Wait(string explanation) => new("WAIT", "UNAVAILABLE", explanation);
+        public static StructureAssessment Conflict(string explanation) => new("WAIT", "CONFLICT", explanation);
     }
 
     private static bool IsValidCandle(Candle candle) =>

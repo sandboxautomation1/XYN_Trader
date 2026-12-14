@@ -8,16 +8,22 @@ public sealed class LiveSignalService(
 {
     private const int MinimumClosedCandles = 100;
     private const int FeatureWarmupCandles = 2000;
-    private static readonly TimeSpan MaximumCandleAge = TimeSpan.FromHours(4);
+    private static readonly TimeSpan MinimumMaximumCandleAge = TimeSpan.FromHours(4);
 
     public async Task<CandidateGenerationResult> GetCandidatesAsync(
         CancellationToken cancellationToken = default)
+        => await GetCandidatesAsync("H1", cancellationToken);
+
+    public async Task<CandidateGenerationResult> GetCandidatesAsync(
+        string timeframe,
+        CancellationToken cancellationToken = default)
     {
+        timeframe = TimeframePreferenceService.Normalize(timeframe);
         var market = await marketProvider.GetSignalSnapshotAsync(
-            "H1",
+            timeframe,
             FeatureWarmupCandles,
             cancellationToken);
-        return await GenerateFromSnapshotAsync(market, cancellationToken);
+        return await GenerateFromSnapshotAsync(market, timeframe, cancellationToken);
     }
 
     public Task<MarketTickResult> GetCurrentQuoteAsync(CancellationToken cancellationToken = default) =>
@@ -26,10 +32,22 @@ public sealed class LiveSignalService(
     public async Task<CandidateGenerationResult> GenerateFromSnapshotAsync(
         MarketDataResult market,
         CancellationToken cancellationToken = default)
+        => await GenerateFromSnapshotAsync(market, "H1", cancellationToken);
+
+    public async Task<CandidateGenerationResult> GenerateFromSnapshotAsync(
+        MarketDataResult market,
+        string timeframe,
+        CancellationToken cancellationToken = default)
     {
+        timeframe = TimeframePreferenceService.Normalize(timeframe);
+        var candleDuration = TimeframePreferenceService.CandleDuration(timeframe);
+        var maximumCandleAge = TimeSpan.FromTicks(Math.Max(
+            MinimumMaximumCandleAge.Ticks,
+            candleDuration.Ticks * 2));
         if (market.ConnectionStatus != MarketConnectionStatus.Connected || market.Snapshot is null)
         {
             return await CachedOrUnavailableAsync(
+                timeframe,
                 market.Message ?? "Свещите от MT5 не са налични.",
                 cancellationToken);
         }
@@ -37,6 +55,7 @@ public sealed class LiveSignalService(
         if (market.Snapshot.TickSize is not { } tickSize || tickSize <= 0m)
         {
             return await CachedOrUnavailableAsync(
+                timeframe,
                 "MT5 не върна валидна ценова стъпка за XAUUSD; нови сигнали не могат да бъдат подготвени за изпълнение.",
                 cancellationToken);
         }
@@ -46,39 +65,43 @@ public sealed class LiveSignalService(
         if (Mt5MarketDataProvider.GetFreshness(quoteTime, now) != MarketFreshness.Fresh)
         {
             return await CachedOrUnavailableAsync(
+                timeframe,
                 "MT5 котировката е по-стара от 15 минути.",
                 cancellationToken);
         }
 
         var candles = market.Snapshot.Candles
             .OrderBy(candle => candle.TimeUtc)
-            .Where(candle => candle.TimeUtc.AddHours(1) <= now)
+            .Where(candle => candle.TimeUtc + candleDuration <= now)
             .ToArray();
         if (candles.Length < MinimumClosedCandles)
         {
             return await CachedOrUnavailableAsync(
-                $"MT5 върна само {candles.Length} затворени H1 свещи; нужни са поне {MinimumClosedCandles}.",
+                timeframe,
+                $"MT5 върна само {candles.Length} затворени {timeframe} свещи; нужни са поне {MinimumClosedCandles}.",
                 cancellationToken);
         }
 
-        var latestClosedBar = candles[^1].TimeUtc.AddHours(1);
+        var latestClosedBar = candles[^1].TimeUtc + candleDuration;
         if (latestClosedBar > now.AddMinutes(1))
         {
             return await CachedOrUnavailableAsync(
-                "Времевият печат на последната H1 свещ е в бъдещето.",
+                timeframe,
+                $"Времевият печат на последната {timeframe} свещ е в бъдещето.",
                 cancellationToken);
         }
 
-        if (now - latestClosedBar > MaximumCandleAge)
+        if (now - latestClosedBar > maximumCandleAge)
         {
             return await CachedOrUnavailableAsync(
-                "Последната затворена H1 свещ е по-стара от 4 часа.",
+                timeframe,
+                $"Последната затворена {timeframe} свещ е по-стара от допустимия интервал ({maximumCandleAge.TotalHours:0} ч.).",
                 cancellationToken);
         }
 
-        var generated = await generator.GenerateAsync(candles, cancellationToken);
+        var generated = await generator.GenerateAsync(candles, timeframe, cancellationToken);
         if (!generated.Available)
-            return await CachedOrUnavailableAsync(generated.Message, cancellationToken);
+            return await CachedOrUnavailableAsync(timeframe, generated.Message, cancellationToken);
 
         var candidates = generated.Candidates
             .Select(candidate => AlignCandidateToTick(candidate, tickSize))
@@ -165,11 +188,12 @@ public sealed class LiveSignalService(
         tickSize.ToString("0.################", System.Globalization.CultureInfo.InvariantCulture);
 
     private async Task<CandidateGenerationResult> CachedOrUnavailableAsync(
+        string timeframe,
         string unavailableReason,
         CancellationToken cancellationToken)
     {
         var cached = await generator.GetLatestAsync(cancellationToken);
-        if (!cached.Available)
+        if (!cached.Available || !string.Equals(cached.Timeframe, timeframe, StringComparison.OrdinalIgnoreCase))
             return CandidateGenerationResult.Unavailable(unavailableReason);
 
         return cached with

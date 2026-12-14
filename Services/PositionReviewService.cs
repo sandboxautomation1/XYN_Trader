@@ -14,8 +14,11 @@ public sealed class PositionReviewService(
     private const decimal StopTrailAtrMultiple = 1.5m;
     private const decimal ProfitBeforeTrailingAtrMultiple = 1.25m;
 
-    public async Task<PositionReviewsResult> GetReviewsAsync(CancellationToken cancellationToken = default)
+    public async Task<PositionReviewsResult> GetReviewsAsync(
+        CancellationToken cancellationToken = default,
+        string timeframe = "H1")
     {
+        timeframe = TimeframePreferenceService.Normalize(timeframe);
         var positionsResult = await marketProvider.GetOpenPositionsAsync(cancellationToken);
         if (!positionsResult.Available)
             return PositionReviewsResult.Unavailable(positionsResult.Message ?? "MT5 не върна отворените позиции.");
@@ -36,7 +39,7 @@ public sealed class PositionReviewService(
             .ToArray();
         var marketTasks = symbols.Select(async symbol =>
         {
-            var result = await marketProvider.GetSymbolSnapshotAsync(symbol, "H1", cancellationToken);
+            var result = await marketProvider.GetSymbolSnapshotAsync(symbol, timeframe, cancellationToken);
             return (Symbol: symbol, Result: result);
         });
         var marketResults = await Task.WhenAll(marketTasks);
@@ -63,9 +66,9 @@ public sealed class PositionReviewService(
             }
 
             var freshness = Mt5MarketDataProvider.GetFreshness(snapshot.UpdatedAtUtc, DateTimeOffset.UtcNow);
-            var analysis = technicalAnalysis.Analyze(snapshot, "H1");
+            var analysis = technicalAnalysis.Analyze(snapshot, timeframe);
             var atr = CalculateAtr(snapshot.Candles);
-            var advice = BuildAdvice(position, analysis, atr, snapshot, freshness);
+            var advice = BuildAdvice(position, analysis, atr, snapshot, freshness, timeframe);
             reviews.Add(new OpenPositionReview(
                 position,
                 analysis,
@@ -89,9 +92,10 @@ public sealed class PositionReviewService(
     public async Task<PositionActionResult> ApplySuggestedStopLossAsync(
         long ticket,
         decimal previouslySuggestedStopLoss,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string timeframe = "H1")
     {
-        var latest = await GetReviewsAsync(cancellationToken);
+        var latest = await GetReviewsAsync(cancellationToken, timeframe);
         if (!latest.Available)
             return new PositionActionResult(false, latest.Message ?? "Не успях да обновя позициите от MT5.");
 
@@ -213,9 +217,10 @@ public sealed class PositionReviewService(
 
     public async Task<PositionActionResult> CloseOpenPositionAsync(
         long ticket,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string timeframe = "H1")
     {
-        var latest = await GetReviewsAsync(cancellationToken);
+        var latest = await GetReviewsAsync(cancellationToken, timeframe);
         if (!latest.Available)
             return new PositionActionResult(false, latest.Message ?? "Не успях да обновя позициите от MT5.");
 
@@ -231,12 +236,13 @@ public sealed class PositionReviewService(
         AnalysisSnapshot analysis,
         decimal? atr,
         MarketSnapshot market,
-        MarketFreshness freshness)
+        MarketFreshness freshness,
+        string timeframe)
     {
         if (freshness != MarketFreshness.Fresh)
             return UnavailableAdvice("Котировката е остаряла или недостъпна; изчакай актуални MT5 данни.");
         if (market.Candles.Count < MinimumCandles || atr is null or <= 0m)
-            return UnavailableAdvice("Няма достатъчно H1 история за надежден анализ и Stop Loss предложение.");
+            return UnavailableAdvice($"Няма достатъчно {timeframe} история за надежден анализ и Stop Loss предложение.");
         if (position.Type is not ("BUY" or "SELL"))
             return UnavailableAdvice("Типът на позицията не е разпознат.");
 
@@ -250,7 +256,7 @@ public sealed class PositionReviewService(
             return new PositionAdvice(
                 PositionAdviceKind.ConsiderClose,
                 "Силен сигнал срещу позицията",
-                $"H1 техническият баланс е {analysis.TechnicalScore}/100 с {technicalDirection} импулс ({analysis.Regime}). Прегледай риска и структурата преди решение.",
+                $"{timeframe} техническият баланс е {analysis.TechnicalScore}/100 с {technicalDirection} импулс ({analysis.Regime}). Прегледай риска и структурата преди решение.",
                 null);
         }
 
@@ -287,7 +293,7 @@ public sealed class PositionReviewService(
                 return new PositionAdvice(
                     PositionAdviceKind.TightenStop,
                     "Предложение за по-защитен Stop Loss",
-                    $"Позицията се движи поне {ProfitBeforeTrailingAtrMultiple:0.##} ATR в твоя полза. Предложеното ниво следва H1 волатилността и само затяга текущия риск.",
+                    $"Позицията се движи поне {ProfitBeforeTrailingAtrMultiple:0.##} ATR в твоя полза. Предложеното ниво следва {timeframe} волатилността и само затяга текущия риск.",
                     candidate);
             }
         }
@@ -297,13 +303,13 @@ public sealed class PositionReviewService(
             return new PositionAdvice(
                 PositionAdviceKind.Hold,
                 "Наблюдавай посоката",
-                $"Има технически натиск срещу позицията ({analysis.TechnicalScore}/100), но той не достига прага за силен сигнал за затваряне. Провери отново при следващите H1 данни.",
+                $"Има технически натиск срещу позицията ({analysis.TechnicalScore}/100), но той не достига прага за силен сигнал за затваряне. Провери отново при следващите {timeframe} данни.",
                 null);
         }
 
         var alignment = (isBuy && analysis.TechnicalScore >= 55) || (!isBuy && analysis.TechnicalScore <= 45)
-            ? "H1 техническата картина подкрепя посоката на позицията"
-            : "H1 техническата картина е смесена";
+            ? $"{timeframe} техническата картина подкрепя посоката на позицията"
+            : $"{timeframe} техническата картина е смесена";
         return new PositionAdvice(
             PositionAdviceKind.Hold,
             "Задръж и наблюдавай",

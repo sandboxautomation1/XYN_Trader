@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: XYN Trader Candidate Signals API
   version: 1.0.0
-  description: Generates and retrieves XAUUSD rule-based signal candidates with outcome statuses resolved from stored H1 and M5 candles.
+  description: Generates and retrieves XAUUSD rule-based signal candidates for M1, M5, M15, M30, H1, H4, and D1 candles. AI probabilities are currently available only for H1.
 servers:
   - url: http://127.0.0.1:8001
 paths:
@@ -11,8 +11,8 @@ paths:
       operationId: generateSignalCandidates
       summary: Generate XAUUSD signal candidates
       description: >-
-        Generates candidates from closed H1 candles and evaluates their outcomes
-        against stored M5 outcome candles. If the ordering of entry, stop loss,
+        Generates candidates from closed candles at the requested interval and evaluates ambiguous outcomes
+        against stored M5 outcome candles when available. AI probabilities are returned only for H1, the interval supported by the active training pipeline. If the ordering of entry, stop loss,
         and TP1 cannot be established because required M5 candles are missing
         or a single M5 candle touches multiple relevant levels, the candidate
         status is UNRESOLVED. A later generation can update that status when
@@ -78,8 +78,9 @@ components:
           default: XAUUSD
         interval:
           type: string
-          const: 1h
+          enum: [1min, 5min, 15min, 30min, 1h, 4h, 1d]
           default: 1h
+          description: Candle interval selected by the dashboard timeframe preference.
         candles:
           type: array
           minItems: 100
@@ -172,7 +173,7 @@ components:
           type: [number, 'null']
         status:
           type: string
-          description: UNRESOLVED means H1/M5 data cannot establish the order of entry and exit levels. It may be recomputed by a later generation.
+          description: UNRESOLVED means the selected timeframe and available M5 data cannot establish the order of entry and exit levels. It may be recomputed by a later generation.
           enum: [CREATED, TRIGGERED, CLOSED_TP, CLOSED_SL, UNRESOLVED, EXPIRED]
         horizonHours:
           type: integer

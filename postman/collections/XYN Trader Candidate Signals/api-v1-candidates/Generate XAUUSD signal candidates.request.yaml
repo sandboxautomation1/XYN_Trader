@@ -1,8 +1,10 @@
 $kind: http-request
 description: >-
-  Generates candidates from closed H1 candles and evaluates their outcomes against
-  stored M5 outcome candles. Set candidateGenerationPayload to a valid JSON
-  request containing 100 to 2500 real, closed H1 XAUUSD candles before sending.
+  Generates candidates from closed candles at the requested interval and evaluates
+  their outcomes against stored M5 outcome candles when available. Set
+  candidateGenerationPayload to a valid JSON request containing 100 to 2500 real,
+  closed XAUUSD candles at one of M1, M5, M15, M30, H1, H4, or D1. AI probabilities
+  are currently available only for H1.
   If M5 data cannot establish the order of entry, stop loss, and TP1, the status
   is UNRESOLVED and may be updated by a later generation.
 url: '{{baseUrl}}/api/v1/candidates/generate'

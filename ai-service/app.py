@@ -38,7 +38,6 @@ MODEL_PATH = Path(
     )
 )
 POLICY_PATH = Path(os.environ.get("XYN_SIGNAL_POLICY_PATH", str(Path(__file__).with_name("signal_policy.json"))))
-MAXIMUM_CLOSED_CANDLE_AGE = pd.Timedelta(hours=4)
 
 FiniteFloat = Annotated[float, Field(allow_inf_nan=False)]
 
@@ -288,7 +287,7 @@ class CandidateGenerationRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", alias_generator=to_camel, populate_by_name=True)
 
     symbol: Literal["XAUUSD"] = "XAUUSD"
-    interval: Literal["1h"] = "1h"
+    interval: Literal["1min", "5min", "15min", "30min", "1h", "4h", "1d"] = "1h"
     candles: list[CandidateCandle] = Field(min_length=100, max_length=2500)
 
 
@@ -370,21 +369,28 @@ class CandidateGenerationResponse(BaseModel):
 
 
 class CandidateFeedUnavailable(ValueError):
-    """The request does not contain a fresh, usable H1 market feed."""
+    """The request does not contain a fresh, usable market feed for its interval."""
 
 
-def _resolve_h1_event_with_m5(
+def _resolve_interval_event_with_m5(
     candidate: dict[str, object],
-    h1_bar: object,
+    timeframe_bar: object,
     outcome_candles: pd.DataFrame | None,
     entered: bool,
+    bar_interval: pd.Timedelta,
 ) -> str:
-    """Resolve an H1 entry/exit overlap only when M5 chronology supports it."""
-    if outcome_candles is None or outcome_candles.empty:
+    """Resolve an entry/exit overlap only when complete M5 chronology supports it."""
+    five_minutes = pd.Timedelta(minutes=5)
+    if (
+        outcome_candles is None
+        or outcome_candles.empty
+        or bar_interval < five_minutes
+        or bar_interval.value % five_minutes.value != 0
+    ):
         return "UNRESOLVED"
 
-    bar_start = pd.Timestamp(getattr(h1_bar, "timestamp_utc"))
-    bar_end = bar_start + pd.Timedelta(hours=1)
+    bar_start = pd.Timestamp(getattr(timeframe_bar, "timestamp_utc"))
+    bar_end = bar_start + bar_interval
     segment = outcome_candles.loc[
         (outcome_candles["timestamp_utc"] >= bar_start)
         & (outcome_candles["timestamp_utc"] < bar_end)
@@ -395,8 +401,7 @@ def _resolve_h1_event_with_m5(
     }
 
     direction = str(candidate["direction"])
-    for offset in range(12):
-        timestamp = bar_start + pd.Timedelta(minutes=5 * offset)
+    for timestamp in pd.date_range(bar_start, bar_end, freq=five_minutes, inclusive="left"):
         bar = bars_by_time.get(timestamp)
         if bar is None:
             return "UNRESOLVED"
@@ -432,7 +437,7 @@ def _resolve_h1_event_with_m5(
         if tp_hit:
             return "CLOSED_TP"
 
-    # H1 showed an entry/exit event, but the complete M5 sequence did not confirm it.
+    # The timeframe bar showed an event, but the complete M5 sequence did not confirm it.
     return "UNRESOLVED"
 
 
@@ -442,13 +447,14 @@ def _candidate_status(
     as_of_utc: pd.Timestamp,
     horizon_hours: int,
     outcome_candles: pd.DataFrame | None = None,
+    bar_interval: pd.Timedelta = pd.Timedelta(hours=1),
 ) -> str:
     direction = str(candidate["direction"])
     decision_time = pd.Timestamp(candidate["timestamp_utc"])
     expires_at = decision_time + pd.Timedelta(hours=horizon_hours)
     future = candles.loc[
         (candles["timestamp_utc"] >= decision_time)
-        & (candles["timestamp_utc"] + pd.Timedelta(hours=1) <= min(as_of_utc, expires_at))
+        & (candles["timestamp_utc"] + bar_interval <= min(as_of_utc, expires_at))
     ]
     entered = False
     status = "CREATED"
@@ -459,7 +465,7 @@ def _candidate_status(
         if not entered:
             if entry_touched:
                 if stop_hit or tp_hit:
-                    return _resolve_h1_event_with_m5(candidate, bar, outcome_candles, entered)
+                    return _resolve_interval_event_with_m5(candidate, bar, outcome_candles, entered, bar_interval)
                 entered = True
                 status = "TRIGGERED"
             elif stop_hit or tp_hit:
@@ -467,7 +473,7 @@ def _candidate_status(
             continue
         if entered:
             if stop_hit and tp_hit:
-                return _resolve_h1_event_with_m5(candidate, bar, outcome_candles, entered)
+                return _resolve_interval_event_with_m5(candidate, bar, outcome_candles, entered, bar_interval)
             if stop_hit:
                 return "CLOSED_SL"
             if tp_hit:
@@ -502,7 +508,11 @@ def _candidate_scoring_model(
 def _generate_candidate_response(request: CandidateGenerationRequest) -> CandidateGenerationResponse:
     from generate_candidates import generate_candidates
     from learning import load_outcome_candles
+    from prepare_dataset import CANDLE_INTERVALS
 
+    candle_interval = CANDLE_INTERVALS[request.interval]
+    timeframe = {"1min": "M1", "5min": "M5", "15min": "M15", "30min": "M30", "1h": "H1", "4h": "H4", "1d": "D1"}[request.interval]
+    maximum_candle_age = max(pd.Timedelta(hours=4), candle_interval * 2)
     now = pd.Timestamp.now(tz="UTC")
     frame = pd.DataFrame(
         [
@@ -518,15 +528,15 @@ def _generate_candidate_response(request: CandidateGenerationRequest) -> Candida
     ).sort_values("timestamp_utc").reset_index(drop=True)
     if frame["timestamp_utc"].duplicated().any():
         raise ValueError("Candle timestamps must be unique.")
-    frame = frame.loc[frame["timestamp_utc"] + pd.Timedelta(hours=1) <= now].reset_index(drop=True)
+    frame = frame.loc[frame["timestamp_utc"] + candle_interval <= now].reset_index(drop=True)
     if len(frame) < 100:
-        raise CandidateFeedUnavailable("At least 100 fully closed H1 candles are required.")
+        raise CandidateFeedUnavailable(f"At least 100 fully closed {timeframe} candles are required.")
 
-    as_of_utc = frame["timestamp_utc"].max() + pd.Timedelta(hours=1)
+    as_of_utc = frame["timestamp_utc"].max() + candle_interval
     if as_of_utc > now + pd.Timedelta(minutes=1):
-        raise CandidateFeedUnavailable("The latest closed H1 candle is in the future.")
-    if now - as_of_utc > MAXIMUM_CLOSED_CANDLE_AGE:
-        raise CandidateFeedUnavailable("The latest closed H1 candle is older than four hours.")
+        raise CandidateFeedUnavailable(f"The latest closed {timeframe} candle is in the future.")
+    if now - as_of_utc > maximum_candle_age:
+        raise CandidateFeedUnavailable(f"The latest closed {timeframe} candle is too old for its interval.")
 
     candidate_horizons = (1, 24, 48)
     outcome_candles = load_outcome_candles(
@@ -544,14 +554,20 @@ def _generate_candidate_response(request: CandidateGenerationRequest) -> Candida
 
     policy_version = str(metadata["policy_version"])
     policy_sha256 = str(metadata["policy_sha256"])
-    horizon_models = {
-        horizon: _candidate_scoring_model(policy_version, policy_sha256, horizon)
-        for horizon in candidate_horizons
-    }
+    horizon_models = (
+        {
+            horizon: _candidate_scoring_model(policy_version, policy_sha256, horizon)
+            for horizon in candidate_horizons
+        }
+        if request.interval == "1h"
+        else {horizon: (None, "not_compatible") for horizon in candidate_horizons}
+    )
     loaded_horizons = [
         horizon for horizon, (_, status) in horizon_models.items() if status == "loaded"
     ]
-    if len(loaded_horizons) == len(candidate_horizons):
+    if request.interval != "1h":
+        model_status = "not_compatible"
+    elif len(loaded_horizons) == len(candidate_horizons):
         model_status = "loaded"
     elif loaded_horizons:
         model_status = "partially_loaded"
@@ -592,18 +608,31 @@ def _generate_candidate_response(request: CandidateGenerationRequest) -> Candida
                     policy_version,
                     policy_sha256,
                 )
+            source_signal_id = str(row["signal_id"])
+            signal_id = (
+                source_signal_id.replace("XYN-H1-", f"XYN-{horizon_hours}H-", 1)
+                if request.interval == "1h"
+                else source_signal_id.replace(
+                    f"XYN-{timeframe}-", f"XYN-{horizon_hours}H-{timeframe}-", 1
+                )
+            )
             candidates.append(
                 GeneratedCandidate(
-                    signal_id=str(row["signal_id"]).replace(
-                        "XYN-H1-", f"XYN-{horizon_hours}H-", 1
-                    ),
+                    signal_id=signal_id,
                     symbol=str(row["symbol"]),
                     timeframe=str(row["timeframe"]),
                     timestamp_utc=candidate_time.to_pydatetime(),
                     direction=str(row["direction"]),
                     entry_order_type=str(row["entry_order_type"]),
                     entry_price=float(row["entry_price"]),
-                    status=_candidate_status(row, frame, as_of_utc, horizon_hours, outcome_candles),
+                    status=_candidate_status(
+                        row,
+                        frame,
+                        as_of_utc,
+                        horizon_hours,
+                        outcome_candles,
+                        candle_interval,
+                    ),
                     horizon_hours=horizon_hours,
                     entry_low=float(row["entry_low"]),
                     entry_high=float(row["entry_high"]),
@@ -644,7 +673,7 @@ def _generate_candidate_response(request: CandidateGenerationRequest) -> Candida
     candidates.sort(key=lambda candidate: candidate.timestamp_utc, reverse=True)
     response = CandidateGenerationResponse(
         symbol="XAUUSD",
-        timeframe="H1",
+        timeframe=timeframe,
         generated_at_utc=datetime.now(timezone.utc),
         as_of_utc=as_of_utc.to_pydatetime(),
         horizon_hours=max(candidate_horizons),
@@ -657,6 +686,8 @@ def _generate_candidate_response(request: CandidateGenerationRequest) -> Candida
         message=(
             "No candidate matches the active policy; market state is NEUTRAL."
             if not candidates
+            else "Rule-based candidates are available for this timeframe; no AI probability is shown because trained models are currently compatible only with H1."
+            if request.interval != "1h"
             else (
                 "Candidates include model probabilities matched to each 1h, 24h, and 48h outcome horizon."
                 if len(loaded_horizons) == len(candidate_horizons)

@@ -14,10 +14,17 @@ public sealed class CandidateGeneratorClient(HttpClient httpClient, IConfigurati
     public async Task<CandidateGenerationResult> GenerateAsync(
         IReadOnlyList<Candle> candles,
         CancellationToken cancellationToken = default)
+        => await GenerateAsync(candles, "H1", cancellationToken);
+
+    public async Task<CandidateGenerationResult> GenerateAsync(
+        IReadOnlyList<Candle> candles,
+        string timeframe,
+        CancellationToken cancellationToken = default)
     {
+        var interval = ToApiInterval(timeframe);
         var request = new CandidateGeneratorRequest(
             "XAUUSD",
-            "1h",
+            interval,
             candles.Select(candle => new CandidateGeneratorCandle(
                 candle.TimeUtc,
                 candle.Open,
@@ -58,6 +65,17 @@ public sealed class CandidateGeneratorClient(HttpClient httpClient, IConfigurati
             return CandidateGenerationResult.Unavailable("Python генераторът върна невалиден отговор.");
         }
     }
+
+    private static string ToApiInterval(string timeframe) => TimeframePreferenceService.Normalize(timeframe) switch
+    {
+        "M1" => "1min",
+        "M5" => "5min",
+        "M15" => "15min",
+        "M30" => "30min",
+        "H4" => "4h",
+        "D1" => "1d",
+        _ => "1h"
+    };
 
     public async Task<CandidateGenerationResult> GetLatestAsync(
         CancellationToken cancellationToken = default)

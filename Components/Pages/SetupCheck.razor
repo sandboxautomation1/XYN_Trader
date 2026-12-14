@@ -2,6 +2,7 @@
 @rendermode InteractiveServer
 @implements IAsyncDisposable
 @inject SetupCheckService SetupChecks
+@inject TimeframePreferenceService TimeframePreference
 @inject IJSRuntime JS
 
 <PageTitle>Setup проверки — XYN Trader</PageTitle>
@@ -172,13 +173,14 @@ else
 }
 
 @code {
-    private static readonly string[] Timeframes = ["M15", "H1", "H4", "D1"];
+    private static readonly string[] Timeframes = TimeframePreferenceService.SupportedTimeframes;
     private static readonly TimeSpan RefreshInterval = TimeSpan.FromMinutes(1);
     private readonly CancellationTokenSource _lifetime = new();
     private readonly SemaphoreSlim _refreshGate = new(1, 1);
+    private bool _refreshPending;
     private bool _chartNeedsRender;
 
-    private string SelectedTimeframe { get; set; } = "H1";
+    private string SelectedTimeframe => TimeframePreference.SelectedTimeframe;
     private SetupCheckReport? Report { get; set; }
     private bool IsRefreshing { get; set; }
     private string? LoadError { get; set; }
@@ -187,14 +189,18 @@ else
         ? "ready"
         : Report?.Decision == "ПРОПУСНИ СДЕЛКАТА" ? "blocked" : "waiting";
 
-    protected override async Task OnInitializedAsync()
-    {
-        await RefreshAsync(_lifetime.Token);
-        _ = PollAsync(_lifetime.Token);
-    }
-
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender)
+        {
+            // Read the dashboard's saved timeframe before requesting the first report.
+            await TimeframePreference.InitializeAsync(JS);
+            TimeframePreference.Changed += OnTimeframePreferenceChanged;
+            await RefreshAsync(_lifetime.Token);
+            _ = PollAsync(_lifetime.Token);
+            return;
+        }
+
         if (!_chartNeedsRender || Report is null || Report.Candles.Count == 0)
             return;
         try
@@ -216,9 +222,11 @@ else
     {
         if (!Timeframes.Contains(timeframe, StringComparer.OrdinalIgnoreCase) || timeframe == SelectedTimeframe)
             return;
-        SelectedTimeframe = timeframe;
-        await RefreshAsync(_lifetime.Token);
+        await TimeframePreference.SetAsync(timeframe, JS);
     }
+
+    private void OnTimeframePreferenceChanged() =>
+        _ = InvokeAsync(() => RefreshAsync(_lifetime.Token));
 
     private async Task RefreshAsync(CancellationToken cancellationToken)
     {
@@ -232,7 +240,10 @@ else
             return;
         }
         if (!entered)
+        {
+            _refreshPending = true;
             return;
+        }
 
         await InvokeAsync(() =>
         {
@@ -241,7 +252,13 @@ else
         });
         try
         {
-            var report = await SetupChecks.AnalyzeAsync(SelectedTimeframe, cancellationToken);
+            var timeframe = SelectedTimeframe;
+            var report = await SetupChecks.AnalyzeAsync(timeframe, cancellationToken);
+            if (timeframe != SelectedTimeframe)
+            {
+                _refreshPending = true;
+                return;
+            }
             await InvokeAsync(() =>
             {
                 Report = report;
@@ -264,6 +281,8 @@ else
         finally
         {
             _refreshGate.Release();
+            var refreshPending = _refreshPending;
+            _refreshPending = false;
             if (!_lifetime.IsCancellationRequested)
             {
                 await InvokeAsync(() =>
@@ -271,6 +290,8 @@ else
                     IsRefreshing = false;
                     StateHasChanged();
                 });
+                if (refreshPending)
+                    await RefreshAsync(cancellationToken);
             }
         }
     }
@@ -331,6 +352,7 @@ else
 
     public async ValueTask DisposeAsync()
     {
+        TimeframePreference.Changed -= OnTimeframePreferenceChanged;
         _lifetime.Cancel();
         _lifetime.Dispose();
         try

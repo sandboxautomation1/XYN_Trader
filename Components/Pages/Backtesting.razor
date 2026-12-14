@@ -1,12 +1,13 @@
 @page "/backtesting"
 @rendermode InteractiveServer
 @inject CandidateGeneratorClient BacktestingClient
+@inject TimeframePreferenceService TimeframePreference
 @inject IConfiguration Configuration
 
 <PageTitle>Backtesting — XYN Trader</PageTitle>
 
 <div class="page-heading">
-    <div><div class="eyebrow"><span></span> XAUUSD / ИСТОРИЧЕСКА ОЦЕНКА</div><h1>Backtesting<span>.</span></h1><p>Проверка на активната H1 policy върху съхранените затворени MT5 свещи.</p></div>
+    <div><div class="eyebrow"><span></span> XAUUSD / ИСТОРИЧЕСКА ОЦЕНКА · @TimeframePreference.SelectedTimeframe</div><h1>Backtesting<span>.</span></h1><p>Проверката използва наличния H1 обучителен набор. Глобално избран интервал: @TimeframePreference.SelectedTimeframe; отделна историческа база за останалите рамки все още няма.</p></div>
     <div class="backtest-controls">
         <label>Хоризонт
             <select @bind="Horizon" aria-label="Хоризонт на backtest">

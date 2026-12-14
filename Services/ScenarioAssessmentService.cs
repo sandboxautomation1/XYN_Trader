@@ -88,24 +88,24 @@ public sealed class ScenarioAssessmentService(
                 "Изчакай спад на волатилността, оформяне на диапазон и затваряне плюс ретест. Избягвай вход при разширен спред.",
                 "След стабилизация използвай по-малък размер, стоп според новата структура и цел към следващата зона; не търгувай първоначалния spike."),
             ["m5-upside-retest"] = new(
-                "Задържаната съпротива може да стане подкрепа и да позволи продължение нагоре на M5.",
+                "Задържаната съпротива може да стане подкрепа и да позволи продължение нагоре.",
                 "Изчакай повторен тест, бичо отхвърляне и потвърждаващо затваряне; пропусни, ако цената затвори обратно под нивото.",
-                "При BUY планирай вход след M5 потвърждението, стоп под локалното дъно и цел към следващата съпротива."),
+                "При BUY планирай вход след потвърждението на по-ниската рамка, стоп под локалното дъно и цел към следващата съпротива."),
             ["m5-downside-retest"] = new(
-                "Задържаната подкрепа може да стане съпротива и да позволи продължение надолу на M5.",
+                "Задържаната подкрепа може да стане съпротива и да позволи продължение надолу.",
                 "Изчакай повторен тест, мечо отхвърляне и потвърждаващо затваряне; пропусни, ако цената затвори обратно над нивото.",
-                "При SELL планирай вход след M5 потвърждението, стоп над локалния връх и цел към следващата подкрепа."),
+                "При SELL планирай вход след потвърждението на по-ниската рамка, стоп над локалния връх и цел към следващата подкрепа."),
             ["m5-false-breakout"] = new(
-                "Фалшивият M5 пробив може да върне цената към средата на близкия диапазон.",
+                "Фалшивият пробив може да върне цената към средата на близкия диапазон.",
                 "Изчакай затваряне обратно в диапазона, неуспешно продължение и пробив на малката структура в обратната посока.",
                 "След потвърждение планирай обратния сигнал със стоп отвъд фалшивия екстремум и първа цел към средата на диапазона."),
             ["liquidity-sweep-reversal"] = new(
                 "След sweep и бързо връщане цената може да се отдалечи от събрана ликвидност към вътрешността на диапазона.",
-                "Изчакай обратен M5 структурен пробив след sweep-а; ако цената отново се задържи извън екстремума, setup-ът се отменя.",
+                "Изчакай обратен структурен пробив на по-ниската рамка след sweep-а; ако цената отново се задържи извън екстремума, setup-ът се отменя.",
                 "При SELL след sweep на връх или BUY след sweep на дъно планирай стоп отвъд екстремума и първа цел към средата на диапазона."),
             ["double-bottom-top-reversal"] = new(
                 "Пробивът на neckline след двоен тест може да започне обръщане към следващата зона или измерената цел на модела.",
-                "Изчакай затваряне отвъд neckline и M5 потвърждение; не приемай само фитил за пробив.",
+                "Изчакай затваряне отвъд neckline и потвърждение на по-ниската рамка; не приемай само фитил за пробив.",
                 "При BUY от двойно дъно или SELL от двоен връх постави стоп зад втория тест и провери свободното място до следващата зона."),
             ["impulse-breakout-shallow-pullback"] = new(
                 "Силният пробив с плитък ретест може да продължи в посоката на импулса.",
@@ -113,11 +113,11 @@ public sealed class ScenarioAssessmentService(
                 "Влез само в посоката на потвърдения импулс; стопът е зад зоната на запълване, а целта — следваща свободна зона при приемлив риск/печалба."),
             ["timeframe-conflict-resolution"] = new(
                 "След корекция на по-ниската рамка е възможно възстановяване на тренда от по-високата рамка.",
-                "Не обръщай позиция заради краткосрочен шум. Изчакай M5 отново да се подреди с H1 и да пробие структурата около важна зона.",
-                "След подреждане търгувай само посоката на H1; ако близка зона не оставя пространство за приблизително 2R, пропусни входа."),
+                "Не обръщай позиция заради краткосрочен шум. Изчакай по-ниската рамка отново да се подреди с основната и да пробие структурата около важна зона.",
+                "След подреждане търгувай само посоката на основната рамка; ако близка зона не оставя пространство за приблизително 2R, пропусни входа."),
             ["higher-timeframe-zone-rejection"] = new(
                 "Потвърденото отхвърляне от D1 или петсесийна зона може да насочи цената към следваща подкрепа или съпротива.",
-                "Изчакай структурна промяна на M5 след реакцията; единичен фитил без потвърждение не е достатъчен.",
+                "Изчакай структурна промяна на по-ниската рамка след реакцията; единичен фитил без потвърждение не е достатъчен.",
                 "При BUY/SELL по посоката на отхвърлянето постави стоп отвъд зоната и пропусни сделката, ако следващият swing е прекалено близо."),
             ["post-trend-consolidation"] = new(
                 "След компресия в силен тренд пробивът и задържането могат да възобновят предходното движение.",
@@ -125,11 +125,17 @@ public sealed class ScenarioAssessmentService(
                 "След потвърждение следвай предходния тренд; стопът е отвъд консолидацията, а целта е следващата зона при достатъчно пространство.")
         };
 
-    public async Task<ScenarioAssessmentReport> AssessAsync(CancellationToken cancellationToken = default)
+    public async Task<ScenarioAssessmentReport> AssessAsync(
+        CancellationToken cancellationToken = default,
+        string? selectedGeneralTimeframe = null)
     {
         var symbol = GetSetting("Scenarios:Symbol", configuration["MT5Bridge:Symbol"] ?? "XAUUSD");
-        var generalTimeframe = NormalizeTimeframe(configuration["Scenarios:GeneralTimeframe"], "H1");
-        var shortTimeframe = NormalizeTimeframe(configuration["Scenarios:ShortTermTimeframe"], "M5");
+        var generalTimeframe = NormalizeTimeframe(
+            selectedGeneralTimeframe,
+            NormalizeTimeframe(configuration["Scenarios:GeneralTimeframe"], "H1"));
+        var shortTimeframe = string.IsNullOrWhiteSpace(selectedGeneralTimeframe)
+            ? NormalizeTimeframe(configuration["Scenarios:ShortTermTimeframe"], "M5")
+            : LowerConfirmationTimeframe(generalTimeframe);
         var generalTask = marketProvider.GetSignalSnapshotAsync(symbol, generalTimeframe, CandleCount, cancellationToken);
         var shortTask = marketProvider.GetSignalSnapshotAsync(symbol, shortTimeframe, CandleCount, cancellationToken);
         var dailyTask = marketProvider.GetSignalSnapshotAsync(symbol, "D1", CandleCount, cancellationToken);
@@ -442,15 +448,15 @@ public sealed class ScenarioAssessmentService(
             ? context.Latest(context.Ema20) > context.Latest(context.Ema50) && context.Latest(context.Rsi) > 50
             : context.Latest(context.Ema20) < context.Latest(context.Ema50) && context.Latest(context.Rsi) < 50;
         if (!trend)
-            return Pending(definition, context, "Изчаква M5 посока", "WAIT",
-                $"На M5 EMA 20/50 и RSI не потвърждават {(bullish ? "възход" : "спад")}.");
+            return Pending(definition, context, $"Изчаква {context.Timeframe} посока", "WAIT",
+                $"На {context.Timeframe} EMA 20/50 и RSI не потвърждават {(bullish ? "възход" : "спад")}.");
 
         if (TryFindBreakoutRetest(context, 20, 8, 1.0, out var direction, out var reason) &&
             direction == (bullish ? "BUY" : "SELL"))
             return Confirmed(definition, context, direction,
-                $"M5 пробивът, повторният тест и затварянето в посоката са потвърдени. {reason}");
+                $"{context.Timeframe} пробивът, повторният тест и затварянето в посоката са потвърдени. {reason}");
 
-        return Pending(definition, context, "Изчаква пробив и M5 ретест", "WAIT",
+        return Pending(definition, context, $"Изчаква пробив и {context.Timeframe} ретест", "WAIT",
             "Няма последователност от затваряне отвъд нивото, успешен повторен тест и последващо потвърждаващо затваряне.");
     }
 
@@ -632,7 +638,7 @@ public sealed class ScenarioAssessmentService(
 
         var direction = GetTrendDirection(higher, minimumAdx: 20);
         if (direction is null)
-            return Pending(definition, higher, "Изчаква ясен H1 тренд", "WAIT",
+            return Pending(definition, higher, $"Изчаква ясен {higherName} тренд", "WAIT",
                 "По-високата рамка няма еднозначно подреждане на EMA 20/50, RSI и ADX.");
 
         if (!IsNearHigherTimeframePivot(higher, lower.Price, 1.25))
@@ -717,7 +723,7 @@ public sealed class ScenarioAssessmentService(
                 var levels = CalculateTradeLevels(lower, direction);
                 if (!HasRoomToNextPivot(hourly, isBullish, lower.Market.Price, levels?.StopLoss))
                     return Pending(definition, lower, "Недостатъчно място до следваща зона", "WAIT",
-                        "Реакцията от дневната/седмичната зона и M5 структурата са налице, но близък swing ограничава потенциалната цел под 2R.");
+                        $"Реакцията от дневната/седмичната зона и {lowerName} структурата са налице, но близък swing ограничава потенциалната цел под 2R.");
 
                 return Confirmed(definition, lower, direction,
                     $"{hourlyName} е отхвърлил {(isBullish ? "дневна подкрепа" : "дневна съпротива")}; реакцията съвпада с дневен swing или rolling 5-сесиен екстремум и {lowerName} потвърди структурната промяна.");
@@ -1143,9 +1149,9 @@ public sealed class ScenarioAssessmentService(
         var duration = Duration(timeframe);
         var now = DateTimeOffset.UtcNow;
         var quoteAge = now - result.Snapshot.UpdatedAtUtc;
-        var maxQuoteAge = timeframe.Equals("M5", StringComparison.OrdinalIgnoreCase)
-            ? TimeSpan.FromMinutes(10)
-            : TimeSpan.FromMinutes(15);
+        var maxQuoteAge = TimeSpan.FromTicks(Math.Max(
+            TimeSpan.FromMinutes(10).Ticks,
+            Duration(timeframe).Ticks * 2));
         if (quoteAge > maxQuoteAge || quoteAge < TimeSpan.FromMinutes(-1))
         {
             message = "Последната котировка от MT5 е остаряла или има невалиден времеви печат.";
@@ -1368,6 +1374,18 @@ public sealed class ScenarioAssessmentService(
             ? normalized
             : fallback;
     }
+
+    public static string LowerConfirmationTimeframe(string timeframe) => NormalizeTimeframe(timeframe, "H1") switch
+    {
+        "M1" => "M1",
+        "M5" => "M1",
+        "M15" => "M5",
+        "M30" => "M15",
+        "H1" => "M5",
+        "H4" => "H1",
+        "D1" => "H4",
+        _ => "M5"
+    };
 
     private static TimeSpan Duration(string timeframe) => timeframe.ToUpperInvariant() switch
     {

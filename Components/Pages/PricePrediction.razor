@@ -5,6 +5,9 @@
 @inject TechnicalAnalysisService TechnicalAnalysis
 @inject SignalMarketDataService SignalMarket
 @inject TechnicalTradeSignalService TradeSignalService
+@inject SetupCheckService SetupChecks
+@inject TimeframePreferenceService TimeframePreference
+@inject IJSRuntime JS
 @inject IHttpClientFactory HttpClientFactory
 @inject NavigationManager Navigation
 @inject PricePredictionService PredictionService
@@ -38,7 +41,7 @@
     </div>
     <div class="market-metadata">
         <span>Източник <strong>@(LiveMarket?.Source ?? PreferredSourceLabel)</strong></span>
-        <span>Входни данни <strong>@SignalMarket.IntervalLabel · до @SignalMarketDataService.SignalCandleCount свещи</strong></span>
+        <span>Общ интервал <strong>@SelectedTimeframe · до @SignalMarketDataService.SignalCandleCount свещи</strong></span>
         <span>Котировка UTC <strong>@(market?.UpdatedAtUtc.ToString("HH:mm:ss") ?? "—")</strong></span>
     </div>
 </section>
@@ -46,7 +49,7 @@
 @if (market is null || prediction is null)
 {
     <section class="panel market-chart-unavailable prediction-unavailable">
-        <strong>@(IsRefreshing ? $"Зареждане на {SignalMarket.IntervalLabel} данни от {PreferredSourceLabel}…" : "Няма данни за прогноза")</strong>
+        <strong>@(IsRefreshing ? $"Зареждане на {SelectedTimeframe} данни от {PreferredSourceLabel}…" : "Няма данни за прогноза")</strong>
         <span>@(LiveMarket?.Message ?? $"Проверете връзката с {PreferredSourceLabel}, за да се изчислят прогнозите и нивата.")</span>
     </section>
 }
@@ -56,7 +59,7 @@ else
         <section class="panel prediction-forecast-panel">
             <div class="panel-header">
                 <div><div class="panel-kicker">PRICE PREDICTION</div><h2>Очакван диапазон</h2></div>
-                <span class="timeframe-chip">@market.Symbol · @SignalMarket.IntervalLabel</span>
+                <span class="timeframe-chip">@market.Symbol · @SelectedTimeframe</span>
             </div>
             <div class="prediction-cards">
                 @foreach (var forecast in prediction.Forecasts)
@@ -71,7 +74,7 @@ else
             </div>
             <div class="prediction-foot">
                 <span>Текуща цена <strong>@Format(prediction.CurrentPrice)</strong></span>
-                <span>Диапазоните използват уклона и абсолютната волатилност от последните @SignalMarket.IntervalLabel свещи.</span>
+                <span>Диапазоните използват уклона и абсолютната волатилност от последните @SelectedTimeframe свещи.</span>
             </div>
         </section>
 
@@ -138,17 +141,17 @@ else
 <section class="panel generated-signal-panel" aria-label="Технически сигнал">
     <div class="panel-header generated-signal-header">
         <div>
-            <div class="panel-kicker">SMA20 · MACD · RSI14</div>
+            <div class="panel-kicker">SMA20 · MACD · RSI14 · H4/D1 + @SelectedTimeframe СТРУКТУРА</div>
             <h2>Технически сигнал</h2>
         </div>
         <button class="refresh-button" @onclick="GenerateTechnicalSignalAsync" disabled="@(IsGeneratingTechnicalSignal || IsRefreshing)">
             @(IsGeneratingTechnicalSignal ? "Обновяване и изчисляване…" : "Генерирай сигнал")
         </button>
     </div>
-    <p class="generated-signal-intro">Опреснява цените от избрания източник и изчислява сигнал само от техническите индикатори.</p>
+    <p class="generated-signal-intro">Посоката BUY/SELL се изчислява от техническите индикатори. Отделният статус показва дали структурата от Setup проверки я потвърждава, липсва или ѝ противоречи.</p>
     @if (IsGeneratingTechnicalSignal)
     {
-        <div class="signal-result-message" role="status">Зареждане на @SignalMarket.IntervalLabel данни от @PreferredSourceLabel, след което се пресмята сигналът…</div>
+        <div class="signal-result-message" role="status">Зареждане на @SelectedTimeframe данни и проверка на структурата за @SelectedTimeframe с контекст H4/D1…</div>
     }
     else if (!string.IsNullOrWhiteSpace(GeneratedSignalError))
     {
@@ -157,6 +160,10 @@ else
     else if (GeneratedSignal is { } generatedSignal)
     {
         <div class="generated-signal-result">
+            <div class="generated-structure-status @StructureStatusClass(generatedSignal.StructureStatus)" role="status" aria-live="polite">
+                <strong>СТРУКТУРА · @StructureStatusLabel(generatedSignal.StructureStatus)</strong>
+                <small>@generatedSignal.StructureSummary</small>
+            </div>
             <dl class="generated-signal-fields">
                 <div class="direction-@generatedSignal.Direction.ToLowerInvariant()"><dt>Посока</dt><dd>@GeneratedDirectionLabel(generatedSignal.Direction)</dd></div>
                 <div><dt>Entry</dt><dd>@Format(generatedSignal.Entry)</dd></div>
@@ -185,22 +192,22 @@ else
     <p class="signal-analysis-intro">Изберете период и изпратете GET заявка. Отговорът на API се визуализира по-долу.</p>
     <div class="signal-analysis-controls">
         <label for="signal-timeframe">Времева рамка</label>
-        <select id="signal-timeframe" class="signal-timeframe-select" @bind="SelectedSignalTimeframe" @bind:after="ClearSignalResult" disabled="@IsAnalyzingSignal">
-            <option value="M5">5m</option>
-            <option value="M15">15m</option>
-            <option value="H1">1h</option>
-            <option value="D1">1d</option>
+        <select id="signal-timeframe" class="signal-timeframe-select" value="@SelectedTimeframe" @onchange="OnTimeframeSelectionChanged" disabled="@(IsAnalyzingSignal || IsGeneratingTechnicalSignal || IsRefreshing)">
+            @foreach (var timeframe in TimeframePreferenceService.SupportedTimeframes)
+            {
+                <option value="@timeframe">@timeframe</option>
+            }
         </select>
         <button class="refresh-button" @onclick="AnalyzeSignalAsync" disabled="@IsAnalyzingSignal">@(IsAnalyzingSignal ? "Анализиране…" : "Анализирай")</button>
         @if (SignalHttpStatusCode is { } statusCode)
         {
-            <span class="signal-request-status @(statusCode is >= 200 and < 300 ? (SignalDataIsStale ? "stale" : "fresh") : "stale")">HTTP @statusCode · timeframe=@SelectedSignalTimeframe@(SignalDataIsStale ? " · остарели данни" : "")</span>
+            <span class="signal-request-status @(statusCode is >= 200 and < 300 ? (SignalDataIsStale ? "stale" : "fresh") : "stale")">HTTP @statusCode · timeframe=@SelectedTimeframe@(SignalDataIsStale ? " · остарели данни" : "")</span>
         }
     </div>
 
     @if (IsAnalyzingSignal)
     {
-        <div class="signal-result-message">Зареждане на @SelectedSignalTimeframe данни от MT5…</div>
+        <div class="signal-result-message">Зареждане на @SelectedTimeframe данни от MT5…</div>
     }
     else if (!string.IsNullOrWhiteSpace(SignalError))
     {
@@ -307,11 +314,12 @@ else
     private readonly CancellationTokenSource _lifetime = new();
     private MarketDataResult? LiveMarket { get; set; }
     private bool IsRefreshing { get; set; }
+    private int _marketRefreshRequestId;
     private bool IsGeneratingTechnicalSignal { get; set; }
     private GeneratedTechnicalSignal? GeneratedSignal { get; set; }
     private string? GeneratedSignalSource { get; set; }
     private string? GeneratedSignalError { get; set; }
-    private string SelectedSignalTimeframe { get; set; } = "H1";
+    private string SelectedTimeframe => TimeframePreference.SelectedTimeframe;
     private TechnicalSignalSnapshot? SignalResult { get; set; }
     private string? SignalError { get; set; }
     private string? SignalWarning { get; set; }
@@ -382,6 +390,7 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        TimeframePreference.Changed += OnTimeframePreferenceChanged;
         await RefreshMarketAsync();
         if (IsMt5Source(LiveMarket?.Source))
             _ = PollLatestTickAsync(_lifetime.Token);
@@ -389,14 +398,19 @@ else
 
     private async Task RefreshMarketAsync()
     {
+        var requestId = Interlocked.Increment(ref _marketRefreshRequestId);
+        var timeframe = SelectedTimeframe;
         IsRefreshing = true;
         try
         {
-            LiveMarket = await SignalMarket.GetSnapshotAsync(_lifetime.Token);
+            var result = await SignalMarket.GetSnapshotAsync(timeframe, _lifetime.Token);
+            if (requestId == _marketRefreshRequestId && timeframe == SelectedTimeframe)
+                LiveMarket = result;
         }
         finally
         {
-            IsRefreshing = false;
+            if (requestId == _marketRefreshRequestId)
+                IsRefreshing = false;
         }
     }
 
@@ -418,7 +432,8 @@ else
                 return;
             }
 
-            GeneratedSignal = TradeSignalService.Generate(snapshot, DateTimeOffset.UtcNow);
+            var setupReport = await SetupChecks.AnalyzeAsync(SelectedTimeframe, _lifetime.Token);
+            GeneratedSignal = TradeSignalService.Generate(snapshot, DateTimeOffset.UtcNow, setupReport);
             GeneratedSignalSource = LiveMarket.Source;
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
@@ -444,6 +459,23 @@ else
         SignalDataIsStale = false;
     }
 
+    private async Task OnTimeframeSelectionChanged(ChangeEventArgs args)
+    {
+        var timeframe = args.Value?.ToString();
+        if (!string.IsNullOrWhiteSpace(timeframe))
+            await TimeframePreference.SetAsync(timeframe, JS);
+    }
+
+    private void OnTimeframePreferenceChanged() =>
+        _ = InvokeAsync(async () =>
+        {
+            GeneratedSignal = null;
+            GeneratedSignalError = null;
+            ClearSignalResult();
+            await RefreshMarketAsync();
+            StateHasChanged();
+        });
+
     private async Task AnalyzeSignalAsync()
     {
         IsAnalyzingSignal = true;
@@ -456,7 +488,7 @@ else
         {
             var client = HttpClientFactory.CreateClient();
             var requestUri = Navigation.ToAbsoluteUri(
-                $"api/technical-signal?timeframe={Uri.EscapeDataString(SelectedSignalTimeframe)}");
+                $"api/technical-signal?timeframe={Uri.EscapeDataString(SelectedTimeframe)}");
             using var response = await client.GetAsync(requestUri, _lifetime.Token);
             SignalHttpStatusCode = (int)response.StatusCode;
             var responseBody = await response.Content.ReadAsStringAsync(_lifetime.Token);
@@ -514,7 +546,7 @@ else
 
                 await InvokeAsync(() =>
                 {
-                    var updated = TechnicalAnalysis.ApplyTick(snapshot, tick, "M5");
+                    var updated = TechnicalAnalysis.ApplyTick(snapshot, tick, SelectedTimeframe);
                     LiveMarket = LiveMarket! with
                     {
                         Freshness = result.Freshness,
@@ -540,6 +572,20 @@ else
         "BUY" => "BUY",
         "SELL" => "SELL",
         _ => "ИЗЧАКВАНЕ"
+    };
+
+    private static string StructureStatusLabel(string status) => status switch
+    {
+        "CONFIRMED" => "ПОТВЪРДЕНА",
+        "CONFLICT" => "ПРОТИВОРЕЧИЕ",
+        _ => "ЛИПСВА / НЕАКТУАЛНА"
+    };
+
+    private static string StructureStatusClass(string status) => status switch
+    {
+        "CONFIRMED" => "confirmed",
+        "CONFLICT" => "conflict",
+        _ => "unavailable"
     };
 
     private static string Format(decimal? value, int decimals = 2) =>
@@ -580,6 +626,7 @@ else
 
     public ValueTask DisposeAsync()
     {
+        TimeframePreference.Changed -= OnTimeframePreferenceChanged;
         _lifetime.Cancel();
         _lifetime.Dispose();
         return ValueTask.CompletedTask;

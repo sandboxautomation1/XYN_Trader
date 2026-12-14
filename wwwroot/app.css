@@ -897,6 +897,7 @@ p {
     align-items: end;
     gap: 8px;
     margin-top: 10px;
+    box-shadow: none !important;
 }
 
 .position-editor-heading {
@@ -961,6 +962,7 @@ p {
 .position-review-context {
     display: grid;
     gap: 5px;
+    box-shadow: none !important;
 }
 
 .position-review-summary {
@@ -4293,7 +4295,7 @@ body {
 
 :is(.connection-pill, .demo-banner, .live-quote-strip, .live-entry-alert, .market-status-panel, .metric-card, .panel, .market-chart-unavailable, .position-card, .position-protection-editor, .position-limit-editor, .stat-card, .signal-card, .signal-entry, .signal-level, .signal-metric, .signal-expected-value, .signal-pnl-summary, .signal-disclosure, .signal-order-form, .signal-factor-group, .signal-factor-group li, .scenario-card, .scenario-levels > div, .prediction-card, .generated-signal-fields > div, .sentiment-panel, .news-page-item, .news-item, .calendar-event, .calendar-day, .saved-journal-entry, .learning-horizon, .candidate-activation-card, .user-profile-panel, .saved-journal-panel, .context-score, .signal-row, .indicator-panel) :is(h1, h2, h3, h4, strong, b, span, small, p, label, time, dt, dd, summary, a) {
     color: #29372c !important;
-
+    box-shadow: none !important;
 }
 
 .demo-banner,
@@ -5144,4 +5146,45 @@ body {
     .trend-signal-detail-grid {
         grid-template-columns: minmax(0, 1fr);
     }
+}
+
+.generated-structure-status {
+    display: grid;
+    gap: 4px;
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border: 1px solid;
+    border-radius: 6px;
+}
+
+.generated-structure-status strong {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+}
+
+.generated-structure-status small {
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+.generated-structure-status.confirmed {
+    border-color: #3c8b58 !important;
+    background: #193923 !important;
+    color: #a4e7b6 !important;
+}
+
+.generated-structure-status.conflict {
+    border-color: #b88436 !important;
+    background: #3d2c16 !important;
+    color: #ffd18a !important;
+}
+
+.generated-structure-status.unavailable {
+    border-color: #69736b !important;
+    background: #252c27 !important;
+    color: #c3cbc3 !important;
+}
+
+.generated-structure-status :is(strong, small) {
+    color: inherit !important;
 }

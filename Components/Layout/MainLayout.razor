@@ -1,4 +1,7 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject TimeframePreferenceService TimeframePreference
+@inject IJSRuntime JS
 
 
 <div class="app-shell">
@@ -32,7 +35,7 @@
     <main class="main-area">
         <header class="topbar">
             <div class="breadcrumb"><span>ПАЗАР</span><b>/</b><strong>@CurrentPage</strong></div>
-            <div class="connection-pill"><i class="dot amber"></i> XAUUSD · ANALYTICS</div>
+            <div class="connection-pill"><i class="dot amber"></i> XAUUSD · ANALYTICS · @TimeframePreference.SelectedTimeframe</div>
         </header>
         <div class="demo-banner"><strong>ПАЗАРНИ FEED-ОВЕ</strong><span>MT5 котировките, техническият анализ и новинарските заглавия се обозначават според връзката и свежестта им.</span></div>
         <section class="page-content">@Body</section>
@@ -48,6 +51,15 @@
 </div>
 
 @code {
+    protected override void OnInitialized() => TimeframePreference.Changed += OnTimeframePreferenceChanged;
+
+    protected override Task OnAfterRenderAsync(bool firstRender) =>
+        firstRender ? TimeframePreference.InitializeAsync(JS) : Task.CompletedTask;
+
+    private void OnTimeframePreferenceChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => TimeframePreference.Changed -= OnTimeframePreferenceChanged;
+
     private string CurrentPage => new Uri(Navigation.Uri).AbsolutePath switch
     {
         "/signals" => "Сигнали",

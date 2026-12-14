@@ -33,4 +33,6 @@ public sealed record GeneratedTechnicalSignal(
     int CandleCount,
     int BullishVotes,
     int BearishVotes,
-    string Explanation);
+    string Explanation,
+    string StructureStatus = "UNAVAILABLE",
+    string StructureSummary = "Няма актуална оценка на пазарната структура.");

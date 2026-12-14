@@ -155,8 +155,8 @@ def _build_candidate(
     atr = float(row["_atr"])
     if not np.isfinite([price, atr, float(row["_adx"]) ]).all() or atr <= 0:
         return None
-    market_features = directional_feature_values(row, direction)
-    if not np.isfinite(np.asarray(list(market_features.values()), dtype=float)).all():
+    market_features = directional_feature_values(row, direction) if interval == "1h" else {}
+    if market_features and not np.isfinite(np.asarray(list(market_features.values()), dtype=float)).all():
         return None
     if float(row["_adx"]) < float(policy["minimum_adx"]):
         return None
@@ -228,7 +228,7 @@ def _build_candidate(
         entry_midpoint = (entry_zone.low + entry_zone.high) / 2
 
     reward_ratios = [abs(target - entry_midpoint) / risk for target in target_prices]
-    timeframe = {"1min": "M1", "5min": "M5", "15min": "M15", "30min": "M30", "1h": "H1", "4h": "H4"}[interval]
+    timeframe = {"1min": "M1", "5min": "M5", "15min": "M15", "30min": "M30", "1h": "H1", "4h": "H4", "1d": "D1"}[interval]
 
     return {
         "symbol": "XAUUSD",
@@ -272,7 +272,11 @@ def generate_candidates(
         raise ValueError(f"Unsupported candle interval: {interval}")
     policy = _load_policy(policy_path)
     policy_sha256 = hashlib.sha256(policy_path.read_bytes()).hexdigest()
-    candles = _add_features(_read_candles(candles_path), interval)
+    candles = _add_features(
+        _read_candles(candles_path),
+        interval,
+        include_grouped_features=interval == "1h",
+    )
     candles["bar_close_utc"] = candles["timestamp_utc"] + CANDLE_INTERVALS[interval]
     candles = candles.loc[candles["bar_close_utc"] <= pd.Timestamp.now(tz="UTC")].reset_index(drop=True)
     if candles.empty:
