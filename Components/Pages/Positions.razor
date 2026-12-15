@@ -1,0 +1,93 @@
+@page "/positions"
+@rendermode InteractiveServer
+@implements IDisposable
+@inject TelegramChannelFeedService TelegramFeed
+
+<PageTitle>Позиции — XYN Trader</PageTitle>
+
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">· XAUUSD ·</div>
+        <h1>Позиции</h1>
+    </div>
+</div>
+
+<section class="panel telegram-feed-panel" aria-label="Публикации от Telegram канали">
+    <div class="panel-header telegram-feed-heading">
+        <div>
+            <div class="panel-kicker"></div>
+            <h2>Отворени позиции</h2>
+        </div>
+        <span class="telegram-feed-status @(TelegramData.IsConnected ? "connected" : TelegramData.Status == "error" ? "error" : "waiting")">
+            @(TelegramData.IsConnected ? "СВЪРЗАН" : TelegramData.Status == "error" ? "ГРЕШКА" : TelegramData.Status == "login-required" ? "ИЗИСКВА ВХОД" : "ИЗЧАКВАНЕ")
+        </span>
+    </div>
+    <p class="telegram-feed-message" role="status" aria-live="polite">@TelegramData.Message</p>
+
+    @if (!TelegramData.IsConfigured)
+    {
+        <div class="telegram-feed-setup">
+            <strong>Настройте достъпа</strong>
+            <span>Добавете ApiId, ApiHash, PhoneNumber и ChannelIds в секцията на appsettings.json. След рестарт ще завършите входа с код.</span>
+        </div>
+    }
+    else if (TelegramData.PendingInputLabel is { } inputLabel)
+    {
+        <div class="telegram-login-form">
+            <label for="telegram-login-input">@inputLabel</label>
+            <div class="telegram-login-controls">
+                <input id="telegram-login-input"
+                       type="@(TelegramData.PendingInputIsSecret ? "password" : "text")"
+                       autocomplete="@(TelegramData.PendingInputIsSecret ? "current-password" : "one-time-code")"
+                       @bind="TelegramLoginValue"
+                       @bind:event="oninput" />
+                <button class="refresh-button" @onclick="SubmitTelegramLoginAsync" disabled="@string.IsNullOrWhiteSpace(TelegramLoginValue)">Потвърди</button>
+            </div>
+        </div>
+    }
+
+    @if (TelegramData.Posts.Count == 0)
+    {
+        <div class="telegram-feed-empty">Няма прочетени публикации. Ще се покажат последните текстови сигнали от зададените канали.</div>
+    }
+    else
+    {
+        <div class="telegram-post-list">
+            @foreach (var post in TelegramData.Posts)
+            {
+                <article class="telegram-post">
+                    @if (!string.IsNullOrWhiteSpace(post.Text))
+                    {
+                        <p>@TelegramChannelFeedService.RemoveGoldSniperPrefix(post.Text)</p>
+                    }
+                </article>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    private TelegramFeedSnapshot TelegramData { get; set; } = TelegramFeedSnapshot.NotConfigured;
+    private string TelegramLoginValue { get; set; } = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        TelegramFeed.Changed += OnTelegramFeedChanged;
+        TelegramData = TelegramFeed.Snapshot;
+    }
+
+    private void OnTelegramFeedChanged() => _ = InvokeAsync(() =>
+    {
+        TelegramData = TelegramFeed.Snapshot;
+        StateHasChanged();
+    });
+
+    private Task SubmitTelegramLoginAsync()
+    {
+        if (TelegramFeed.SubmitLoginInput(TelegramLoginValue))
+            TelegramLoginValue = string.Empty;
+        return Task.CompletedTask;
+    }
+
+    public void Dispose() => TelegramFeed.Changed -= OnTelegramFeedChanged;
+}

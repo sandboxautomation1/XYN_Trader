@@ -71,6 +71,9 @@ builder.Services.AddHttpClient("AlphaVantageNews", client =>
 // Alpha Vantage requires its API key in the query string; suppress request-URI info logs.
 builder.Logging.AddFilter("System.Net.Http.HttpClient.AlphaVantageNews", LogLevel.Warning);
 builder.Services.AddSingleton<NewsFeedService>();
+builder.Services.AddSingleton<TelegramChannelFeedService>();
+builder.Services.AddHostedService(serviceProvider =>
+    serviceProvider.GetRequiredService<TelegramChannelFeedService>());
 builder.Services.AddHttpClient<CandidateGeneratorClient>((serviceProvider, client) =>
 {
     var configuration = serviceProvider.GetRequiredService<IConfiguration>();

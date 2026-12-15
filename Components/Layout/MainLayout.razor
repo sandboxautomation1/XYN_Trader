@@ -17,6 +17,7 @@
         <div class="nav-caption">ПАЗАР</div>
         <nav class="main-nav" aria-label="Основна навигация">
             <NavLink href="/" Match="NavLinkMatch.All" class="nav-item"><span class="nav-icon">⌂</span> Табло</NavLink>
+            <NavLink href="/positions" class="nav-item"><span class="nav-icon">▣</span> Позиции</NavLink>
             <NavLink href="/signals" class="nav-item"><span class="nav-icon">◎</span> Сигнали</NavLink>
             <NavLink href="/scenarios" class="nav-item"><span class="nav-icon">◇</span> Сценарии</NavLink>
             <NavLink href="/analysis" class="nav-item"><span class="nav-icon">◫</span> Пазарен анализ</NavLink>
@@ -62,6 +63,7 @@
 
     private string CurrentPage => new Uri(Navigation.Uri).AbsolutePath switch
     {
+        "/positions" => "Позиции",
         "/signals" => "Сигнали",
         "/scenarios" => "Сценарии",
         "/analysis" => "Пазарен анализ",

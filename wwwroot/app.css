@@ -5188,3 +5188,143 @@ body {
 .generated-structure-status :is(strong, small) {
     color: inherit !important;
 }
+.telegram-feed-panel {
+    margin: 0 0 18px;
+    padding: 18px;
+}
+
+.telegram-feed-heading {
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.telegram-feed-heading h2 {
+    margin: 4px 0 0;
+}
+
+.telegram-feed-status {
+    padding: 6px 9px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font: 10px var(--mono);
+    letter-spacing: .06em;
+}
+
+.telegram-feed-status.connected {
+    color: var(--green);
+    border-color: #3b5230;
+}
+
+.telegram-feed-status.error {
+    color: var(--red);
+    border-color: #5a332f;
+    background: #2a1c1a;
+}
+
+.telegram-feed-status.waiting {
+    color: var(--amber);
+}
+
+.telegram-feed-message,
+.telegram-feed-setup span,
+.telegram-feed-empty {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.telegram-feed-message {
+    margin: 0 0 14px;
+}
+
+.telegram-feed-setup,
+.telegram-login-form {
+    display: grid;
+    gap: 8px;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #131510;
+}
+
+.telegram-feed-setup strong,
+.telegram-login-form label {
+    font-size: 13px;
+}
+
+.telegram-login-controls {
+    display: flex;
+    gap: 9px;
+}
+
+.telegram-login-controls input {
+    width: min(100%, 380px);
+    min-width: 0;
+    padding: 9px 11px;
+    color: #e7e9e2;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #0f110e;
+}
+
+.telegram-login-controls button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.telegram-feed-empty {
+    padding: 14px 0 2px;
+}
+
+.telegram-post-list {
+    display: grid;
+    gap: 10px;
+}
+
+.telegram-post {
+    display: grid;
+    gap: 10px;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #f8faf6;
+}
+
+.telegram-post-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.telegram-post-meta strong {
+    color: var(--accent);
+    font-size: 12px;
+}
+
+.telegram-post-meta time {
+    flex-shrink: 0;
+    color: var(--muted);
+    font: 10px var(--mono);
+}
+
+.telegram-post p {
+    margin: 0;
+    color: #e1e4dc;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+    .telegram-login-controls,
+    .telegram-post-meta {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .telegram-login-controls input {
+        width: 100%;
+    }
+}
