@@ -12,7 +12,7 @@
 <div class="page-heading">
     <div><div class="eyebrow"><span></span> XAUUSD / СИГНАЛИ ОТ MT5 · @SelectedTimeframe</div><h1>Сигнали<span>.</span></h1><p>Предложения за 1, 24 и 48 часа по потвърдени swing зони и затворени @SelectedTimeframe свещи от MetaTrader 5. AI оценка се показва само при съвместим обучен модел за избраната рамка.</p></div>
     <div class="signal-actions">
-        <span class="demo-total"><i class="dot @(Generation?.Available == true && Generation.IsStale == false ? "green" : "amber")"></i> @(IsRefreshing ? "генериране…" : Generation?.Available == true ? $"{FilteredSignals.Count()} сценария{(Generation.IsStale ? " · кеш" : "")}" : "генераторът е недостъпен")</span>
+        <span class="demo-total"><i class="dot @(Generation?.Available == true && Generation.IsStale == false ? "green" : "amber")"></i> @(IsRefreshing ? "генериране…" : Generation?.Available == true ? $"{FilteredSignals.Count()} сигнала{(Generation.IsStale ? " · кеш" : "")}" : "генераторът е недостъпен")</span>
         <button class="refresh-button" @onclick="RefreshAsync" disabled="@IsRefreshing">@(IsRefreshing ? "Обновяване…" : "Обнови")</button>
     </div>
 </div>

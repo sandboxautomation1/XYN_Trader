@@ -322,10 +322,10 @@ select {
 }
 
 .demo-banner {
-    min-height: 36px;
+    min-height: 44px;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 28px;
     padding: 6px 34px;
     background: #211e16;
     border-bottom: 1px solid #363024;
@@ -333,10 +333,28 @@ select {
     font-size: 10px;
 }
 
+.demo-banner-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 9px;
+    min-width: 0;
+}
+
     .demo-banner strong {
         color: var(--amber);
         font: 10px var(--mono);
         letter-spacing: 0.05em;
+    }
+
+    .demo-banner-item span {
+        color: #f0eadb;
+        font: 11px var(--mono);
+    }
+
+    .demo-banner-item small {
+        color: #dfab53;
+        font: 8px var(--mono);
+        letter-spacing: 0.04em;
     }
 
 .page-content {
@@ -2865,7 +2883,10 @@ p {
     }
 
     .demo-banner {
+        flex-wrap: wrap;
         align-items: flex-start;
+        column-gap: 18px;
+        row-gap: 6px;
         padding: 9px 14px;
         font-size: 9px;
         line-height: 1.45;

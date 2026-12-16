@@ -318,6 +318,38 @@ public sealed class Mt5MarketDataProvider
         }
     }
 
+    public async Task<Mt5AccountResult> GetAccountAsync(CancellationToken cancellationToken = default)
+    {
+        var response = await GetJsonAsync("account", cancellationToken);
+        if (response.Error is not null)
+            return Mt5AccountResult.Unavailable(response.Error);
+
+        try
+        {
+            using var document = JsonDocument.Parse(response.Body!);
+            var root = document.RootElement;
+            var balance = ReadDecimal(root, "balance");
+            var currency = root.TryGetProperty("currency", out var currencyValue)
+                ? currencyValue.GetString()
+                : null;
+            if (balance is null || balance < 0m || string.IsNullOrWhiteSpace(currency))
+                return Mt5AccountResult.Unavailable("MT5 bridge върна невалиден баланс или валута на сметката.");
+
+            return Mt5AccountResult.Success(new Mt5AccountSnapshot(
+                balance.Value,
+                currency.Trim().ToUpperInvariant(),
+                DateTimeOffset.UtcNow));
+        }
+        catch (JsonException)
+        {
+            return Mt5AccountResult.Unavailable("MT5 bridge върна невалиден JSON за сметката.");
+        }
+        catch (InvalidOperationException)
+        {
+            return Mt5AccountResult.Unavailable("MT5 bridge върна неочакван формат за сметката.");
+        }
+    }
+
     public async Task<Mt5DealsResult> GetRecentDealsAsync(
         string symbol,
         int days = 90,

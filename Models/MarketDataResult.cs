@@ -35,6 +35,23 @@ public sealed record MarketTickResult(
         new(false, null, MarketFreshness.Unavailable, message);
 }
 
+public sealed record Mt5AccountSnapshot(
+    decimal Balance,
+    string Currency,
+    DateTimeOffset RetrievedAtUtc);
+
+public sealed record Mt5AccountResult(
+    bool Available,
+    Mt5AccountSnapshot? Account,
+    string? Message)
+{
+    public static Mt5AccountResult Success(Mt5AccountSnapshot account) =>
+        new(true, account, null);
+
+    public static Mt5AccountResult Unavailable(string message) =>
+        new(false, null, message);
+}
+
 public sealed record Mt5OpenPosition(
     long Ticket,
     string Symbol,

@@ -1,0 +1,94 @@
+@rendermode InteractiveServer
+@implements IDisposable
+@inject Mt5MarketDataProvider MarketProvider
+
+<div class="demo-banner" aria-label="Актуални данни от MetaTrader 5">
+    <div class="demo-banner-item">
+        <strong>ЗЛАТО · @MarketProvider.Symbol</strong>
+        <span title="@GoldQuoteTooltip">@GoldPriceText</span>
+        @if (_goldFreshness == MarketFreshness.Stale)
+        {
+            <small>ОСТАРЯЛА КОТИРОВКА</small>
+        }
+    </div>
+    <div class="demo-banner-item">
+        <strong>БАЛАНС · MT5</strong>
+        <span title="@AccountTooltip">@AccountBalanceText</span>
+    </div>
+</div>
+
+@code {
+    private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(5);
+    private CancellationTokenSource? _lifetime;
+    private MarketTick? _goldTick;
+    private MarketFreshness _goldFreshness = MarketFreshness.Unavailable;
+    private string? _goldQuoteMessage;
+    private Mt5AccountSnapshot? _account;
+    private string? _accountMessage;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        _lifetime = new CancellationTokenSource();
+        _ = PollDataAsync(_lifetime.Token);
+    }
+
+    private async Task PollDataAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var timer = new PeriodicTimer(RefreshInterval);
+            do
+            {
+                await RefreshDataAsync(cancellationToken);
+            }
+            while (await timer.WaitForNextTickAsync(cancellationToken));
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+    }
+
+    private async Task RefreshDataAsync(CancellationToken cancellationToken)
+    {
+        var quoteTask = MarketProvider.GetLatestTickAsync(cancellationToken);
+        var accountTask = MarketProvider.GetAccountAsync(cancellationToken);
+        await Task.WhenAll(quoteTask, accountTask);
+
+        var quote = await quoteTask;
+        var account = await accountTask;
+        await InvokeAsync(() =>
+        {
+            _goldTick = quote.Tick;
+            _goldFreshness = quote.Freshness;
+            _goldQuoteMessage = quote.Message;
+            _account = account.Account;
+            _accountMessage = account.Message;
+            StateHasChanged();
+        });
+    }
+
+    private string GoldPriceText => _goldTick is { } tick
+        ? $"{tick.Price.ToString("N2", CultureInfo.InvariantCulture)} USD"
+        : _goldQuoteMessage is null ? "Зареждане…" : "Няма котировка";
+
+    private string GoldQuoteTooltip => _goldTick is { } tick
+        ? $"Последна котировка от MT5: {tick.UpdatedAtUtc:dd.MM.yyyy HH:mm:ss} UTC"
+        : _goldQuoteMessage ?? "Изчакване на котировка от MT5.";
+
+    private string AccountBalanceText => _account is { } account
+        ? $"{account.Balance.ToString("N2", CultureInfo.InvariantCulture)} {account.Currency}"
+        : _accountMessage is null ? "Зареждане…" : "Няма данни";
+
+    private string AccountTooltip => _account is { } account
+        ? $"Баланс от MT5, получен в {account.RetrievedAtUtc:HH:mm:ss} UTC"
+        : _accountMessage ?? "Изчакване на данни за сметката от MT5.";
+
+    public void Dispose()
+    {
+        _lifetime?.Cancel();
+        _lifetime?.Dispose();
+    }
+}
