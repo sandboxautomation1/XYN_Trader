@@ -8,14 +8,13 @@ namespace XYN_Trader.Services;
 
 public sealed class TelegramChannelFeedService : BackgroundService
 {
+    private const int TelegramHistoryPageSize = 100;
     private static readonly Regex GoldSniperPattern = CreateSignalPattern(@"SNIPER");
     private static readonly Regex XauUsdPattern = CreateSignalPattern(@"\bXAUUSD\b");
     private static readonly Regex DirectionPattern = CreateSignalPattern(@"\b(?:BUY|SELL)\b");
     private static readonly Regex EntryPattern = CreateSignalPattern(@"\bEntry\s*:\s*\*?\s*\d+(?:[.,]\d+)?(?:\s*[-–—]\s*|\s+)\d+(?:[.,]\d+)?");
     private static readonly Regex StopLossPattern = CreateSignalPattern(@"\bSL\s*:\s*\*?\s*\d+(?:[.,]\d+)?");
-    private static readonly Regex[] TakeProfitPatterns = Enumerable.Range(1, 6)
-        .Select(target => CreateSignalPattern($@"\bTP\s*{target}\s*:\s*\*?\s*\d+(?:[.,]\d+)?"))
-        .ToArray();
+    private static readonly Regex FirstTakeProfitPattern = CreateSignalPattern(@"\bTP\s*1\s*:\s*\*?\s*\d+(?:[.,]\d+)?");
     private static readonly Regex TakeProfitOpenPattern = CreateSignalPattern(@"\bTP\s*OPEN\b");
     private readonly IConfiguration _configuration;
     private readonly IHostEnvironment _environment;
@@ -52,7 +51,7 @@ public sealed class TelegramChannelFeedService : BackgroundService
             .Where(id => id > 0)
             .ToHashSet() ?? [];
         _sessionPath = ResolveSessionPath(configuration["Telegram:SessionPath"]);
-        _maxPostsPerChannel = Math.Clamp(configuration.GetValue("Telegram:MaxPostsPerChannel", 10), 1, 50);
+        _maxPostsPerChannel = Math.Clamp(configuration.GetValue("Telegram:MaxPostsPerChannel", 10), 1, 1000);
     }
 
     public event Action? Changed;
@@ -247,13 +246,32 @@ public sealed class TelegramChannelFeedService : BackgroundService
 
             _channels[channelId] = chat;
             InputPeer peer = chat;
-            var history = await _client.Messages_GetHistory(peer, limit: _maxPostsPerChannel);
-            foreach (var message in history.Messages.OfType<Message>().OrderBy(item => item.date))
-                SaveMessage(channelId, chat.Title ?? $"Канал {channelId}", message);
+            var loadedMessageCount = 0;
+            var offsetId = 0;
+            while (loadedMessageCount < _maxPostsPerChannel)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var limit = Math.Min(TelegramHistoryPageSize, _maxPostsPerChannel - loadedMessageCount);
+                var history = await _client.Messages_GetHistory(peer, offset_id: offsetId, limit: limit);
+                var messages = history.Messages.OfType<Message>().ToArray();
+                if (messages.Length == 0)
+                    break;
+
+                foreach (var message in messages.OrderBy(item => item.date))
+                    SaveMessage(channelId, chat.Title ?? $"Канал {channelId}", message, publishSnapshot: false);
+
+                loadedMessageCount += messages.Length;
+                var oldestMessageId = messages.Min(message => message.ID);
+                if (messages.Length < limit || oldestMessageId <= 0 || oldestMessageId == offsetId)
+                    break;
+
+                offsetId = oldestMessageId;
+            }
         }
 
         PublishSnapshot(Snapshot with
         {
+            Posts = _posts.Values.OrderByDescending(item => item.PostedAtUtc).ToArray(),
             Message = _channels.Count == 0
                 ? "Сесията е активна, но зададените ChannelIds не са намерени сред каналите на акаунта. Проверете ID-тата и членството му."
                 : $"Активни тунели: {_channels.Count} · Позиции: {_posts.Count}."
@@ -264,7 +282,9 @@ public sealed class TelegramChannelFeedService : BackgroundService
     {
         Message? message = update switch
         {
+            UpdateNewChannelMessage { message: Message newChannelMessage } => newChannelMessage,
             UpdateNewMessage { message: Message newMessage } => newMessage,
+            UpdateEditChannelMessage { message: Message editedChannelMessage } => editedChannelMessage,
             UpdateEditMessage { message: Message editedMessage } => editedMessage,
             _ => null
         };
@@ -291,14 +311,16 @@ public sealed class TelegramChannelFeedService : BackgroundService
         SaveMessage(channelId, chat.Title ?? $"Канал {channelId}", message);
     }
 
-    private void SaveMessage(long channelId, string channelTitle, Message message)
+    private void SaveMessage(long channelId, string channelTitle, Message message, bool publishSnapshot = true)
     {
         var text = RemoveGoldSniperPrefix(message.message?.Trim() ?? string.Empty);
         var postKey = $"{channelId}:{message.ID}";
         if (!IsSignalPost(text))
         {
-            if (_posts.TryRemove(postKey, out _))
+            if (publishSnapshot && _posts.TryRemove(postKey, out _))
                 PublishSnapshot(Snapshot with { Posts = _posts.Values.OrderByDescending(item => item.PostedAtUtc).ToArray() });
+            else if (!publishSnapshot)
+                _posts.TryRemove(postKey, out _);
             return;
         }
 
@@ -322,7 +344,8 @@ public sealed class TelegramChannelFeedService : BackgroundService
             _posts.TryRemove(key, out _);
 
         var posts = _posts.Values.OrderByDescending(item => item.PostedAtUtc).ToArray();
-        PublishSnapshot(Snapshot with { Posts = posts });
+        if (publishSnapshot)
+            PublishSnapshot(Snapshot with { Posts = posts });
     }
 
     public static string RemoveGoldSniperPrefix(string text) =>
@@ -333,7 +356,7 @@ public sealed class TelegramChannelFeedService : BackgroundService
         DirectionPattern.IsMatch(text) &&
         EntryPattern.IsMatch(text) &&
         StopLossPattern.IsMatch(text) &&
-        TakeProfitPatterns.All(pattern => pattern.IsMatch(text)) &&
+        FirstTakeProfitPattern.IsMatch(text) &&
         TakeProfitOpenPattern.IsMatch(text);
 
     private static Regex CreateSignalPattern(string pattern) => new(
