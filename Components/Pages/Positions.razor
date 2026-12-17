@@ -56,6 +56,7 @@
             @foreach (var post in TelegramData.Posts)
             {
                 <article class="telegram-post">
+                    <time class="telegram-post-time" datetime="@post.PostedAtUtc.ToString("O")">@post.PostedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</time>
                     @if (!string.IsNullOrWhiteSpace(post.Text))
                     {
                         <p>@TelegramChannelFeedService.RemoveGoldSniperPrefix(post.Text)</p>

@@ -5304,6 +5304,8 @@ body {
 
 .telegram-post {
     display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
     gap: 10px;
     padding: 13px;
     border: 1px solid var(--border);
@@ -5311,25 +5313,18 @@ body {
     background: #f8faf6;
 }
 
-.telegram-post-meta {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.telegram-post-meta strong {
-    color: var(--accent);
-    font-size: 12px;
-}
-
-.telegram-post-meta time {
-    flex-shrink: 0;
+.telegram-post-time {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
     color: var(--muted);
     font: 10px var(--mono);
+    white-space: nowrap;
 }
 
 .telegram-post p {
+    grid-column: 1;
+    grid-row: 1;
     margin: 0;
     color: #e1e4dc;
     font-size: 13px;
@@ -5339,10 +5334,23 @@ body {
 }
 
 @media (max-width: 560px) {
-    .telegram-login-controls,
-    .telegram-post-meta {
+    .telegram-login-controls {
         align-items: stretch;
         flex-direction: column;
+    }
+
+    .telegram-post {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .telegram-post-time {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .telegram-post p {
+        grid-column: 1;
+        grid-row: 2;
     }
 
     .telegram-login-controls input {
