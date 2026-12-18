@@ -12,6 +12,7 @@
 @inject EconomicCalendarService EconomicCalendar
 @inject PositionReviewService PositionReview
 @inject TrendFollowingSignalService TrendSignalService
+@inject MethodologySignalService MethodologySignalService
 @inject TimeframePreferenceService TimeframePreference
 @inject IConfiguration Configuration
 @inject IJSRuntime JS
@@ -481,7 +482,51 @@
     </article>
 
     <article class="panel latest-signals">
-        <div class="panel-header"><div><div class="panel-kicker">@SelectedTimeframe SWING-ZONES · POLICY</div><h2>Сигнали</h2></div><a href="/signals">Всички →</a></div>
+        <div class="panel-header"><div><div class="panel-kicker">@SelectedTimeframe · СТРАТЕГИЯ И СЦЕНАРИИ</div><h2>Сигнали</h2></div><a href="/signals">Всички →</a></div>
+        @if (PublishedMethodologySignal is { } methodologySignal)
+        {
+            var methodologyTone = methodologySignal.HasSetup ? methodologySignal.Direction.ToLowerInvariant() : "wait";
+            var methodologyEntryZone = methodologySignal.EntryLow is { } entryLow && methodologySignal.EntryHigh is { } entryHigh
+                ? $"{entryLow:N2}–{entryHigh:N2}"
+                : "—";
+            var methodologyStopLoss = methodologySignal.StopLoss is { } stopLoss ? stopLoss.ToString("N2") : "—";
+            var methodologyCandleTime = methodologySignal.SignalCandleClosedAtUtc?.ToString("dd.MM.yyyy HH:mm 'UTC'") ?? "няма";
+            <section class="methodology-signal-card @methodologyTone" aria-label="Автоматичен сигнал Trend Following и Pullback">
+                <div class="methodology-signal-heading">
+                    <div>
+                        <span class="methodology-signal-direction">@(methodologySignal.HasSetup ? methodologySignal.Direction : "WAIT")</span>
+                        <strong>Trend Following + Pullback</strong>
+                    </div>
+                    <span class="methodology-signal-state">@(CurrentFreshness != MarketFreshness.Fresh ? "КОТИРОВКАТА Е ОСТАРЯЛА" : methodologySignal.HasSetup ? "ПОТВЪРДЕН" : "ИЗЧАКВА")</span>
+                </div>
+                <p>@methodologySignal.Message</p>
+                <small class="methodology-signal-note">Посоката се определя от HH/HL или LH/LL; сигналът изисква реакция при swing или психологическо ниво ($10/$50 за злато). Entry зоната е 3–10 ценови единици срещу позицията, SL е 15 единици отвъд нея, TP1–TP5 се разпределят през 3 единици, а TP6 използва swing ниво или резервна цел.</small>
+                @if (methodologySignal.HasSetup)
+                {
+                    <div class="methodology-signal-levels">
+                        <div><span>ENTRY ЗОНА</span><strong>@methodologyEntryZone</strong></div>
+                        <div><span>STOP LOSS</span><strong>@methodologyStopLoss</strong></div>
+                    </div>
+                    <div class="methodology-targets" aria-label="Take Profit нива">
+                        @foreach (var target in methodologySignal.TakeProfits)
+                        {
+                            <div><span>@target.Label</span><strong>@target.Price.ToString("N2")</strong><small>@target.Source</small></div>
+                        }
+                    </div>
+                }
+                <ul class="methodology-signal-checks">
+                    @foreach (var check in methodologySignal.Checks)
+                    {
+                        <li class="@(check.Passed ? "passed" : "pending")"><span>@(check.Passed ? "✓" : "·")</span><b>@check.Title</b><small>@check.Detail</small></li>
+                    }
+                </ul>
+                <small class="methodology-signal-time">Свещ @methodologyCandleTime · изчислен @methodologySignal.GeneratedAtUtc.ToString("HH:mm:ss 'UTC'") · само за информация, без поръчка към MT5</small>
+            </section>
+        }
+        else
+        {
+            <div class="methodology-signal-card wait"><strong>Сигналът се изчислява</strong><p>Нужни са затворени свещи от MT5 за @SelectedTimeframe.</p></div>
+        }
         @foreach (var signal in signals)
         {
             <a class="signal-row" href="/signals">
@@ -615,6 +660,7 @@
     private EconomicCalendarSnapshot? CalendarData { get; set; }
     private PositionReviewsResult? PositionData { get; set; }
     private TrendFollowingSignal? TrendSignal { get; set; }
+    private MethodologySignal? PublishedMethodologySignal { get; set; }
     private string? TrendSignalError { get; set; }
     private string TrendSignalTimeframe => SelectedTimeframe;
     private bool UseTrendChandelierExit { get; set; }
@@ -966,13 +1012,20 @@
         try
         {
             var marketResult = await MarketProvider.GetSnapshotAsync(GetProviderInterval(timeframe), _lifetime.Token);
-            var candidateGeneration = await SignalService.GetCandidatesAsync(timeframe, _lifetime.Token);
             if (requestId != _marketRefreshRequestId || timeframe != SelectedTimeframe)
                 return;
+            PublishedMethodologySignal = marketResult.Snapshot is { } methodologyMarket
+                ? MethodologySignalService.Generate(methodologyMarket, timeframe, DateTimeOffset.UtcNow)
+                : null;
             LiveMarket = marketResult;
             LatestTick = marketResult.Snapshot is { } snapshot
                 ? new MarketTick(snapshot.Price, snapshot.Bid ?? snapshot.Price, snapshot.Ask ?? snapshot.Price, snapshot.UpdatedAtUtc)
                 : null;
+            await InvokeAsync(StateHasChanged);
+
+            var candidateGeneration = await SignalService.GetCandidatesAsync(timeframe, _lifetime.Token);
+            if (requestId != _marketRefreshRequestId || timeframe != SelectedTimeframe)
+                return;
             CandidateGeneration = candidateGeneration;
             _ = RefreshScenarioAssessmentAsync(_lifetime.Token);
         }
@@ -1816,6 +1869,7 @@
         {
             TrendSignal = null;
             TrendSignalError = null;
+            PublishedMethodologySignal = null;
             await Task.WhenAll(
                 RefreshMarketAsync(),
                 RefreshPositionsAsync(),

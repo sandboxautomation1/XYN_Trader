@@ -19,6 +19,7 @@ public sealed class TelegramChannelFeedService : BackgroundService
     private readonly IConfiguration _configuration;
     private readonly IHostEnvironment _environment;
     private readonly ILogger<TelegramChannelFeedService> _logger;
+    private readonly TelegramMt5AutoTrader _autoTrader;
     private readonly object _snapshotLock = new();
     private readonly ConcurrentDictionary<string, TelegramChannelPost> _posts = new(StringComparer.Ordinal);
     private readonly Dictionary<long, ChatBase> _channels = [];
@@ -35,11 +36,13 @@ public sealed class TelegramChannelFeedService : BackgroundService
     public TelegramChannelFeedService(
         IConfiguration configuration,
         IHostEnvironment environment,
-        ILogger<TelegramChannelFeedService> logger)
+        ILogger<TelegramChannelFeedService> logger,
+        TelegramMt5AutoTrader autoTrader)
     {
         _configuration = configuration;
         _environment = environment;
         _logger = logger;
+        _autoTrader = autoTrader;
         _apiId = int.TryParse(configuration["Telegram:ApiId"], NumberStyles.Integer, CultureInfo.InvariantCulture, out var apiId)
             ? apiId
             : 0;
@@ -280,6 +283,7 @@ public sealed class TelegramChannelFeedService : BackgroundService
 
     private async Task HandleUpdateAsync(Update update)
     {
+        var isNewTelegramMessage = update is UpdateNewChannelMessage or UpdateNewMessage;
         Message? message = update switch
         {
             UpdateNewChannelMessage { message: Message newChannelMessage } => newChannelMessage,
@@ -308,10 +312,16 @@ public sealed class TelegramChannelFeedService : BackgroundService
             _channels[channelId] = chat;
         }
 
-        SaveMessage(channelId, chat.Title ?? $"Канал {channelId}", message);
+        var newPost = SaveMessage(channelId, chat.Title ?? $"Канал {channelId}", message);
+        if (isNewTelegramMessage && newPost is not null)
+        {
+            var ticket = await _autoTrader.TryOpenPositionAsync(newPost);
+            if (ticket is > 0)
+                PublishMt5Ticket(newPost.Key, ticket.Value);
+        }
     }
 
-    private void SaveMessage(long channelId, string channelTitle, Message message, bool publishSnapshot = true)
+    private TelegramChannelPost? SaveMessage(long channelId, string channelTitle, Message message, bool publishSnapshot = true)
     {
         var text = RemoveGoldSniperPrefix(message.message?.Trim() ?? string.Empty);
         var postKey = $"{channelId}:{message.ID}";
@@ -321,7 +331,7 @@ public sealed class TelegramChannelFeedService : BackgroundService
                 PublishSnapshot(Snapshot with { Posts = _posts.Values.OrderByDescending(item => item.PostedAtUtc).ToArray() });
             else if (!publishSnapshot)
                 _posts.TryRemove(postKey, out _);
-            return;
+            return null;
         }
 
         var postedAtUtc = new DateTimeOffset(DateTime.SpecifyKind(message.date, DateTimeKind.Utc));
@@ -332,7 +342,12 @@ public sealed class TelegramChannelFeedService : BackgroundService
             message.ID,
             postedAtUtc,
             text);
-        _posts[post.Key] = post;
+        var isNewPost = _posts.TryAdd(post.Key, post);
+        if (!isNewPost)
+            _posts.AddOrUpdate(
+                post.Key,
+                post,
+                (_, existing) => post with { Mt5Ticket = existing.Mt5Ticket });
 
         var channelPosts = _posts.Values
             .Where(item => item.ChannelId == channelId)
@@ -346,6 +361,24 @@ public sealed class TelegramChannelFeedService : BackgroundService
         var posts = _posts.Values.OrderByDescending(item => item.PostedAtUtc).ToArray();
         if (publishSnapshot)
             PublishSnapshot(Snapshot with { Posts = posts });
+
+        return publishSnapshot && isNewPost ? post : null;
+    }
+
+    private void PublishMt5Ticket(string postKey, long ticket)
+    {
+        while (_posts.TryGetValue(postKey, out var post))
+        {
+            var updatedPost = post with { Mt5Ticket = ticket };
+            if (!_posts.TryUpdate(postKey, updatedPost, post))
+                continue;
+
+            PublishSnapshot(Snapshot with
+            {
+                Posts = _posts.Values.OrderByDescending(item => item.PostedAtUtc).ToArray()
+            });
+            return;
+        }
     }
 
     public static string RemoveGoldSniperPrefix(string text) =>

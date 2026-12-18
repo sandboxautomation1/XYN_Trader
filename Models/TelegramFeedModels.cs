@@ -27,4 +27,7 @@ public sealed record TelegramChannelPost(
     string ChannelTitle,
     int MessageId,
     DateTimeOffset PostedAtUtc,
-    string Text);
+    string Text)
+{
+    public long? Mt5Ticket { get; init; }
+}

@@ -21,6 +21,7 @@ builder.Services.AddSingleton<BearishTrendAnalysisService>();
 builder.Services.AddSingleton<BullishTrendAnalysisService>();
 builder.Services.AddSingleton<TechnicalDashboardService>();
 builder.Services.AddSingleton<TechnicalSignalService>();
+builder.Services.AddSingleton<MethodologySignalService>();
 builder.Services.AddScoped<SetupCheckService>();
 builder.Services.AddScoped<TimeframePreferenceService>();
 builder.Services.AddSingleton<ScenarioAssessmentService>();
@@ -74,6 +75,14 @@ builder.Services.AddSingleton<NewsFeedService>();
 builder.Services.AddSingleton<TelegramChannelFeedService>();
 builder.Services.AddHostedService(serviceProvider =>
     serviceProvider.GetRequiredService<TelegramChannelFeedService>());
+builder.Services.AddHttpClient("TelegramAutoTrade", (serviceProvider, client) =>
+{
+    var configuration = serviceProvider.GetRequiredService<IConfiguration>();
+    var baseAddress = configuration["MT5Bridge:BaseAddress"] ?? Mt5MarketDataProvider.DefaultBaseAddress;
+    client.BaseAddress = new Uri(baseAddress, UriKind.Absolute);
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
+builder.Services.AddSingleton<TelegramMt5AutoTrader>();
 builder.Services.AddHttpClient<CandidateGeneratorClient>((serviceProvider, client) =>
 {
     var configuration = serviceProvider.GetRequiredService<IConfiguration>();

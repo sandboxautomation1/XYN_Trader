@@ -5333,6 +5333,29 @@ body {
     overflow-wrap: anywhere;
 }
 
+.telegram-post-ticket {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    padding: 6px 9px;
+    border: 1px solid #3b5230;
+    border-radius: 6px;
+    color: var(--green);
+    background: #182016;
+}
+
+.telegram-post-ticket span {
+    font: 10px var(--mono);
+    letter-spacing: .06em;
+}
+
+.telegram-post-ticket strong {
+    font: 12px var(--mono);
+}
+
 @media (max-width: 560px) {
     .telegram-login-controls {
         align-items: stretch;
@@ -5353,7 +5376,167 @@ body {
         grid-row: 2;
     }
 
+    .telegram-post-ticket {
+        grid-row: 3;
+    }
+
     .telegram-login-controls input {
         width: 100%;
+    }
+}
+
+.methodology-signal-card {
+    display: grid;
+    gap: 9px;
+    margin: 10px 0 7px;
+    padding: 11px;
+    border: 1px solid #34382f;
+    border-radius: 7px;
+}
+
+.methodology-signal-card.buy {
+    border-color: #3c6745;
+}
+
+.methodology-signal-card.sell {
+    border-color: #70443e;
+}
+
+.methodology-signal-card > p {
+    margin: 0;
+    color: #a1a696;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.methodology-signal-note {
+    color: #858b7d;
+    font-size: 8px;
+    line-height: 1.45;
+}
+
+.methodology-signal-heading,
+.methodology-signal-heading > div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.methodology-signal-heading {
+    justify-content: space-between;
+}
+
+.methodology-signal-heading strong {
+    color: #e1e4dc;
+    font-size: 10px;
+}
+
+.methodology-signal-direction,
+.methodology-signal-state {
+    padding: 4px 6px;
+    border: 1px solid #42483a;
+    border-radius: 4px;
+    color: #cbd4c0;
+    font: 8px var(--mono);
+}
+
+.methodology-signal-card.buy .methodology-signal-direction {
+    border-color: #3c6745;
+    color: #81d99a;
+}
+
+.methodology-signal-card.sell .methodology-signal-direction {
+    border-color: #70443e;
+    color: #e28b82;
+}
+
+.methodology-signal-levels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.methodology-signal-levels > div,
+.methodology-targets > div {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    padding: 7px;
+    border: 1px solid #2e322a;
+    border-radius: 5px;
+}
+
+.methodology-signal-levels span,
+.methodology-targets span {
+    color: #878e80;
+    font: 8px var(--mono);
+}
+
+.methodology-signal-levels strong,
+.methodology-targets strong {
+    color: #e1e4dc;
+    font: 600 10px var(--mono);
+}
+
+.methodology-targets {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.methodology-targets small {
+    color: #777e70;
+    font-size: 8px;
+    line-height: 1.3;
+}
+
+.methodology-signal-checks {
+    display: grid;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.methodology-signal-checks li {
+    display: grid;
+    grid-template-columns: 12px minmax(0, 1fr);
+    column-gap: 5px;
+    color: #a1a696;
+    font-size: 9px;
+}
+
+.methodology-signal-checks li > span {
+    grid-row: span 2;
+}
+
+.methodology-signal-checks li.passed > span {
+    color: var(--green);
+}
+
+.methodology-signal-checks li.pending > span {
+    color: #d3a05e;
+}
+
+.methodology-signal-checks b {
+    color: #d3d8cc;
+    font-weight: 500;
+}
+
+.methodology-signal-checks small,
+.methodology-signal-time {
+    color: #777e70;
+    font-size: 8px;
+    line-height: 1.4;
+}
+
+.methodology-signal-time {
+    font-family: var(--mono);
+}
+
+@media (max-width: 560px) {
+    .methodology-targets {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }

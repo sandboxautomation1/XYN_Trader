@@ -61,6 +61,13 @@
                     {
                         <p>@TelegramChannelFeedService.RemoveGoldSniperPrefix(post.Text)</p>
                     }
+                    @if (post.Mt5Ticket is { } ticket)
+                    {
+                        <div class="telegram-post-ticket" role="status" aria-label="Номер на билет от MT5">
+                            <span>MT5 БИЛЕТ</span>
+                            <strong>@ticket</strong>
+                        </div>
+                    }
                 </article>
             }
         </div>
