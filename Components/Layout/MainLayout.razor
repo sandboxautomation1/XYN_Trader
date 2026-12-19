@@ -7,26 +7,15 @@
 <div class="app-shell">
     <aside class="sidebar">
         <a class="brand" href="/">
-            <span class="brand-mark">⌁</span>
-            <span class="brand-name">XYN<span>TRADER</span><small>INTELLIGENCE PLATFORM</small></span>
+            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,17 9,10 14,13 21,5"/><circle cx="21" cy="5" r="1.7" fill="currentColor" stroke="none"/></svg></span>
+            <span class="brand-name"><b>XYN<span>TRADER</span></b><small>INTELLIGENCE PLATFORM</small></span>
         </a>
         <div class="workspace-switcher">
             <span class="asset-icon">Au</span>
             <span><small>РАБОТНО ПРОСТРАНСТВО</small><strong>XAUUSD <i>/ Злато</i></strong></span>
         </div>
         <div class="nav-caption">ПАЗАР</div>
-        <nav class="main-nav" aria-label="Основна навигация">
-            <NavLink href="/" Match="NavLinkMatch.All" class="nav-item"><span class="nav-icon">⌂</span> Табло</NavLink>
-            <NavLink href="/positions" class="nav-item"><span class="nav-icon">▣</span> Позиции</NavLink>
-            <NavLink href="/signals" class="nav-item"><span class="nav-icon">◎</span> Сигнали</NavLink>
-            <NavLink href="/scenarios" class="nav-item"><span class="nav-icon">◇</span> Сценарии</NavLink>
-            <NavLink href="/analysis" class="nav-item"><span class="nav-icon">◫</span> Технически индикатори</NavLink>
-            <NavLink href="/setup-check" class="nav-item"><span class="nav-icon">⌁</span> Ключови нива и фигури</NavLink>
-            <NavLink href="/price-prediction" class="nav-item"><span class="nav-icon">⌁</span> Краткосрочни прогнози</NavLink>
-            <NavLink href="/news" class="nav-item"><span class="nav-icon">▤</span> Новини</NavLink>
-            <NavLink href="/calendar" class="nav-item"><span class="nav-icon">◷</span> Икономически календар</NavLink>
-            <NavLink href="/backtesting" class="nav-item"><span class="nav-icon">▥</span> Backtesting</NavLink>
-        </nav>
+        <TraderNavigation />
         <div class="sidebar-bottom">
             <div class="system-card"><span class="system-icon">◉</span><span><strong>Пазарни данни</strong><small><i class="dot amber"></i> Статусът е в таблото</small></span></div>
             <div class="user-card"><span class="avatar">XY</span><span><strong>Анализатор</strong><small>Локален преглед</small></span></div>
@@ -43,6 +32,7 @@
         <footer class="page-footer">
             <span><i class="dot amber"></i> MT5 market feed · news feed · official calendar</span>
             <span>Пазарните поръчки се изпращат към MT5 след изрично потвърждение.</span>
+            <a href="https://templatemo.com" target="_blank" rel="noopener noreferrer">Дизайн · TemplateMo</a>
         </footer>
     </main>
 </div>

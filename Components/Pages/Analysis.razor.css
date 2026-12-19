@@ -2,11 +2,11 @@
     display: grid;
     gap: 7px;
     padding: 20px;
-    color: #647064;
+    color: #b8cbdc;
 }
 
 .ta-unavailable strong {
-    color: #26352a;
+    color: #e4eef8;
 }
 
 .ta-gauge-panel {
@@ -25,7 +25,7 @@
 .ta-panel-heading h2,
 .ta-pivot-heading h2 {
     margin: 4px 0 0;
-    color: #253328;
+    color: #e4eef8;
     font-size: 19px;
 }
 
@@ -42,16 +42,16 @@
     border: 1px solid transparent;
     border-radius: 20px;
     background: transparent;
-    color: #455347;
+    color: #b8cbdc;
     font-size: 12px;
     cursor: pointer;
 }
 
 .ta-timeframes button:hover,
 .ta-timeframes button.selected {
-    border-color: #9eb5fa;
-    background: #f3f6ff;
-    color: #4365ca;
+    border-color: #2a3b4d;
+    background: #18212d;
+    color: #7ec8f0;
 }
 
 .ta-timeframes button:disabled {
@@ -70,9 +70,9 @@
     right: 0;
     min-width: 90px;
     padding: 5px;
-    border: 1px solid #dfe6dc;
+    border: 1px solid #2a3b4d;
     border-radius: 9px;
-    background: #fff;
+    background: #18212d;
     box-shadow: 0 8px 24px #26352a18;
 }
 
@@ -109,7 +109,7 @@
 .ta-gauge-label {
     position: absolute;
     top: 50%;
-    color: #778477;
+    color: #91a7bb;
     font-size: 12px;
     transform: translateY(-50%);
 }
@@ -122,7 +122,7 @@
 .ta-strong-sell-label {
     left: -1%;
     top: 67%;
-    color: #ee5961;
+    color: #f18b91;
 }
 
 .ta-neutral-label {
@@ -139,11 +139,11 @@
 .ta-strong-buy-label {
     right: -2%;
     top: 67%;
-    color: #6ea52c;
+    color: #66d5a5;
 }
 
 .ta-gauge-needle {
-    stroke: #8a928b;
+    stroke: #91a7bb;
     stroke-width: 5;
     stroke-linecap: round;
     filter: drop-shadow(0 1px 2px #1f2c242d);
@@ -154,21 +154,21 @@
 }
 
 .ta-gauge-needle.sell {
-    stroke: #ee5961;
+    stroke: #f18b91;
 }
 
 .ta-gauge-needle.buy {
-    stroke: #6ea52c;
+    stroke: #66d5a5;
 }
 
 .ta-gauge-hub {
-    fill: #737b72;
+    fill: #91a7bb;
     stroke: #dce1dc;
     stroke-width: 3;
 }
 
 .ta-gauge-hub-dot {
-    fill: #7fbd3b;
+    fill: #66d5a5;
 }
 
 .ta-gauge-result {
@@ -180,9 +180,9 @@
     gap: 2px;
     min-width: 130px;
     padding: 6px 15px;
-    border: 1px solid #e6e9e5;
+    border: 1px solid #2a3b4d;
     border-radius: 8px;
-    background: #fff;
+    background: #18212d;
     box-shadow: 0 2px 6px #26352a18;
     transform: translateX(-50%);
 }
@@ -192,7 +192,7 @@
 }
 
 .ta-gauge-result span {
-    color: #788477;
+    color: #91a7bb;
     font-size: 10px;
 }
 
@@ -211,19 +211,19 @@
 
 .ta-current-price span,
 .ta-current-price small {
-    color: #748174;
+    color: #91a7bb;
     font-size: 11px;
 }
 
 .ta-current-price strong {
-    color: #26352a;
+    color: #e4eef8;
     font: 600 23px var(--mono);
 }
 
 .ta-gauge-side p {
     max-width: 290px;
     margin: 0;
-    color: #6b796b;
+    color: #b8cbdc;
     font-size: 11px;
     line-height: 1.55;
 }
@@ -231,10 +231,10 @@
 .ta-data-warning,
 .ta-pivot-warning {
     padding: 9px 11px;
-    border: 1px solid #ead8b4;
+    border: 1px solid #594b36;
     border-radius: 7px;
-    background: #fff9eb;
-    color: #805d19;
+    background: #30291f;
+    color: #e5b96c;
     font-size: 11px;
     line-height: 1.45;
 }
@@ -245,7 +245,7 @@
     justify-content: center;
     gap: 34px;
     padding-top: 7px;
-    border-top: 1px solid #edf0ec;
+    border-top: 1px solid #2a3b4d;
 }
 
 .ta-counts > div {
@@ -255,7 +255,7 @@
 }
 
 .ta-counts > div span {
-    color: #536153;
+    color: #b8cbdc;
     font-size: 12px;
 }
 
@@ -264,7 +264,7 @@
 }
 
 .ta-counts > small {
-    color: #7a8679;
+    color: #91a7bb;
     font-size: 10px;
 }
 
@@ -278,7 +278,7 @@
 
 .ta-report-title h2 {
     margin: 0;
-    color: #17231a;
+    color: #e4eef8;
     font-size: clamp(22px, 3vw, 32px);
 }
 
@@ -286,21 +286,21 @@
     min-width: 190px;
     padding: 12px 18px;
     border-radius: 5px;
-    background: #f7f1f0;
+    background: #301f2a;
     text-align: center;
     font-weight: 650;
 }
 
 .ta-forecast.sell {
-    background: #fbf2f1;
+    background: #301f2a;
 }
 
 .ta-forecast.buy {
-    background: #f1f7ed;
+    background: #19312d;
 }
 
 .ta-forecast.neutral {
-    background: #f4f5f3;
+    background: #18212d;
 }
 
 .ta-details {
@@ -313,8 +313,8 @@
     align-items: center;
     justify-content: space-between;
     padding: 14px 18px;
-    border-bottom: 1px solid #e8ece7;
-    color: #334436;
+    border-bottom: 1px solid #2a3b4d;
+    color: #e4eef8;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
@@ -323,9 +323,9 @@
 
 .ta-details > summary span {
     padding: 5px 11px;
-    border: 1px solid #9eb5fa;
+    border: 1px solid #2a3b4d;
     border-radius: 20px;
-    color: #4365ca;
+    color: #7ec8f0;
     font-size: 11px;
     font-weight: 500;
 }
@@ -336,8 +336,8 @@
     gap: 11px;
     flex-wrap: wrap;
     padding: 13px 18px;
-    border-bottom: 1px solid #e8ece7;
-    color: #536153;
+    border-bottom: 1px solid #2a3b4d;
+    color: #b8cbdc;
     font-size: 11px;
 }
 
@@ -351,7 +351,7 @@
 
 .ta-table-section h3 {
     margin: 0 0 8px;
-    color: #1c2a20;
+    color: #e4eef8;
     font-size: 17px;
 }
 
@@ -363,14 +363,14 @@
 .ta-table {
     width: 100%;
     border-collapse: collapse;
-    color: #26352a;
+    color: #e4eef8;
     font-size: 13px;
 }
 
 .ta-table thead th {
     padding: 10px 12px;
-    border-bottom: 1px solid #dfe5df;
-    color: #415142;
+    border-bottom: 1px solid #2a3b4d;
+    color: #b8cbdc;
     font-size: 11px;
     font-weight: 600;
     text-align: left;
@@ -380,18 +380,18 @@
 .ta-table tbody th,
 .ta-table tbody td {
     padding: 10px 12px;
-    border-bottom: 1px solid #f0f2ef;
+    border-bottom: 1px solid #2a3b4d;
     text-align: left;
     white-space: nowrap;
 }
 
 .ta-table tbody th {
-    color: #46564a;
+    color: #b8cbdc;
     font-weight: 450;
 }
 
 .ta-table tbody tr:nth-child(even) {
-    background: #f8f9f8;
+    background: #18212d;
 }
 
 .ta-ma-table thead th:not(:first-child),
@@ -409,21 +409,21 @@
 }
 
 .ta-action.unavailable {
-    color: #879187;
+    color: #91a7bb;
     font-weight: 450;
 }
 
 .ta-row-note {
     display: block;
     margin-top: 3px;
-    color: #778477;
+    color: #91a7bb;
     font-size: 10px;
     white-space: normal;
 }
 
 .ta-method-note {
     padding: 12px 18px 14px;
-    color: #778477;
+    color: #91a7bb;
     font-size: 10px;
     line-height: 1.5;
 }
@@ -436,7 +436,7 @@
 
 .ta-pivot-heading {
     padding: 14px 18px;
-    border-bottom: 1px solid #e8ece7;
+    border-bottom: 1px solid #2a3b4d;
 }
 
 .ta-pivot-heading h2 {
@@ -446,21 +446,21 @@
 
 .ta-pivot-heading p {
     margin: 4px 0 0;
-    color: #778477;
+    color: #91a7bb;
     font-size: 11px;
 }
 
 .ta-source-chip {
     padding: 6px 10px;
-    border: 1px solid #dce5d8;
+    border: 1px solid #2a3b4d;
     border-radius: 18px;
-    color: #536a45;
+    color: #7ec8f0;
     font-size: 10px;
     white-space: nowrap;
 }
 
 .ta-pivot-table tbody th {
-    color: #26352a;
+    color: #e4eef8;
     font-weight: 600;
 }
 

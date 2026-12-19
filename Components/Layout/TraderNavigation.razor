@@ -1,0 +1,27 @@
+@rendermode InteractiveServer
+
+<div class="trader-navigation">
+    <button class="menu-toggle" type="button" aria-expanded="@menuOpen" aria-controls="trader-menu" @onclick="ToggleMenu">
+        <span aria-hidden="true">☰</span> Меню
+    </button>
+    <div id="trader-menu" class="menu-content @(menuOpen ? "open" : "")">
+<nav class="main-nav" aria-label="Основна навигация">
+    <NavLink @onclick="CloseMenu" href="/" Match="NavLinkMatch.All" class="nav-item"><span class="nav-icon">⌂</span> Табло</NavLink>
+    <NavLink @onclick="CloseMenu" href="/positions" class="nav-item"><span class="nav-icon">▣</span> Позиции</NavLink>
+    <NavLink @onclick="CloseMenu" href="/signals" class="nav-item"><span class="nav-icon">◎</span> Сигнали</NavLink>
+    <NavLink @onclick="CloseMenu" href="/scenarios" class="nav-item"><span class="nav-icon">◇</span> Сценарии</NavLink>
+    <NavLink @onclick="CloseMenu" href="/analysis" class="nav-item"><span class="nav-icon">◫</span> Технически индикатори</NavLink>
+    <NavLink @onclick="CloseMenu" href="/setup-check" class="nav-item"><span class="nav-icon">⌁</span> Ключови нива и фигури</NavLink>
+    <NavLink @onclick="CloseMenu" href="/price-prediction" class="nav-item"><span class="nav-icon">⌁</span> Краткосрочни прогнози</NavLink>
+    <NavLink @onclick="CloseMenu" href="/news" class="nav-item"><span class="nav-icon">▤</span> Новини</NavLink>
+    <NavLink @onclick="CloseMenu" href="/calendar" class="nav-item"><span class="nav-icon">◷</span> Икономически календар</NavLink>
+    <NavLink @onclick="CloseMenu" href="/backtesting" class="nav-item"><span class="nav-icon">▥</span> Backtesting</NavLink>
+</nav>
+    </div>
+</div>
+
+@code {
+    private bool menuOpen;
+    private void ToggleMenu() => menuOpen = !menuOpen;
+    private void CloseMenu() => menuOpen = false;
+}
