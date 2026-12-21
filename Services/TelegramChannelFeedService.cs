@@ -13,6 +13,7 @@ public sealed class TelegramChannelFeedService : BackgroundService
     private static readonly Regex XauUsdPattern = CreateSignalPattern(@"\bXAUUSD\b");
     private static readonly Regex DirectionPattern = CreateSignalPattern(@"\b(?:BUY|SELL)\b");
     private static readonly Regex EntryPattern = CreateSignalPattern(@"\bEntry\s*:\s*\*?\s*\d+(?:[.,]\d+)?(?:\s*[-–—]\s*|\s+)\d+(?:[.,]\d+)?");
+    private static readonly Regex DisplayEntryPattern = CreateSignalPattern(@"\bEntry\s*:\s*\*?\s*\d+(?:[.,]\d+)?(?:\s*[-–—+]\s*|\s+)\d+(?:[.,]\d+)?");
     private static readonly Regex StopLossPattern = CreateSignalPattern(@"\bSL\s*:\s*\*?\s*\d+(?:[.,]\d+)?");
     private static readonly Regex FirstTakeProfitPattern = CreateSignalPattern(@"\bTP\s*1\s*:\s*\*?\s*\d+(?:[.,]\d+)?");
     private static readonly Regex TakeProfitOpenPattern = CreateSignalPattern(@"\bTP\s*OPEN\b");
@@ -313,7 +314,7 @@ public sealed class TelegramChannelFeedService : BackgroundService
         }
 
         var newPost = SaveMessage(channelId, chat.Title ?? $"Канал {channelId}", message);
-        if (isNewTelegramMessage && newPost is not null)
+        if (isNewTelegramMessage && newPost is not null && IsTradeSignalPost(newPost.Text))
         {
             var ticket = await _autoTrader.TryOpenPositionAsync(newPost);
             if (ticket is > 0)
@@ -384,7 +385,15 @@ public sealed class TelegramChannelFeedService : BackgroundService
     public static string RemoveGoldSniperPrefix(string text) =>
         GoldSniperPattern.Replace(text, string.Empty, 1).TrimStart();
 
-    private static bool IsSignalPost(string text) =>
+    public static bool IsSignalPost(string text) =>
+        XauUsdPattern.IsMatch(text) &&
+        DirectionPattern.IsMatch(text) &&
+        DisplayEntryPattern.IsMatch(text) &&
+        StopLossPattern.IsMatch(text) &&
+        FirstTakeProfitPattern.IsMatch(text) &&
+        TakeProfitOpenPattern.IsMatch(text);
+
+    private static bool IsTradeSignalPost(string text) =>
         XauUsdPattern.IsMatch(text) &&
         DirectionPattern.IsMatch(text) &&
         EntryPattern.IsMatch(text) &&

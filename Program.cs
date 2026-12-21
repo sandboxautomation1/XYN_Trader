@@ -73,6 +73,8 @@ builder.Services.AddHttpClient("AlphaVantageNews", client =>
 builder.Logging.AddFilter("System.Net.Http.HttpClient.AlphaVantageNews", LogLevel.Warning);
 builder.Services.AddSingleton<NewsFeedService>();
 builder.Services.AddSingleton<TelegramChannelFeedService>();
+builder.Services.AddSingleton<AccountSettingsService>();
+builder.Services.AddSingleton<AutomaticMt5OrderJournal>();
 builder.Services.AddHostedService(serviceProvider =>
     serviceProvider.GetRequiredService<TelegramChannelFeedService>());
 builder.Services.AddHttpClient("TelegramAutoTrade", (serviceProvider, client) =>

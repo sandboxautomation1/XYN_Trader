@@ -1,0 +1,100 @@
+@page "/account"
+@rendermode InteractiveServer
+@inject AccountSettingsService Settings
+@inject Mt5MarketDataProvider MarketProvider
+@inject AutomaticMt5OrderJournal OrderJournal
+@implements IDisposable
+
+<PageTitle>Акаунт — XYN Trader</PageTitle>
+
+<div class="page-heading">
+    <div><div class="eyebrow">НАСТРОЙКИ НА СМЕТКАТА</div><h1>Акаунт</h1></div>
+</div>
+
+<section class="panel" aria-labelledby="account-settings-title">
+    <div class="panel-header"><h2 id="account-settings-title">Автоматични заявки</h2></div>
+    @if (AccountResult?.Account is { } account)
+    {
+        <p>MT5 баланс: <strong>@account.Balance.ToString("N2") @account.Currency</strong></p>
+    }
+    else if (AccountResult is not null)
+    {
+        <p>MT5 балансът не е достъпен в момента.</p>
+    }
+    <p>Процентът определя целевия риск от баланса за всяка автоматична заявка при достигане на Stop Loss.</p>
+    <form @onsubmit="Save" @onsubmit:preventDefault>
+        <label for="risk-percent">Риск от баланса (%)</label>
+        <div class="telegram-login-controls">
+            <input id="risk-percent" type="number" min="0.01" max="100" step="0.01" required @bind="Percent" />
+            <button type="submit" class="refresh-button">Запази</button>
+        </div>
+    </form>
+    <p role="status" aria-live="polite">@Message</p>
+</section>
+
+<section class="panel" aria-labelledby="automatic-orders-title">
+    <div class="panel-header"><h2 id="automatic-orders-title">Автоматични заявки към MT5</h2></div>
+    @if (OrderJournal.Orders.Count == 0)
+    {
+        <p>Все още няма записани автоматични заявки.</p>
+    }
+    else
+    {
+        <div class="telegram-post-list">
+            @foreach (var order in OrderJournal.Orders)
+            {
+                <article class="automatic-order-entry" @key="order.Id">
+                    <strong>@order.Symbol · @order.Side · @order.Volume.ToString("0.##") лота</strong>
+                    <div>@order.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss") · @OrderStatus(order.Status)</div>
+                    <div>SL @order.StopLoss · TP @order.TakeProfit @if (order.Ticket is { } ticket) { <span> · MT5 билет @ticket</span> }</div>
+                    <a href="@($"/positions?source={Uri.EscapeDataString(order.Source.Key)}#source-post")">Към публикацията в „Позиции“ · @order.Source.ChannelTitle</a>
+                </article>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    private decimal? Percent { get; set; }
+    private Mt5AccountResult? AccountResult { get; set; }
+    private string? Message { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        OrderJournal.Changed += OnOrdersChanged;
+        Percent = Settings.RiskPercent;
+        if (Percent is null)
+            Message = "Автоматичните заявки са спрени до запазване на процент.";
+        AccountResult = await MarketProvider.GetAccountAsync();
+    }
+
+    private void OnOrdersChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private static string OrderStatus(string status) => status switch
+    {
+        "accepted" => "Приета",
+        "rejected" => "Отхвърлена",
+        "pending" => "Изчаква отговор",
+        _ => "Неизвестен резултат"
+    };
+
+    public void Dispose() => OrderJournal.Changed -= OnOrdersChanged;
+
+    private void Save()
+    {
+        if (Percent is not { } percent || !AccountSettingsService.IsValid(percent))
+        {
+            Message = "Въведете процент между 0,01 и 100.";
+            return;
+        }
+        try
+        {
+            Settings.Save(percent);
+            Message = "Настройката е запазена за автоматичните заявки.";
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            Message = "Настройката не можа да бъде запазена.";
+        }
+    }
+}

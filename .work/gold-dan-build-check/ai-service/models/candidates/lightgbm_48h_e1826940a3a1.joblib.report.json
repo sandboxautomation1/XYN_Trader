@@ -1,0 +1,721 @@
+{
+  "model_version": "lgbm-48h-20261211T080615Z-e1826940a3a1",
+  "schema_version": "xauusd-lgbm-v4",
+  "horizon": "48h",
+  "policy_version": "swing-zones-atr-v2",
+  "policy_sha256": "b976ecf695cf86a4250ea456f1add9ead747dc281d5cd504859d4659f6be784b",
+  "outcome_candle_interval": "1h",
+  "dataset_sha256": "e1826940a3a18fb1c1e948c761f62cdb7b3e2b96dcd0b3c346872960c28d3a67",
+  "dataset_rows": 3353,
+  "dataset_positive_rows": 651,
+  "dataset_negative_rows": 2702,
+  "training_rows_after_purge": 2670,
+  "calibration_rows": 2136,
+  "holdout_rows": 671,
+  "purge_embargo_hours": 48,
+  "holdout_start_utc": "2026-01-08T04:00:00+00:00",
+  "last_training_timestamp_utc": "2026-01-06T00:00:00+00:00",
+  "training_to_holdout_start_gap_hours": 52.0,
+  "dataset_coverage": {
+    "time_range_utc": {
+      "start": "2022-04-04T00:00:00+00:00",
+      "end": "2026-12-11T04:00:00+00:00"
+    },
+    "years": {
+      "2022": 579,
+      "2023": 681,
+      "2024": 780,
+      "2025": 621,
+      "2026": 692
+    },
+    "months": {
+      "2022-04": 40,
+      "2022-05": 74,
+      "2022-06": 84,
+      "2022-07": 41,
+      "2022-08": 58,
+      "2022-09": 74,
+      "2022-10": 61,
+      "2022-11": 68,
+      "2022-12": 79,
+      "2023-01": 53,
+      "2023-02": 41,
+      "2023-03": 61,
+      "2023-04": 83,
+      "2023-05": 69,
+      "2023-06": 68,
+      "2023-07": 67,
+      "2023-08": 46,
+      "2023-09": 53,
+      "2023-10": 41,
+      "2023-11": 52,
+      "2023-12": 47,
+      "2024-01": 82,
+      "2024-02": 72,
+      "2024-03": 55,
+      "2024-04": 57,
+      "2024-05": 79,
+      "2024-06": 71,
+      "2024-07": 62,
+      "2024-08": 70,
+      "2024-09": 56,
+      "2024-10": 55,
+      "2024-11": 66,
+      "2024-12": 55,
+      "2025-01": 43,
+      "2025-02": 48,
+      "2025-03": 47,
+      "2025-04": 47,
+      "2025-05": 71,
+      "2025-06": 59,
+      "2025-07": 77,
+      "2025-08": 49,
+      "2025-09": 44,
+      "2025-10": 38,
+      "2025-11": 60,
+      "2025-12": 38,
+      "2026-01": 37,
+      "2026-02": 63,
+      "2026-03": 63,
+      "2026-04": 60,
+      "2026-05": 72,
+      "2026-06": 62,
+      "2026-07": 97,
+      "2026-08": 60,
+      "2026-09": 86,
+      "2026-10": 71,
+      "2026-11": 14,
+      "2026-12": 7
+    },
+    "sessions_utc_approx": {
+      "asian": 1213,
+      "london": 842,
+      "new_york": 1079,
+      "rollover": 219
+    },
+    "direction": {
+      "bearish": 1763,
+      "bullish": 1590
+    },
+    "volatility_regime_by_training_atr_quartiles": {
+      "low_cutoff": 4.071876877176685,
+      "high_cutoff": 7.246126272926607,
+      "counts": {
+        "high": 1351,
+        "low": 668,
+        "normal": 1334
+      }
+    },
+    "trend_regime": {
+      "trending": 1538,
+      "ranging": 1815
+    },
+    "outcomes": {
+      "positive": 651,
+      "negative": 2702
+    },
+    "outcomes_by_direction": {
+      "bullish": {
+        "positive": 297,
+        "negative": 1293
+      },
+      "bearish": {
+        "positive": 354,
+        "negative": 1409
+      }
+    }
+  },
+  "training_positive_rate": 0.1898876404494382,
+  "holdout_positive_rate": 0.20864381520119224,
+  "holdout_auc": 0.49534570890503093,
+  "expected_value_target": "Direction-adjusted realized R to TP1/SL or horizon close; gross of spread, fees and slippage.",
+  "expected_value_method": "return_r_regression",
+  "expected_value_selection": {
+    "method": "return_r_regression",
+    "rows": 534,
+    "start_utc": "2025-03-03T19:00:00+00:00",
+    "baseline_rmse_r": 1.7128507942694753,
+    "regression_rmse_r": 1.7115540863642362,
+    "formula_rmse_r": 1.7101745407245843
+  },
+  "outcome_statistics": {
+    "tp1_first": {
+      "rows": 507,
+      "mean_return_r": 3.131147648112149,
+      "mean_duration_hours": 10.065088757396449
+    },
+    "non_tp1": {
+      "rows": 2163,
+      "mean_return_r": -0.9923028707765742,
+      "mean_duration_hours": 8.619972260748959
+    }
+  },
+  "holdout_return_mae_r": 1.2968606143869534,
+  "holdout_return_rmse_r": 1.7258093826252057,
+  "holdout_return_r2": -0.029080598375164746,
+  "holdout_return_baseline_rmse_r": 1.702668556398416,
+  "holdout_formula_ev_mae_r": 1.3625874744186492,
+  "holdout_formula_ev_rmse_r": 1.7067951124455445,
+  "holdout_formula_ev_r2": -0.006529527684672853,
+  "expected_value_holdout_mae_r": 1.2968606143869534,
+  "expected_value_holdout_rmse_r": 1.7258093826252057,
+  "expected_value_holdout_r2": -0.029080598375164746,
+  "calibration_method": "isotonic",
+  "is_calibrated": true,
+  "raw_holdout_brier_score": 0.17028941104525788,
+  "holdout_brier_score": 0.16619308612081032,
+  "raw_holdout_expected_calibration_error": 0.055775335086304195,
+  "holdout_expected_calibration_error": 0.018113604862713337,
+  "baseline_brier_score": 0.16546336767080136,
+  "beats_prevalence_baseline_brier": false,
+  "reliability_diagram": {
+    "binning": "equal_width",
+    "bin_count": 10,
+    "raw": [
+      {
+        "bin_index": 0,
+        "lower_bound": 0.0,
+        "upper_bound": 0.1,
+        "sample_count": 9,
+        "mean_predicted_probability": 0.09205335027378427,
+        "observed_positive_rate": 0.1111111111111111
+      },
+      {
+        "bin_index": 1,
+        "lower_bound": 0.1,
+        "upper_bound": 0.2,
+        "sample_count": 364,
+        "mean_predicted_probability": 0.15556363542801716,
+        "observed_positive_rate": 0.21703296703296704
+      },
+      {
+        "bin_index": 2,
+        "lower_bound": 0.2,
+        "upper_bound": 0.30000000000000004,
+        "sample_count": 252,
+        "mean_predicted_probability": 0.2307832544931199,
+        "observed_positive_rate": 0.1984126984126984
+      },
+      {
+        "bin_index": 3,
+        "lower_bound": 0.30000000000000004,
+        "upper_bound": 0.4,
+        "sample_count": 35,
+        "mean_predicted_probability": 0.3366302003225859,
+        "observed_positive_rate": 0.2857142857142857
+      },
+      {
+        "bin_index": 4,
+        "lower_bound": 0.4,
+        "upper_bound": 0.5,
+        "sample_count": 11,
+        "mean_predicted_probability": 0.44904146796506256,
+        "observed_positive_rate": 0.0
+      },
+      {
+        "bin_index": 5,
+        "lower_bound": 0.5,
+        "upper_bound": 0.6000000000000001,
+        "sample_count": 0,
+        "mean_predicted_probability": null,
+        "observed_positive_rate": null
+      },
+      {
+        "bin_index": 6,
+        "lower_bound": 0.6000000000000001,
+        "upper_bound": 0.7000000000000001,
+        "sample_count": 0,
+        "mean_predicted_probability": null,
+        "observed_positive_rate": null
+      },
+      {
+        "bin_index": 7,
+        "lower_bound": 0.7000000000000001,
+        "upper_bound": 0.8,
+        "sample_count": 0,
+        "mean_predicted_probability": null,
+        "observed_positive_rate": null
+      },
+      {
+        "bin_index": 8,
+        "lower_bound": 0.8,
+        "upper_bound": 0.9,
+        "sample_count": 0,
+        "mean_predicted_probability": null,
+        "observed_positive_rate": null
+      },
+      {
+        "bin_index": 9,
+        "lower_bound": 0.9,
+        "upper_bound": 1.0,
+        "sample_count": 0,
+        "mean_predicted_probability": null,
+        "observed_positive_rate": null
+      }
+    ],
+    "calibrated": [
+      {
+        "bin_index": 0,
+        "lower_bound": 0.0,
+        "upper_bound": 0.1,
+        "sample_count": 0,
+        "mean_predicted_probability": null,
+        "observed_positive_rate": null
+      },
+      {
+        "bin_index": 1,
+        "lower_bound": 0.1,
+        "upper_bound": 0.2,
+        "sample_count": 158,
+        "mean_predicted_probability": 0.17774396698918346,
+        "observed_positive_rate": 0.2088607594936709
+      },
+      {
+        "bin_index": 2,
+        "lower_bound": 0.2,
+        "upper_bound": 0.30000000000000004,
+        "sample_count": 495,
+        "mean_predicted_probability": 0.21923937360178974,
+        "observed_positive_rate": 0.21212121212121213
+      },
+      {
+        "bin_index": 3,
+        "lower_bound": 0.30000000000000004,
+        "upper_bound": 0.4,
+        "sample_count": 18,
+        "mean_predicted_probability": 0.31746031746031744,
+        "observed_positive_rate": 0.1111111111111111
+      },
+      {
+        "bin_index": 4,
+        "lower_bound": 0.4,
+        "upper_bound": 0.5,
+        "sample_count": 0,
+        "mean_predicted_probability": null,
+        "observed_positive_rate": null
+      },
+      {
+        "bin_index": 5,
+        "lower_bound": 0.5,
+        "upper_bound": 0.6000000000000001,
+        "sample_count": 0,
+        "mean_predicted_probability": null,
+        "observed_positive_rate": null
+      },
+      {
+        "bin_index": 6,
+        "lower_bound": 0.6000000000000001,
+        "upper_bound": 0.7000000000000001,
+        "sample_count": 0,
+        "mean_predicted_probability": null,
+        "observed_positive_rate": null
+      },
+      {
+        "bin_index": 7,
+        "lower_bound": 0.7000000000000001,
+        "upper_bound": 0.8,
+        "sample_count": 0,
+        "mean_predicted_probability": null,
+        "observed_positive_rate": null
+      },
+      {
+        "bin_index": 8,
+        "lower_bound": 0.8,
+        "upper_bound": 0.9,
+        "sample_count": 0,
+        "mean_predicted_probability": null,
+        "observed_positive_rate": null
+      },
+      {
+        "bin_index": 9,
+        "lower_bound": 0.9,
+        "upper_bound": 1.0,
+        "sample_count": 0,
+        "mean_predicted_probability": null,
+        "observed_positive_rate": null
+      }
+    ]
+  },
+  "threshold_evaluation": {
+    "status": "ready",
+    "method": "purged_expanding_walk_forward",
+    "probability_scale": "fold-calibrated when prior matured observations permit",
+    "non_overlapping_positions": true,
+    "period_count": 4,
+    "evaluated_candidate_count": 1780,
+    "baseline_positive_count": 353,
+    "baseline_precision": 0.19831460674157303,
+    "periods": [
+      {
+        "period": 1,
+        "start_utc": "2023-06-05T00:00:00+00:00",
+        "end_utc": "2024-01-29T10:00:00+00:00",
+        "candidate_count": 445,
+        "positive_count": 93,
+        "calibration_method": "platt_sigmoid"
+      },
+      {
+        "period": 2,
+        "start_utc": "2024-01-29T14:00:00+00:00",
+        "end_utc": "2024-08-21T17:00:00+00:00",
+        "candidate_count": 445,
+        "positive_count": 74,
+        "calibration_method": "platt_sigmoid"
+      },
+      {
+        "period": 3,
+        "start_utc": "2024-08-21T21:00:00+00:00",
+        "end_utc": "2025-04-29T09:00:00+00:00",
+        "candidate_count": 445,
+        "positive_count": 91,
+        "calibration_method": "isotonic"
+      },
+      {
+        "period": 4,
+        "start_utc": "2025-05-02T07:00:00+00:00",
+        "end_utc": "2026-01-06T00:00:00+00:00",
+        "candidate_count": 445,
+        "positive_count": 95,
+        "calibration_method": "isotonic"
+      }
+    ],
+    "thresholds": [
+      {
+        "probability_threshold": 0.2,
+        "periods": [
+          {
+            "period": 1,
+            "candidate_count": 445,
+            "selected_signals": 66,
+            "positive_signals": 14,
+            "gross_return_sum_r": -8.105162072931938,
+            "inverse_risk_sum": 34.197453550426474
+          },
+          {
+            "period": 2,
+            "candidate_count": 445,
+            "selected_signals": 35,
+            "positive_signals": 10,
+            "gross_return_sum_r": 15.284835407162056,
+            "inverse_risk_sum": 15.14038059772277
+          },
+          {
+            "period": 3,
+            "candidate_count": 445,
+            "selected_signals": 8,
+            "positive_signals": 2,
+            "gross_return_sum_r": 2.7136788973175467,
+            "inverse_risk_sum": 2.22775672363002
+          },
+          {
+            "period": 4,
+            "candidate_count": 445,
+            "selected_signals": 2,
+            "positive_signals": 1,
+            "gross_return_sum_r": 2.451214956136905,
+            "inverse_risk_sum": 0.13927699442732
+          }
+        ]
+      },
+      {
+        "probability_threshold": 0.25,
+        "periods": [
+          {
+            "period": 1,
+            "candidate_count": 445,
+            "selected_signals": 13,
+            "positive_signals": 5,
+            "gross_return_sum_r": 9.590220570062783,
+            "inverse_risk_sum": 6.128406792118181
+          },
+          {
+            "period": 2,
+            "candidate_count": 445,
+            "selected_signals": 0,
+            "positive_signals": 0,
+            "gross_return_sum_r": 0.0,
+            "inverse_risk_sum": 0.0
+          },
+          {
+            "period": 3,
+            "candidate_count": 445,
+            "selected_signals": 6,
+            "positive_signals": 2,
+            "gross_return_sum_r": 4.713678897317546,
+            "inverse_risk_sum": 1.5365931896082394
+          },
+          {
+            "period": 4,
+            "candidate_count": 445,
+            "selected_signals": 2,
+            "positive_signals": 1,
+            "gross_return_sum_r": 2.451214956136905,
+            "inverse_risk_sum": 0.13927699442732
+          }
+        ]
+      },
+      {
+        "probability_threshold": 0.3,
+        "periods": [
+          {
+            "period": 1,
+            "candidate_count": 445,
+            "selected_signals": 0,
+            "positive_signals": 0,
+            "gross_return_sum_r": 0.0,
+            "inverse_risk_sum": 0.0
+          },
+          {
+            "period": 2,
+            "candidate_count": 445,
+            "selected_signals": 0,
+            "positive_signals": 0,
+            "gross_return_sum_r": 0.0,
+            "inverse_risk_sum": 0.0
+          },
+          {
+            "period": 3,
+            "candidate_count": 445,
+            "selected_signals": 0,
+            "positive_signals": 0,
+            "gross_return_sum_r": 0.0,
+            "inverse_risk_sum": 0.0
+          },
+          {
+            "period": 4,
+            "candidate_count": 445,
+            "selected_signals": 1,
+            "positive_signals": 1,
+            "gross_return_sum_r": 3.451214956136905,
+            "inverse_risk_sum": 0.0631996454576175
+          }
+        ]
+      },
+      {
+        "probability_threshold": 0.35,
+        "periods": [
+          {
+            "period": 1,
+            "candidate_count": 445,
+            "selected_signals": 0,
+            "positive_signals": 0,
+            "gross_return_sum_r": 0.0,
+            "inverse_risk_sum": 0.0
+          },
+          {
+            "period": 2,
+            "candidate_count": 445,
+            "selected_signals": 0,
+            "positive_signals": 0,
+            "gross_return_sum_r": 0.0,
+            "inverse_risk_sum": 0.0
+          },
+          {
+            "period": 3,
+            "candidate_count": 445,
+            "selected_signals": 0,
+            "positive_signals": 0,
+            "gross_return_sum_r": 0.0,
+            "inverse_risk_sum": 0.0
+          },
+          {
+            "period": 4,
+            "candidate_count": 445,
+            "selected_signals": 1,
+            "positive_signals": 1,
+            "gross_return_sum_r": 3.451214956136905,
+            "inverse_risk_sum": 0.0631996454576175
+          }
+        ]
+      },
+      {
+        "probability_threshold": 0.4,
+        "periods": [
+          {
+            "period": 1,
+            "candidate_count": 445,
+            "selected_signals": 0,
+            "positive_signals": 0,
+            "gross_return_sum_r": 0.0,
+            "inverse_risk_sum": 0.0
+          },
+          {
+            "period": 2,
+            "candidate_count": 445,
+            "selected_signals": 0,
+            "positive_signals": 0,
+            "gross_return_sum_r": 0.0,
+            "inverse_risk_sum": 0.0
+          },
+          {
+            "period": 3,
+            "candidate_count": 445,
+            "selected_signals": 0,
+            "positive_signals": 0,
+            "gross_return_sum_r": 0.0,
+            "inverse_risk_sum": 0.0
+          },
+          {
+            "period": 4,
+            "candidate_count": 445,
+            "selected_signals": 1,
+            "positive_signals": 1,
+            "gross_return_sum_r": 3.451214956136905,
+            "inverse_risk_sum": 0.0631996454576175
+          }
+        ]
+      },
+      {
+        "probability_threshold": 0.45,
+        "periods": [
+          {
+            "period": 1,
+            "candidate_count": 445,
+            "selected_signals": 0,
+            "positive_signals": 0,
+            "gross_return_sum_r": 0.0,
+            "inverse_risk_sum": 0.0
+          },
+          {
+            "period": 2,
+            "candidate_count": 445,
+            "selected_signals": 0,
+            "positive_signals": 0,
+            "gross_return_sum_r": 0.0,
+            "inverse_risk_sum": 0.0
+          },
+          {
+            "period": 3,
+            "candidate_count": 445,
+            "selected_signals": 0,
+            "positive_signals": 0,
+            "gross_return_sum_r": 0.0,
+            "inverse_risk_sum": 0.0
+          },
+          {
+            "period": 4,
+            "candidate_count": 445,
+            "selected_signals": 1,
+            "positive_signals": 1,
+            "gross_return_sum_r": 3.451214956136905,
+            "inverse_risk_sum": 0.0631996454576175
+          }
+        ]
+      },
+      {
+        "probability_threshold": 0.5,
+        "periods": [
+          {
+            "period": 1,
+            "candidate_count": 445,
+            "selected_signals": 0,
+            "positive_signals": 0,
+            "gross_return_sum_r": 0.0,
+            "inverse_risk_sum": 0.0
+          },
+          {
+            "period": 2,
+            "candidate_count": 445,
+            "selected_signals": 0,
+            "positive_signals": 0,
+            "gross_return_sum_r": 0.0,
+            "inverse_risk_sum": 0.0
+          },
+          {
+            "period": 3,
+            "candidate_count": 445,
+            "selected_signals": 0,
+            "positive_signals": 0,
+            "gross_return_sum_r": 0.0,
+            "inverse_risk_sum": 0.0
+          },
+          {
+            "period": 4,
+            "candidate_count": 445,
+            "selected_signals": 1,
+            "positive_signals": 1,
+            "gross_return_sum_r": 3.451214956136905,
+            "inverse_risk_sum": 0.0631996454576175
+          }
+        ]
+      },
+      {
+        "probability_threshold": 0.55,
+        "periods": [
+          {
+            "period": 1,
+            "candidate_count": 445,
+            "selected_signals": 0,
+            "positive_signals": 0,
+            "gross_return_sum_r": 0.0,
+            "inverse_risk_sum": 0.0
+          },
+          {
+            "period": 2,
+            "candidate_count": 445,
+            "selected_signals": 0,
+            "positive_signals": 0,
+            "gross_return_sum_r": 0.0,
+            "inverse_risk_sum": 0.0
+          },
+          {
+            "period": 3,
+            "candidate_count": 445,
+            "selected_signals": 0,
+            "positive_signals": 0,
+            "gross_return_sum_r": 0.0,
+            "inverse_risk_sum": 0.0
+          },
+          {
+            "period": 4,
+            "candidate_count": 445,
+            "selected_signals": 1,
+            "positive_signals": 1,
+            "gross_return_sum_r": 3.451214956136905,
+            "inverse_risk_sum": 0.0631996454576175
+          }
+        ]
+      },
+      {
+        "probability_threshold": 0.6,
+        "periods": [
+          {
+            "period": 1,
+            "candidate_count": 445,
+            "selected_signals": 0,
+            "positive_signals": 0,
+            "gross_return_sum_r": 0.0,
+            "inverse_risk_sum": 0.0
+          },
+          {
+            "period": 2,
+            "candidate_count": 445,
+            "selected_signals": 0,
+            "positive_signals": 0,
+            "gross_return_sum_r": 0.0,
+            "inverse_risk_sum": 0.0
+          },
+          {
+            "period": 3,
+            "candidate_count": 445,
+            "selected_signals": 0,
+            "positive_signals": 0,
+            "gross_return_sum_r": 0.0,
+            "inverse_risk_sum": 0.0
+          },
+          {
+            "period": 4,
+            "candidate_count": 445,
+            "selected_signals": 1,
+            "positive_signals": 1,
+            "gross_return_sum_r": 3.451214956136905,
+            "inverse_risk_sum": 0.0631996454576175
+          }
+        ]
+      }
+    ]
+  },
+  "positive_outcome": "TP1 reached before stop loss within the horizon; same-bar entry/exit or TP/SL collisions and horizon expiry are negative",
+  "approval_status": "candidate_requires_review",
+  "artifact": "E:\\Projects_MT5\\XYN_Trader\\ai-service\\models\\candidates\\lightgbm_48h_e1826940a3a1.joblib"
+}

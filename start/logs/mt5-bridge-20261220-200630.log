@@ -1,0 +1,502 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261220200630
+Username: DESKTOP-ADBRT2P\KamboJah
+RunAs User: DESKTOP-ADBRT2P\KamboJah
+Configuration Name: 
+Machine: DESKTOP-ADBRT2P (Microsoft Windows NT 10.0.26300.0)
+Host Application: powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start-mt5-bridge.ps1
+Process ID: 12948
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is E:\Projects_MT5\XYN_Trader\start\logs\mt5-bridge-20261220-200630.log
+PS>TerminatingError(Invoke-RestMethod): "The operation has timed out."
+PS>TerminatingError(Get-NetTCPConnection): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: No matching MSFT_NetTCPConnection objects found by CIM query for instances of the ROOT/StandardCimv2/MSFT_NetTCPConnection class on the  CIM server: SELECT * FROM MSFT_NetTCPConnection  WHERE ((LocalPort = 8000)) AND ((State = 2)). Verify query parameters and retry."
+Resolved 83 packages in 13ms
+Checked 79 packages in 475ms
+INFO:     Started server process [3104]
+INFO:     Waiting for application startup.
+INFO:mt5_bridge.mt5_handler:MT5 initialized successfully
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+UTC conversion enabled (Server Time -> UTC)
+INFO:     127.0.0.1:54197 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54205 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54204 - "GET /positions HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151812.9s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:54205 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151813.0s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:54204 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54204 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151813.3s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151813.3s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:54204 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54205 - "GET /rates/XAUUSD?timeframe=H1&count=2000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54204 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54197 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54205 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151815.5s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151815.5s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151815.5s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151815.5s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:54205 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151815.5s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:54197 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54204 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151815.5s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55555 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55556 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55557 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55557 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55555 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55556 - "GET /positions HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151816.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151816.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55555 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55556 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151816.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55556 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55555 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55555 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151816.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151816.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55555 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55556 - "GET /rates/XAUUSD?timeframe=H1&count=2000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55556 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55557 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55555 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151818.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151818.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151818.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151818.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151818.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151818.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:54205 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55556 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55555 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54204 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54197 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55557 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151821.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55557 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54197 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151826.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55557 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54197 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151831.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:54197 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55557 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151836.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55557 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54197 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151841.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:54197 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55557 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151846.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55557 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54197 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151851.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:54197 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55557 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151856.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:54197 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55557 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151861.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:54197 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55557 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151866.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:54197 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55557 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151871.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55557 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54197 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151876.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:54197 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55557 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151881.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:54197 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55557 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151886.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:54197 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55557 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151891.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:54197 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55557 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151896.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55557 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54197 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57183 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57183 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57183 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151915.0s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:57183 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151915.0s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:57185 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57185 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151915.2s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:57185 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151915.2s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:57183 - "GET /rates/XAUUSD?timeframe=H1&count=2000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57183 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57185 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57183 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151915.6s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:57183 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151915.6s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:57198 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151915.6s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:57185 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151915.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151915.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:57185 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57198 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151915.8s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:57183 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57183 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57185 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57198 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151916.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:57198 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151916.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:57185 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57185 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151916.9s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:57185 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57198 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151916.9s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:57185 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151916.9s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:57198 - "GET /rates/XAUUSD?timeframe=H1&count=2000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57198 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57185 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57198 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151917.3s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:57198 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151917.3s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:57185 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151917.3s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:57183 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151917.4s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:57183 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151917.5s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:57198 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151917.5s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:57183 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57183 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151917.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151917.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:57183 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57198 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57198 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151917.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151917.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:57198 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57183 - "GET /rates/XAUUSD?timeframe=M5&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60477 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151979.0s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:60477 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151979.0s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:60477 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60477 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151979.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151979.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:60477 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60478 - "GET /rates/XAUUSD?timeframe=M5&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60478 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60478 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60477 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151980.3s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151980.3s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:60477 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60478 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60478 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151980.4s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151980.4s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:60478 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60477 - "GET /rates/XAUUSD?timeframe=H1&count=2000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60477 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60478 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60477 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151980.8s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151980.8s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:60477 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59590 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151980.9s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:60478 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151981.0s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151981.0s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151981.0s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:60478 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59590 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60477 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60477 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59590 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60477 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151982.0s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:60477 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151982.0s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:59590 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59590 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151982.2s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:59590 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60477 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151982.4s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:59590 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151982.5s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:60477 - "GET /rates/XAUUSD?timeframe=H1&count=2000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60477 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59590 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60478 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151982.8s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:60478 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151982.9s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:59590 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151982.9s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:60477 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151983.0s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151983.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-151983.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:60478 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59590 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60477 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55604 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152263.4s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55604 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152263.4s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55604 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55604 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152263.4s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55604 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152263.4s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55605 - "GET /rates/XAUUSD?timeframe=M5&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55605 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55605 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55604 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152264.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55604 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152264.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55605 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55605 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152264.9s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152264.9s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55605 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55604 - "GET /rates/XAUUSD?timeframe=H1&count=2000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55604 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55605 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55605 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152265.3s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152265.3s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55605 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152265.3s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:49680 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55604 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152265.4s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55605 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152265.6s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:49687 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152265.6s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55605 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55605 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49687 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55604 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152266.6s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55604 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152266.6s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:49687 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49687 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152266.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:49687 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55604 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152266.8s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:49687 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152266.8s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55604 - "GET /rates/XAUUSD?timeframe=H1&count=2000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55604 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49687 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55605 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152267.0s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152267.0s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:49687 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152267.0s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152267.0s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55605 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49680 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55604 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152267.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:49687 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152267.2s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:49687 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -152100s discarded (using XAUUSD, raw_diff=-152271.8s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:49687 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55605 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65204 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153302.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:65204 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153302.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:65204 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65204 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153302.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153302.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:65204 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65205 - "GET /rates/XAUUSD?timeframe=M5&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65205 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65205 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65204 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153303.9s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:65204 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153303.9s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:65205 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65205 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153304.0s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:65205 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153304.0s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:65204 - "GET /rates/XAUUSD?timeframe=H1&count=2000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65204 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65205 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65204 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153304.4s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:65204 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60829 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153304.4s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153304.4s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:65205 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153304.5s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:65205 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153304.6s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:60829 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153304.8s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:65205 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65205 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60829 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65205 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153305.6s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153305.6s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:65205 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60829 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153305.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:65205 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65205 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65205 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153305.8s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:65205 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153305.8s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:60829 - "GET /rates/XAUUSD?timeframe=H1&count=2000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60829 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65205 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60829 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153306.0s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:60829 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153306.0s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:65205 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153306.2s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:60829 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153306.3s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:65205 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153306.5s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:60829 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153306.5s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:65205 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153310.6s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:60829 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65205 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153315.6s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:65205 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60829 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153320.6s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:60829 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65205 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153325.6s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:65205 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60829 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -153000s discarded (using XAUUSD, raw_diff=-153330.6s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:60829 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65205 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55469 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154640.6s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55469 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154640.6s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55469 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55469 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154640.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154640.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55469 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55470 - "GET /rates/XAUUSD?timeframe=M5&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55470 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55470 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55469 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154642.0s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55469 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154642.0s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55470 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55470 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154642.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55470 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154642.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55469 - "GET /rates/XAUUSD?timeframe=H1&count=2000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55469 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55470 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55142 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154646.5s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154646.5s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55142 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55470 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154646.6s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55469 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154646.8s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55469 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154646.8s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55470 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154646.9s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55142 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55142 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55469 - "GET /positions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55142 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154647.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154647.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55142 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55469 - "GET /rates/XAUUSD?timeframe=H1&count=500 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154647.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55469 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55142 - "GET /account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55142 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154647.8s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55142 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154647.8s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55469 - "GET /rates/XAUUSD?timeframe=H1&count=2000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55469 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55142 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55470 - "GET /health HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154648.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55142 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154648.1s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55470 - "GET /rates/XAUUSD?timeframe=H1&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154648.2s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55469 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154648.3s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55470 - "GET /rates/XAUUSD?timeframe=D1&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154648.3s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55142 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154648.4s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55470 - "GET /rates/XAUUSD?timeframe=M5&count=300 HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154652.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55470 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55142 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154657.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55142 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55470 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154662.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55470 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55142 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154667.8s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55142 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55470 - "GET /account HTTP/1.1" 200 OK
+ERROR:mt5_bridge.mt5_handler:Implausible server timezone offset -154800s discarded (using XAUUSD, raw_diff=-154672.7s); market may be closed. Time correction is disabled until a valid offset is obtained.
+INFO:     127.0.0.1:55470 - "GET /tick/XAUUSD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55142 - "GET /account HTTP/1.1" 200 OK

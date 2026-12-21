@@ -5643,6 +5643,7 @@ html, body, .app-shell, .main-area {
     border: 1px solid var(--border) !important;
     border-radius: 12px;
     box-shadow: 0 4px 18px #00000020;
+    font-size: 12px;
 }
 .page-content .panel-header h2 { font-size: 18px; letter-spacing: -.02em; }
 .page-content .chart-wrap { background: #101720 !important; border-radius: 8px; }
@@ -5706,4 +5707,12 @@ html, body, .app-shell, .main-area {
         max-height: calc(100dvh - 60px);
         overflow-y: auto;
     }
+}
+.automatic-order-entry {
+    display: grid;
+    gap: 6px;
+    padding: 14px;
+    border: 1px solid #30394a;
+    border-radius: 8px;
+    background: #1a2130;
 }

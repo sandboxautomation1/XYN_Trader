@@ -2,6 +2,9 @@
 @rendermode InteractiveServer
 @implements IDisposable
 @inject TelegramChannelFeedService TelegramFeed
+@inject IConfiguration Configuration
+@inject AutomaticMt5OrderJournal OrderJournal
+@using XYN_Trader.Web
 
 <PageTitle>Позиции — XYN Trader</PageTitle>
 
@@ -11,6 +14,46 @@
         <h1>Позиции</h1>
     </div>
 </div>
+
+@if (SourceKey is not null)
+{
+    var source = OrderJournal.Orders.FirstOrDefault(order => order.Source.Key == SourceKey)?.Source;
+    <section class="panel" id="source-post" aria-labelledby="source-post-title">
+        <div class="panel-header"><h2 id="source-post-title">Публикация към автоматична заявка</h2></div>
+        @if (source is null)
+        {
+            <p>Публикацията не е намерена в журнала.</p>
+        }
+        else
+        {
+            <article class="telegram-post">
+                <time class="telegram-post-time">@source.PostedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</time>
+                <p style="white-space: pre-wrap">@source.Text</p>
+            </article>
+            <p>@source.ChannelTitle · Публикация @source.MessageId</p>
+        }
+    </section>
+}
+
+<section class="panel" aria-label="Публикации GoldDan">
+    <div class="panel-header">
+        <h2>Нови сигнали GoldDan</h2>
+        <button class="refresh-button" @onclick="LoadArticlesAsync" disabled="@ArticlesLoading">
+            @(ArticlesLoading ? "Зареждане…" : "Зареди публикации")
+        </button>
+    </div>
+    @if (ArticleError is not null)
+    {
+        <p role="alert">@ArticleError</p>
+    }
+    @foreach (var article in Articles)
+    {
+        <article class="telegram-post">
+            <a href="@article.Url" target="_blank" rel="noopener noreferrer">Отвори публикацията</a>
+            <p style="white-space: pre-wrap">@article.Text</p>
+        </article>
+    }
+</section>
 
 <section class="panel telegram-feed-panel" aria-label="Публикации от Telegram канали">
     <div class="panel-header telegram-feed-heading">
@@ -75,6 +118,39 @@
 </section>
 
 @code {
+    [SupplyParameterFromQuery(Name = "source")]
+    public string? SourceKey { get; set; }
+    private IReadOnlyList<SignalArticle> Articles { get; set; } = [];
+    private bool ArticlesLoading { get; set; }
+    private string? ArticleError { get; set; }
+
+    private async Task LoadArticlesAsync()
+    {
+        if (ArticlesLoading) return;
+        ArticlesLoading = true;
+        ArticleError = null;
+        try
+        {
+            Articles = await Task.Run(() => Selenium.GetArticleText(Configuration));
+        }
+        catch (InvalidOperationException ex)
+        {
+            ArticleError = ex.Message;
+        }
+        catch (OpenQA.Selenium.WebDriverException)
+        {
+            ArticleError = "Неуспешно зареждане. Проверете Chrome, входа и локатора на публикациите.";
+        }
+        catch (Exception)
+        {
+            ArticleError = "Възникна грешка при зареждане на публикациите.";
+        }
+        finally
+        {
+            ArticlesLoading = false;
+        }
+    }
+
     private TelegramFeedSnapshot TelegramData { get; set; } = TelegramFeedSnapshot.NotConfigured;
     private string TelegramLoginValue { get; set; } = string.Empty;
 
