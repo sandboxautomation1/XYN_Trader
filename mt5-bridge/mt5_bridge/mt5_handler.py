@@ -550,6 +550,11 @@ class MT5Handler:
             "margin_level": float(account_info.margin_level),
             "leverage": int(account_info.leverage),
             "currency": str(account_info.currency),
+            "hedging_enabled": (
+                account_info.margin_mode == mt5.ACCOUNT_MARGIN_MODE_RETAIL_HEDGING
+                if hasattr(account_info, "margin_mode") and hasattr(mt5, "ACCOUNT_MARGIN_MODE_RETAIL_HEDGING")
+                else None
+            ),
             "server": str(account_info.server)
         }
 

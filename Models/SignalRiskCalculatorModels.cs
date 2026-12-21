@@ -24,7 +24,8 @@ public sealed record SignalRiskCalculatorResponse(
     [property: JsonPropertyName("risk_percent")] decimal RiskPercent,
     [property: JsonPropertyName("pnl_lots")] decimal PnlLots,
     [property: JsonPropertyName("calculated_at_utc")] DateTimeOffset CalculatedAtUtc,
-    [property: JsonPropertyName("results")] IReadOnlyList<SignalRiskCalculatorItem> Results);
+    [property: JsonPropertyName("results")] IReadOnlyList<SignalRiskCalculatorItem> Results,
+    [property: JsonPropertyName("hedging_enabled")] bool? HedgingEnabled = null);
 
 public sealed record SignalRiskCalculatorItem(
     [property: JsonPropertyName("signal_id")] string SignalId,
@@ -35,7 +36,9 @@ public sealed record SignalRiskCalculatorItem(
     [property: JsonPropertyName("stop_loss_pnl")] decimal? StopLossPnl,
     [property: JsonPropertyName("tp1_pnl")] decimal? Tp1Pnl,
     [property: JsonPropertyName("tp2_pnl")] decimal? Tp2Pnl,
-    [property: JsonPropertyName("tp3_pnl")] decimal? Tp3Pnl);
+    [property: JsonPropertyName("tp3_pnl")] decimal? Tp3Pnl,
+    [property: JsonPropertyName("volume_min")] decimal? VolumeMin = null,
+    [property: JsonPropertyName("volume_step")] decimal? VolumeStep = null);
 
 public sealed record SignalRiskCalculationResult(
     bool Available,

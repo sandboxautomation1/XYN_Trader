@@ -12,15 +12,16 @@ public sealed class TelegramChannelFeedService : BackgroundService
     private static readonly Regex GoldSniperPattern = CreateSignalPattern(@"SNIPER");
     private static readonly Regex XauUsdPattern = CreateSignalPattern(@"\bXAUUSD\b");
     private static readonly Regex DirectionPattern = CreateSignalPattern(@"\b(?:BUY|SELL)\b");
-    private static readonly Regex EntryPattern = CreateSignalPattern(@"\bEntry\s*:\s*\*?\s*\d+(?:[.,]\d+)?(?:\s*[-–—]\s*|\s+)\d+(?:[.,]\d+)?");
+    private static readonly Regex EntryPattern = CreateSignalPattern(@"\bEntry\s*:\s*\*?\s*\d+(?:[.,]\d+)?(?:\s*[-–—+]\s*|\s+)\d+(?:[.,]\d+)?");
     private static readonly Regex DisplayEntryPattern = CreateSignalPattern(@"\bEntry\s*:\s*\*?\s*\d+(?:[.,]\d+)?(?:\s*[-–—+]\s*|\s+)\d+(?:[.,]\d+)?");
     private static readonly Regex StopLossPattern = CreateSignalPattern(@"\bSL\s*:\s*\*?\s*\d+(?:[.,]\d+)?");
     private static readonly Regex FirstTakeProfitPattern = CreateSignalPattern(@"\bTP\s*1\s*:\s*\*?\s*\d+(?:[.,]\d+)?");
-    private static readonly Regex TakeProfitOpenPattern = CreateSignalPattern(@"\bTP\s*OPEN\b");
     private readonly IConfiguration _configuration;
     private readonly IHostEnvironment _environment;
     private readonly ILogger<TelegramChannelFeedService> _logger;
     private readonly TelegramMt5AutoTrader _autoTrader;
+    private readonly PublicationOrderStatusService _orderStatuses;
+    private readonly AutomaticMt5OrderJournal _orderJournal;
     private readonly object _snapshotLock = new();
     private readonly ConcurrentDictionary<string, TelegramChannelPost> _posts = new(StringComparer.Ordinal);
     private readonly Dictionary<long, ChatBase> _channels = [];
@@ -38,12 +39,16 @@ public sealed class TelegramChannelFeedService : BackgroundService
         IConfiguration configuration,
         IHostEnvironment environment,
         ILogger<TelegramChannelFeedService> logger,
-        TelegramMt5AutoTrader autoTrader)
+        TelegramMt5AutoTrader autoTrader,
+        PublicationOrderStatusService orderStatuses,
+        AutomaticMt5OrderJournal orderJournal)
     {
         _configuration = configuration;
         _environment = environment;
         _logger = logger;
         _autoTrader = autoTrader;
+        _orderStatuses = orderStatuses;
+        _orderJournal = orderJournal;
         _apiId = int.TryParse(configuration["Telegram:ApiId"], NumberStyles.Integer, CultureInfo.InvariantCulture, out var apiId)
             ? apiId
             : 0;
@@ -314,6 +319,11 @@ public sealed class TelegramChannelFeedService : BackgroundService
         }
 
         var newPost = SaveMessage(channelId, chat.Title ?? $"Канал {channelId}", message);
+        var postKey = $"{channelId}:{message.ID}";
+        if (newPost is not null && isNewTelegramMessage && !IsTradeSignalPost(newPost.Text))
+            _orderStatuses.Set(postKey, "skipped", "Форматът на Entry не отговаря на условията за автоматична заявка.");
+        else if (!isNewTelegramMessage && _posts.ContainsKey(postKey) && !_orderJournal.HasOrder(postKey))
+            _orderStatuses.Set(postKey, "skipped", "Публикацията е редактирана. Редакциите не се изпращат автоматично.");
         if (isNewTelegramMessage && newPost is not null && IsTradeSignalPost(newPost.Text))
         {
             var ticket = await _autoTrader.TryOpenPositionAsync(newPost);
@@ -324,7 +334,7 @@ public sealed class TelegramChannelFeedService : BackgroundService
 
     private TelegramChannelPost? SaveMessage(long channelId, string channelTitle, Message message, bool publishSnapshot = true)
     {
-        var text = RemoveGoldSniperPrefix(message.message?.Trim() ?? string.Empty);
+        var text = RemoveGoldSniperPrefix(TelegramSignalText.Normalize(message.message?.Trim() ?? string.Empty));
         var postKey = $"{channelId}:{message.ID}";
         if (!IsSignalPost(text))
         {
@@ -343,6 +353,14 @@ public sealed class TelegramChannelFeedService : BackgroundService
             message.ID,
             postedAtUtc,
             text);
+        if (!publishSnapshot && !_orderJournal.HasOrder(postKey) &&
+            _orderStatuses.Get(postKey) is { State: "skipped" } previous &&
+            (previous.Reason == "Липсва еднозначна посока BUY или SELL." ||
+             previous.Reason == "Форматът на Entry не отговаря на условията за автоматична заявка.") &&
+            IsTradeSignalPost(text) && TelegramMt5AutoTrader.TryReadOrderLevels(text, out _, out _, out _, out _))
+        {
+            _orderStatuses.Set(postKey, "skipped", "Предишната обработка е пропуснала сигнала. Използвайте „Отвори позиция“ за текуща проверка.");
+        }
         var isNewPost = _posts.TryAdd(post.Key, post);
         if (!isNewPost)
             _posts.AddOrUpdate(
@@ -385,21 +403,21 @@ public sealed class TelegramChannelFeedService : BackgroundService
     public static string RemoveGoldSniperPrefix(string text) =>
         GoldSniperPattern.Replace(text, string.Empty, 1).TrimStart();
 
-    public static bool IsSignalPost(string text) =>
+    public static bool IsSignalPost(string text) => IsNormalizedSignalPost(TelegramSignalText.Normalize(text));
+
+    private static bool IsNormalizedSignalPost(string text) =>
         XauUsdPattern.IsMatch(text) &&
         DirectionPattern.IsMatch(text) &&
         DisplayEntryPattern.IsMatch(text) &&
         StopLossPattern.IsMatch(text) &&
-        FirstTakeProfitPattern.IsMatch(text) &&
-        TakeProfitOpenPattern.IsMatch(text);
+        FirstTakeProfitPattern.IsMatch(text);
 
     private static bool IsTradeSignalPost(string text) =>
         XauUsdPattern.IsMatch(text) &&
         DirectionPattern.IsMatch(text) &&
         EntryPattern.IsMatch(text) &&
         StopLossPattern.IsMatch(text) &&
-        FirstTakeProfitPattern.IsMatch(text) &&
-        TakeProfitOpenPattern.IsMatch(text);
+        FirstTakeProfitPattern.IsMatch(text);
 
     private static Regex CreateSignalPattern(string pattern) => new(
         pattern,

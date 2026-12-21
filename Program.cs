@@ -75,6 +75,7 @@ builder.Services.AddSingleton<NewsFeedService>();
 builder.Services.AddSingleton<TelegramChannelFeedService>();
 builder.Services.AddSingleton<AccountSettingsService>();
 builder.Services.AddSingleton<AutomaticMt5OrderJournal>();
+builder.Services.AddSingleton<PublicationOrderStatusService>();
 builder.Services.AddHostedService(serviceProvider =>
     serviceProvider.GetRequiredService<TelegramChannelFeedService>());
 builder.Services.AddHttpClient("TelegramAutoTrade", (serviceProvider, client) =>

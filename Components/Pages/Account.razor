@@ -33,10 +33,10 @@
 </section>
 
 <section class="panel" aria-labelledby="automatic-orders-title">
-    <div class="panel-header"><h2 id="automatic-orders-title">Автоматични заявки към MT5</h2></div>
+    <div class="panel-header"><h2 id="automatic-orders-title">Заявки към MT5 от публикации</h2></div>
     @if (OrderJournal.Orders.Count == 0)
     {
-        <p>Все още няма записани автоматични заявки.</p>
+        <p>Все още няма записани заявки от публикации.</p>
     }
     else
     {
@@ -45,8 +45,8 @@
             {
                 <article class="automatic-order-entry" @key="order.Id">
                     <strong>@order.Symbol · @order.Side · @order.Volume.ToString("0.##") лота</strong>
-                    <div>@order.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss") · @OrderStatus(order.Status)</div>
-                    <div>SL @order.StopLoss · TP @order.TakeProfit @if (order.Ticket is { } ticket) { <span> · MT5 билет @ticket</span> }</div>
+                    <div>@order.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss") · @(order.Origin == "manual" ? "Ръчно" : "Автоматично") · @OrderStatus(order.Status)</div>
+                    <div>SL @order.StopLoss · TP@order.TakeProfitIndex @order.TakeProfit @if (order.Ticket is { } ticket) { <span> · MT5 билет @ticket</span> }</div>
                     <a href="@($"/positions?source={Uri.EscapeDataString(order.Source.Key)}#source-post")">Към публикацията в „Позиции“ · @order.Source.ChannelTitle</a>
                 </article>
             }
@@ -75,6 +75,7 @@
         "accepted" => "Приета",
         "rejected" => "Отхвърлена",
         "pending" => "Изчаква отговор",
+        "not_sent" => "Не е изпратена",
         _ => "Неизвестен резултат"
     };
 

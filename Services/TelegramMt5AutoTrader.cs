@@ -11,190 +11,278 @@ public sealed class TelegramMt5AutoTrader
     private const int TelegramMagicNumber = 234567;
     private static readonly Regex DirectionPattern = CreatePattern(@"\b(?<side>BUY|SELL)\b");
     private static readonly Regex StopLossPattern = CreatePattern(@"\bSL\s*:\s*\*?\s*(?<price>\d+(?:[.,]\d+)?)");
-    private static readonly Regex TakeProfitPattern = CreatePattern(@"\bTP\s*1\s*:\s*\*?\s*(?<price>\d+(?:[.,]\d+)?)");
-
+    private static readonly Regex TakeProfitPattern = CreatePattern(@"\bTP\s*(?<index>[1-9]\d*)\s*:\s*\*?\s*(?<price>\d+(?:[.,]\d+)?)");
+    private static readonly Regex TakeProfitLabelPattern = CreatePattern(@"\bTP\s*[1-9]\d*\s*:");
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<TelegramMt5AutoTrader> _logger;
     private readonly string _symbol;
     private readonly AccountSettingsService _accountSettings;
     private readonly Mt5MarketDataProvider _marketProvider;
     private readonly AutomaticMt5OrderJournal _journal;
+    private readonly PublicationOrderStatusService _statuses;
 
     public TelegramMt5AutoTrader(
-        IHttpClientFactory httpClientFactory,
-        IConfiguration configuration,
-        AccountSettingsService accountSettings,
-        Mt5MarketDataProvider marketProvider,
-        ILogger<TelegramMt5AutoTrader> logger,
-        AutomaticMt5OrderJournal journal)
+        IHttpClientFactory httpClientFactory, IConfiguration configuration,
+        AccountSettingsService accountSettings, Mt5MarketDataProvider marketProvider,
+        ILogger<TelegramMt5AutoTrader> logger, AutomaticMt5OrderJournal journal,
+        PublicationOrderStatusService statuses)
     {
         _httpClientFactory = httpClientFactory;
         _accountSettings = accountSettings;
         _marketProvider = marketProvider;
         _logger = logger;
         _journal = journal;
+        _statuses = statuses;
         _symbol = string.IsNullOrWhiteSpace(configuration["MT5Bridge:Symbol"])
-            ? "XAUUSD"
-            : configuration["MT5Bridge:Symbol"]!.Trim();
+            ? "XAUUSD" : configuration["MT5Bridge:Symbol"]!.Trim();
     }
 
-    public async Task<long?> TryOpenPositionAsync(TelegramChannelPost post)
+    public async Task<long?> TryOpenPositionAsync(TelegramChannelPost post, bool manual = false)
     {
+        if (post.Mt5Ticket is not null || _journal.HasOrder(post.Key)) return null;
         if (_accountSettings.RiskPercent is not { } riskPercent)
         {
-            _logger.LogWarning("Telegram auto trading is disabled until an account risk percentage is saved.");
+            _statuses.Set(post.Key, "skipped", "Няма запазен процент риск в „Акаунт“.");
             return null;
         }
-
-        if (!TryReadOrderLevels(post.Text, out var side, out var stopLoss, out var takeProfit))
+        if (!TryReadTargets(post.Text, out var side, out var stopLoss, out var targets, out var reason))
         {
-            _logger.LogWarning("Telegram post {PostKey} passed the display filter but its trade levels could not be parsed.", post.Key);
+            _statuses.Set(post.Key, "skipped", reason);
             return null;
         }
 
+        var stage = "Получаване на MT5 котировка";
+        _statuses.Set(post.Key, "processing", stage + "…");
         try
         {
             var tick = await _marketProvider.GetLatestTickAsync(_symbol);
             var entry = side == "BUY" ? tick.Tick?.Ask : tick.Tick?.Bid;
             if (!tick.Available || tick.Freshness != MarketFreshness.Fresh || entry is null or <= 0m)
             {
-                _logger.LogWarning("Skipping Telegram post {PostKey}: a fresh MT5 quote is unavailable.", post.Key);
+                _statuses.Set(post.Key, "skipped", tick.Message ?? "Няма актуална валидна MT5 котировка.");
                 return null;
             }
 
-            var calculationRequest = new SignalRiskCalculatorRequest(riskPercent, 0.01m,
-            [new SignalRiskCalculatorSignal(post.Key, _symbol, side, entry.Value, stopLoss,
-                takeProfit, takeProfit, takeProfit)]);
+            stage = "Изчисляване на обема според риска";
+            var request = new SignalRiskCalculatorRequest(riskPercent, 0.01m,
+                [new SignalRiskCalculatorSignal(post.Key, _symbol, side, entry.Value, stopLoss,
+                    targets[0], targets[Math.Min(1, targets.Count - 1)], targets[Math.Min(2, targets.Count - 1)])]);
             using var calculationResponse = await _httpClientFactory.CreateClient("TelegramAutoTrade")
-                .PostAsJsonAsync("signal-calculator", calculationRequest);
+                .PostAsJsonAsync("signal-calculator", request);
             if (!calculationResponse.IsSuccessStatusCode)
             {
-                _logger.LogWarning("MT5 risk calculation failed for {PostKey}: HTTP {StatusCode}.",
-                    post.Key, (int)calculationResponse.StatusCode);
+                _statuses.Set(post.Key, "skipped", $"Изчислението на риска е неуспешно (HTTP {(int)calculationResponse.StatusCode}).");
                 return null;
             }
-
             var calculation = await calculationResponse.Content.ReadFromJsonAsync<SignalRiskCalculatorResponse>();
             var result = calculation?.Results.FirstOrDefault(item => item.SignalId == post.Key);
             if (calculation?.RiskPercent != riskPercent || result is null ||
                 result.Status != "calculated" || result.VolumeLots <= 0m)
             {
-                _logger.LogWarning("Skipping Telegram post {PostKey}: MT5 could not calculate an executable volume.", post.Key);
+                _statuses.Set(post.Key, "skipped", result?.Message ?? "MT5 не върна валиден изчислен обем.");
                 return null;
             }
 
-            var volume = result.VolumeLots;
-            var order = new MarketOrderRequest(_symbol, side, volume, stopLoss, takeProfit,
-                $"TG:{post.MessageId}", TelegramMagicNumber);
-            var journalOrder = new AutomaticMt5Order(Guid.NewGuid(), DateTimeOffset.UtcNow, post,
-                _symbol, side, volume, stopLoss, takeProfit, "pending", null);
-            _journal.Save(journalOrder);
-            HttpResponseMessage response;
-            try
+            if (targets.Count > 1 && calculation.HedgingEnabled != true)
             {
-                response = await _httpClientFactory.CreateClient("TelegramAutoTrade")
-                    .PostAsJsonAsync("order", order);
+                _statuses.Set(post.Key, "skipped", "За отделни позиции по TP е необходима потвърдена MT5 hedging сметка.");
+                return null;
             }
-            catch
+            if (!TrySplitVolume(result.VolumeLots, targets.Count, result.VolumeMin, result.VolumeStep,
+                    out var volumes, out reason))
             {
-                _journal.Save(journalOrder with { Status = "unknown" });
-                throw;
-            }
-            using var responseLifetime = response;
-
-            if (!response.IsSuccessStatusCode)
-            {
-                _journal.Save(journalOrder with { Status = "rejected" });
-                var responseBody = await response.Content.ReadAsStringAsync();
-                _logger.LogError(
-                    "MT5 rejected the Telegram order for post {PostKey}. HTTP {StatusCode}: {ResponseBody}",
-                    post.Key,
-                    (int)response.StatusCode,
-                    responseBody);
+                _statuses.Set(post.Key, "skipped", reason);
                 return null;
             }
 
-            MarketOrderReceipt? receipt;
-            try
-            {
-                receipt = await response.Content.ReadFromJsonAsync<MarketOrderReceipt>();
-            }
-            catch
-            {
-                _journal.Save(journalOrder with { Status = "unknown" });
-                throw;
-            }
-            if (receipt is null ||
-                receipt.Ticket <= 0 ||
-                !string.Equals(receipt.Status, "ok", StringComparison.OrdinalIgnoreCase))
-            {
-                _journal.Save(journalOrder with { Status = "unknown" });
-                _logger.LogError("MT5 returned an invalid order receipt for Telegram post {PostKey}.", post.Key);
-                return null;
-            }
+            var orders = targets.Select((target, index) => new AutomaticMt5Order(
+                Guid.NewGuid(), DateTimeOffset.UtcNow, post, _symbol, side, volumes[index], stopLoss,
+                target, "pending", null, manual ? "manual" : "automatic", index + 1, targets.Count)).ToArray();
+            if (!_journal.TryReserveGroup(orders)) return null;
 
-            _journal.Save(journalOrder with { Status = "accepted", Ticket = receipt.Ticket });
-
-            _logger.LogInformation(
-                "Opened MT5 {Side} {Symbol} position for Telegram post {PostKey}, volume {Volume}, ticket {Ticket}.",
-                side,
-                _symbol,
-                post.Key,
-                volume,
-                receipt.Ticket);
-            return receipt.Ticket;
+            stage = "Изпращане на заявките към MT5";
+            _statuses.Set(post.Key, "pending", stage + "…");
+            long? firstTicket = null;
+            var accepted = 0;
+            var rejected = 0;
+            var rejectionDetails = new List<string>();
+            var unknown = false;
+            for (var index = 0; index < orders.Length; index++)
+            {
+                var order = orders[index];
+                var (updated, detail) = await SendOrderAsync(order);
+                _journal.Save(updated);
+                if (updated.Status == "accepted")
+                {
+                    accepted++;
+                    firstTicket ??= updated.Ticket;
+                }
+                else if (updated.Status == "rejected")
+                {
+                    rejected++;
+                    rejectionDetails.Add($"TP{order.TakeProfitIndex}: {detail}");
+                    _logger.LogWarning("TP{Index} for {Source} rejected: {Detail}", order.TakeProfitIndex, post.Key, detail);
+                }
+                else
+                {
+                    unknown = true;
+                    for (var remaining = index + 1; remaining < orders.Length; remaining++)
+                        _journal.Save(orders[remaining] with { Status = "not_sent" });
+                    break;
+                }
+            }
+            var summary = $"Приети {accepted} от {orders.Length} заявки.";
+            if (unknown)
+                _statuses.Set(post.Key, "unknown", summary + " Има непотвърден резултат. Проверете MT5 преди нов опит.");
+            else if (rejected > 0)
+                _statuses.Set(post.Key, accepted > 0 ? "partial" : "rejected",
+                    summary + $" Отхвърлени {rejected}. " + string.Join(" · ", rejectionDetails));
+            else
+                _statuses.Set(post.Key, "accepted", summary);
+            return firstTicket;
         }
         catch (Exception exception)
         {
-            _logger.LogError(exception, "Failed to send the MT5 order for Telegram post {PostKey}.", post.Key);
+            if (!_journal.HasOrder(post.Key))
+                _statuses.Set(post.Key, "skipped", $"{stage} е неуспешно. Проверете връзката с MT5.");
+            else
+                _statuses.Set(post.Key, "unknown", "Обработката е прекъсната. Проверете заявките в MT5.");
+            _logger.LogError(exception, "Failed to process MT5 orders for {Source}.", post.Key);
             return null;
         }
     }
 
-    private static bool TryReadOrderLevels(string text, out string side, out decimal stopLoss, out decimal takeProfit)
+    private async Task<(AutomaticMt5Order Order, string Detail)> SendOrderAsync(AutomaticMt5Order order)
     {
+        var source = order.Source;
+        var prefix = source.ChannelId == 0 ? $"GD:{source.Key[^Math.Min(12, source.Key.Length)..]}" : $"TG:{source.MessageId}";
+        var request = new MarketOrderRequest(order.Symbol, order.Side, order.Volume, order.StopLoss,
+            order.TakeProfit, $"{prefix}:TP{order.TakeProfitIndex}", TelegramMagicNumber);
+        try
+        {
+            using var response = await _httpClientFactory.CreateClient("TelegramAutoTrade").PostAsJsonAsync("order", request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var detail = $"HTTP {(int)response.StatusCode}: " + ReadErrorDetail(await response.Content.ReadAsStringAsync());
+                return (order with { Status = "rejected", Detail = detail }, detail);
+            }
+            var receipt = await response.Content.ReadFromJsonAsync<MarketOrderReceipt>();
+            if (receipt is null || receipt.Ticket <= 0 || !string.Equals(receipt.Status, "ok", StringComparison.OrdinalIgnoreCase))
+                return (order with { Status = "unknown" }, "Invalid MT5 receipt.");
+            return (order with { Status = "accepted", Ticket = receipt.Ticket }, "");
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(exception, "Unconfirmed MT5 order TP{Index} for {Source}.", order.TakeProfitIndex, source.Key);
+            return (order with { Status = "unknown" }, "No confirmed response.");
+        }
+    }
+
+    internal static bool TrySplitVolume(decimal total, int count, decimal? minimum, decimal? step,
+        out decimal[] volumes, out string reason)
+    {
+        volumes = [];
+        reason = string.Empty;
+        if (count == 1) { volumes = [total]; return true; }
+        if (minimum is null or <= 0m || step is null or <= 0m)
+        {
+            reason = "MT5 не върна минимален лот и стъпка за разделяне на обема.";
+            return false;
+        }
+        var steps = decimal.Floor(total / step.Value);
+        var minimumSteps = decimal.Ceiling(minimum.Value / step.Value);
+        if (steps < minimumSteps * count)
+        {
+            reason = $"Общият обем {total} е недостатъчен за {count} позиции с минимален лот {minimum}.";
+            return false;
+        }
+        var baseSteps = decimal.Floor(steps / count);
+        var remainder = steps - baseSteps * count;
+        volumes = Enumerable.Range(0, count)
+            .Select(index => (baseSteps + (index < remainder ? 1 : 0)) * step.Value).ToArray();
+        return true;
+    }
+
+    internal static bool TryReadOrderLevels(string text, out string side, out decimal stopLoss, out decimal takeProfit, out string reason)
+    {
+        var valid = TryReadTargets(text, out side, out stopLoss, out var targets, out reason);
+        takeProfit = valid ? targets[0] : 0;
+        return valid;
+    }
+
+    internal static bool TryReadTargets(string text, out string side, out decimal stopLoss,
+        out List<decimal> targets, out string reason)
+    {
+        text = TelegramSignalText.Normalize(text);
         side = string.Empty;
         stopLoss = 0;
-        takeProfit = 0;
-
-        var directions = DirectionPattern.Matches(text);
-        if (directions.Count != 1 ||
-            !TryReadPrice(StopLossPattern.Match(text), out stopLoss) ||
-            !TryReadPrice(TakeProfitPattern.Match(text), out takeProfit))
+        targets = [];
+        reason = string.Empty;
+        var directions = DirectionPattern.Matches(text).Select(match => match.Groups["side"].Value.ToUpperInvariant())
+            .Distinct(StringComparer.Ordinal).ToArray();
+        if (directions.Length != 1)
+        {
+            reason = directions.Length == 0 ? "Липсва посока BUY или SELL." : "Публикацията съдържа и BUY, и SELL.";
             return false;
-
-        side = directions[0].Groups["side"].Value.ToUpperInvariant();
+        }
+        side = directions[0];
+        if (!TryReadPrice(StopLossPattern.Match(text), out stopLoss))
+        {
+            reason = "Липсва валидна цена за SL.";
+            return false;
+        }
+        var indexed = new SortedDictionary<int, decimal>();
+        if (TakeProfitLabelPattern.Matches(text).Count != TakeProfitPattern.Matches(text).Count)
+        {
+            reason = "Има TP без валидна цена.";
+            return false;
+        }
+        foreach (Match match in TakeProfitPattern.Matches(text))
+        {
+            if (!int.TryParse(match.Groups["index"].Value, out var index) || !TryReadPrice(match, out var price) ||
+                (indexed.TryGetValue(index, out var existing) && existing != price))
+            {
+                reason = "Има невалидни или противоречиви TP нива.";
+                return false;
+            }
+            indexed[index] = price;
+        }
+        if (indexed.Count == 0 || indexed.Keys.Where((index, position) => index != position + 1).Any())
+        {
+            reason = "Необходими са последователни TP нива, започващи от TP1.";
+            return false;
+        }
+        targets = indexed.Values.ToList();
+        var direction = side;
+        if (targets.Zip(targets.Skip(1), (a, b) => direction == "BUY" ? b > a : b < a).Any(valid => !valid))
+        {
+            reason = "TP нивата не следват посоката на сигнала.";
+            return false;
+        }
         return true;
     }
 
     private static bool TryReadPrice(Match match, out decimal price)
     {
         price = 0;
-        if (!match.Success)
-            return false;
-
-        var normalizedPrice = match.Groups["price"].Value.Replace(',', '.');
-        return decimal.TryParse(
-                   normalizedPrice,
-                   NumberStyles.AllowDecimalPoint,
-                   CultureInfo.InvariantCulture,
-                   out price) &&
-               price > 0;
+        return match.Success && decimal.TryParse(match.Groups["price"].Value.Replace(',', '.'),
+            NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out price) && price > 0;
     }
 
-    private static Regex CreatePattern(string pattern) => new(
-        pattern,
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled,
-        TimeSpan.FromMilliseconds(100));
+    private static string ReadErrorDetail(string body)
+    {
+        try
+        {
+            using var json = JsonDocument.Parse(body);
+            return json.RootElement.ValueKind == JsonValueKind.Object && json.RootElement.TryGetProperty("detail", out var detail)
+                && detail.ValueKind == JsonValueKind.String ? detail.GetString() ?? "" : "";
+        }
+        catch (JsonException) { return ""; }
+    }
 
-    private sealed record MarketOrderRequest(
-        string Symbol,
-        string Type,
-        decimal Volume,
-        decimal Sl,
-        decimal Tp,
-        string Comment,
-        int Magic);
+    private static Regex CreatePattern(string pattern) => new(pattern,
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled, TimeSpan.FromMilliseconds(100));
 
+    private sealed record MarketOrderRequest(string Symbol, string Type, decimal Volume, decimal Sl, decimal Tp, string Comment, int Magic);
     private sealed record MarketOrderReceipt(string Status, long Ticket);
 }

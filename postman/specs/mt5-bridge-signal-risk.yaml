@@ -1,0 +1,69 @@
+openapi: 3.0.3
+info:
+  title: MT5 Bridge Signal Risk
+  version: 1.1.0
+servers:
+  - url: http://localhost:8000
+paths:
+  /signal-calculator:
+    post:
+      operationId: calculateSignalRisk
+      summary: Calculate executable volume from account risk
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [risk_percent, signals]
+              properties:
+                risk_percent: {type: number, minimum: 0.01, maximum: 100}
+                pnl_lots: {type: number, minimum: 0.01, maximum: 1000, default: 0.01}
+                signals:
+                  type: array
+                  maxItems: 200
+                  items:
+                    type: object
+                    required: [signal_id, symbol, direction, entry, stop_loss, tp1, tp2, tp3]
+                    properties:
+                      signal_id: {type: string}
+                      symbol: {type: string}
+                      direction: {type: string}
+                      entry: {type: number}
+                      stop_loss: {type: number}
+                      tp1: {type: number}
+                      tp2: {type: number}
+                      tp3: {type: number}
+      responses:
+        '200':
+          description: Risk calculations and broker constraints
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  account_balance: {type: number}
+                  account_equity: {type: number}
+                  account_currency: {type: string}
+                  risk_percent: {type: number}
+                  pnl_lots: {type: number}
+                  calculated_at_utc: {type: string, format: date-time}
+                  hedging_enabled: {type: boolean, nullable: true}
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        signal_id: {type: string}
+                        status: {type: string}
+                        message: {type: string, nullable: true}
+                        volume_lots: {type: number}
+                        volume_min: {type: number, nullable: true}
+                        volume_step: {type: number, nullable: true}
+                        target_risk_amount: {type: number}
+                        stop_loss_pnl: {type: number, nullable: true}
+                        tp1_pnl: {type: number, nullable: true}
+                        tp2_pnl: {type: number, nullable: true}
+                        tp3_pnl: {type: number, nullable: true}
+        '422': {description: Invalid request}
+        '503': {description: Account data unavailable}

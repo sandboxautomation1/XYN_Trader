@@ -4,7 +4,11 @@
 @inject TelegramChannelFeedService TelegramFeed
 @inject IConfiguration Configuration
 @inject AutomaticMt5OrderJournal OrderJournal
+@inject TelegramMt5AutoTrader Trader
+@inject PublicationOrderStatusService OrderStatuses
 @using XYN_Trader.Web
+@using System.Security.Cryptography
+@using System.Text
 
 <PageTitle>Позиции — XYN Trader</PageTitle>
 
@@ -19,7 +23,7 @@
 {
     var source = OrderJournal.Orders.FirstOrDefault(order => order.Source.Key == SourceKey)?.Source;
     <section class="panel" id="source-post" aria-labelledby="source-post-title">
-        <div class="panel-header"><h2 id="source-post-title">Публикация към автоматична заявка</h2></div>
+        <div class="panel-header"><h2 id="source-post-title">Публикация към MT5 заявка</h2></div>
         @if (source is null)
         {
             <p>Публикацията не е намерена в журнала.</p>
@@ -29,8 +33,9 @@
             <article class="telegram-post">
                 <time class="telegram-post-time">@source.PostedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</time>
                 <p style="white-space: pre-wrap">@source.Text</p>
+                @OpenButton(source)
             </article>
-            <p>@source.ChannelTitle · Публикация @source.MessageId</p>
+            <p>@source.ChannelTitle @if (source.MessageId > 0) { <span>· Публикация @source.MessageId</span> }</p>
         }
     </section>
 }
@@ -48,9 +53,11 @@
     }
     @foreach (var article in Articles)
     {
+        var source = ArticleSource(article);
         <article class="telegram-post">
             <a href="@article.Url" target="_blank" rel="noopener noreferrer">Отвори публикацията</a>
             <p style="white-space: pre-wrap">@article.Text</p>
+            @OpenButton(source)
         </article>
     }
 </section>
@@ -104,13 +111,7 @@
                     {
                         <p>@TelegramChannelFeedService.RemoveGoldSniperPrefix(post.Text)</p>
                     }
-                    @if (post.Mt5Ticket is { } ticket)
-                    {
-                        <div class="telegram-post-ticket" role="status" aria-label="Номер на билет от MT5">
-                            <span>MT5 БИЛЕТ</span>
-                            <strong>@ticket</strong>
-                        </div>
-                    }
+                    @OpenButton(post)
                 </article>
             }
         </div>
@@ -153,12 +154,96 @@
 
     private TelegramFeedSnapshot TelegramData { get; set; } = TelegramFeedSnapshot.NotConfigured;
     private string TelegramLoginValue { get; set; } = string.Empty;
+    private readonly HashSet<string> _opening = [];
+
+    private static TelegramChannelPost ArticleSource(SignalArticle article)
+    {
+        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(article.Url + "\n" + article.Text)));
+        return new TelegramChannelPost("golddan:" + hash, 0, "GoldDan", 0, DateTimeOffset.UtcNow, article.Text);
+    }
+
+    private RenderFragment OpenButton(TelegramChannelPost post) => @<div class="publication-order-actions">
+        <button type="button" class="refresh-button" disabled="@(post.Mt5Ticket is not null || OrderJournal.HasOrder(post.Key) || _opening.Contains(post.Key))"
+                @onclick="() => OpenPositionAsync(post)">Отвори позиция</button>
+        @{ var status = GetOrderStatus(post); }
+        <span class="publication-order-status" role="status"><strong>@StatusLabel(status.State)</strong> · @status.Reason</span>
+        @foreach (var order in OrderJournal.FindAllBySource(post.Key))
+        {
+            <span class="publication-order-status">TP@order.TakeProfitIndex: @order.TakeProfit · @order.Volume лота · @OrderLegStatus(order)</span>
+        }
+    </div>;
+
+    private PublicationOrderStatus GetOrderStatus(TelegramChannelPost post)
+    {
+        var status = OrderStatuses.Get(post.Key);
+        var orders = OrderJournal.FindAllBySource(post.Key);
+        var order = orders.FirstOrDefault();
+        if (order is not null)
+        {
+            if (orders.Count > 1)
+            {
+                if (status is not null && status.State is "accepted" or "partial" or "rejected" or "unknown" or "pending")
+                    return status;
+                var accepted = orders.Count(item => item.Status == "accepted");
+                return new("unknown", $"Потвърдени {accepted} от {orders.Count} заявки. Проверете MT5.");
+            }
+            if (status?.State == order.Status) return status;
+            return order.Status switch
+            {
+                "accepted" => new("accepted", $"MT5 билет {order.Ticket}."),
+                "rejected" => new("rejected", "MT5 отхвърли заявката."),
+                _ => new("unknown", "Няма потвърден резултат. Проверете позициите в MT5.")
+            };
+        }
+        if (post.Mt5Ticket is { } ticket) return new("accepted", $"MT5 билет {ticket}.");
+        return status ?? new("unprocessed", post.ChannelId == 0
+            ? "GoldDan публикациите се отварят ръчно."
+            : "Заредена от историята без записана автоматична обработка.");
+    }
+
+    private static string StatusLabel(string state) => state switch
+    {
+        "accepted" => "Приета заявка",
+        "rejected" => "Отхвърлена заявка",
+        "unknown" => "Неизвестен резултат",
+        "pending" => "Изчаква отговор",
+        "partial" => "Частично изпълнена група",
+        "processing" => "Обработва се",
+        "skipped" => "Не е изпратена",
+        _ => "Няма записана заявка"
+    };
+
+    private static string OrderLegStatus(AutomaticMt5Order order) => order.Status switch
+    {
+        "accepted" => $"Приета, билет {order.Ticket}",
+        "rejected" => $"Отхвърлена {order.Detail}",
+        "not_sent" => "Не е изпратена",
+        "pending" => "Изчаква отговор",
+        _ => "Неизвестен резултат"
+    };
+
+    private async Task OpenPositionAsync(TelegramChannelPost post)
+    {
+        if (post.Mt5Ticket is not null || OrderJournal.HasOrder(post.Key) || !_opening.Add(post.Key)) return;
+        try
+        {
+            await Trader.TryOpenPositionAsync(post, manual: true);
+        }
+        finally
+        {
+            _opening.Remove(post.Key);
+        }
+    }
 
     protected override void OnInitialized()
     {
         TelegramFeed.Changed += OnTelegramFeedChanged;
+        OrderJournal.Changed += OnOrderJournalChanged;
+        OrderStatuses.Changed += OnOrderJournalChanged;
         TelegramData = TelegramFeed.Snapshot;
     }
+
+    private void OnOrderJournalChanged() => _ = InvokeAsync(StateHasChanged);
 
     private void OnTelegramFeedChanged() => _ = InvokeAsync(() =>
     {
@@ -173,5 +258,10 @@
         return Task.CompletedTask;
     }
 
-    public void Dispose() => TelegramFeed.Changed -= OnTelegramFeedChanged;
+    public void Dispose()
+    {
+        TelegramFeed.Changed -= OnTelegramFeedChanged;
+        OrderJournal.Changed -= OnOrderJournalChanged;
+        OrderStatuses.Changed -= OnOrderJournalChanged;
+    }
 }

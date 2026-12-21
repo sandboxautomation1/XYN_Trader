@@ -90,6 +90,7 @@ class Account(BaseModel):
     leverage: int
     currency: str
     server: str
+    hedging_enabled: Optional[bool] = None
 
 class Position(BaseModel):
     ticket: int
@@ -146,6 +147,8 @@ class SignalRiskResult(BaseModel):
     status: str
     message: Optional[str] = None
     volume_lots: float = 0
+    volume_min: Optional[float] = None
+    volume_step: Optional[float] = None
     target_risk_amount: float = 0
     stop_loss_pnl: Optional[float] = None
     tp1_pnl: Optional[float] = None
@@ -160,6 +163,7 @@ class SignalRiskResponse(BaseModel):
     pnl_lots: float
     calculated_at_utc: datetime
     results: List[SignalRiskResult]
+    hedging_enabled: Optional[bool] = None
 
 async def monitor_connection():
     """Periodically check MT5 connection and reconnect if needed."""
@@ -471,6 +475,8 @@ def calculate_signal_risk(request: SignalRiskRequest):
             signal_id=signal.signal_id,
             status="calculated",
             volume_lots=float(volume),
+            volume_min=float(volume_min),
+            volume_step=float(volume_step),
             target_risk_amount=float(target_risk),
             **pnl_fields,
         ))
@@ -483,6 +489,7 @@ def calculate_signal_risk(request: SignalRiskRequest):
         pnl_lots=float(request.pnl_lots),
         calculated_at_utc=datetime.now(timezone.utc),
         results=results,
+        hedging_enabled=account.get("hedging_enabled"),
     )
 
 @app.get("/positions", response_model=List[Position])

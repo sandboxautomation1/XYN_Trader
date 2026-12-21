@@ -5716,3 +5716,15 @@ html, body, .app-shell, .main-area {
     border-radius: 8px;
     background: #1a2130;
 }
+.publication-order-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+.publication-order-status {
+    flex-basis: 100%;
+    font-size: .9rem;
+    color: #b7c6d9;
+}
