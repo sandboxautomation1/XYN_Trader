@@ -1,0 +1,34 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261222135216
+Username: DESKTOP-ADBRT2P\KamboJah
+RunAs User: DESKTOP-ADBRT2P\KamboJah
+Configuration Name: 
+Machine: DESKTOP-ADBRT2P (Microsoft Windows NT 10.0.26300.0)
+Host Application: powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start-ai-service.ps1
+Process ID: 14552
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is E:\Projects_MT5\XYN_Trader\start\logs\ai-service-20261222-135216.log
+Checked 8 packages in 1.10s
+INFO:     Started server process [18912]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8001 (Press CTRL+C to quit)
+INFO:     127.0.0.1:63301 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63301 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63301 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51724 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57923 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50091 - "GET /api/v1/user/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50090 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50093 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50093 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49978 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
