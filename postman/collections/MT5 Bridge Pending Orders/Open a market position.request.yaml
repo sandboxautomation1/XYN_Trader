@@ -18,5 +18,17 @@ body:
       "magic": 123456
     }
 settings: {}
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Market order returns a receipt or a documented funds rejection", function () {
+        if (pm.response.code === 409) {
+          pm.expect(pm.response.json().detail).to.match(/^NO_MONEY/);
+        } else {
+          pm.response.to.have.status(200);
+          pm.expect(pm.response.json().ticket).to.be.above(0);
+        }
+      });
 examples: ./.resources/Open a market position.resources/examples
 order: 1000

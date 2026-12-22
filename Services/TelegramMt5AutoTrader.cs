@@ -63,6 +63,22 @@ public sealed class TelegramMt5AutoTrader
                 return null;
             }
 
+            var price = entry.Value;
+            var tp1 = targets[0];
+            var quoteSide = side == "BUY" ? "ASK" : "BID";
+            if (side == "BUY" ? price <= stopLoss : price >= stopLoss)
+            {
+                _statuses.Set(post.Key, "skipped",
+                    $"{side}: текущата {quoteSide} цена {price:0.#####} е от неправилната страна на SL {stopLoss:0.#####}.");
+                return null;
+            }
+            if (side == "BUY" ? price >= tp1 : price <= tp1)
+            {
+                _statuses.Set(post.Key, "skipped",
+                    $"{side}: текущата {quoteSide} цена {price:0.#####} е достигнала или преминала TP1 {tp1:0.#####}.");
+                return null;
+            }
+
             stage = "Изчисляване на обема според риска";
             var request = new SignalRiskCalculatorRequest(riskPercent, 0.01m,
                 [new SignalRiskCalculatorSignal(post.Key, _symbol, side, entry.Value, stopLoss,
@@ -83,19 +99,31 @@ public sealed class TelegramMt5AutoTrader
                 return null;
             }
 
-            if (targets.Count > 1 && calculation.HedgingEnabled != true)
+            var positionCount = targets.Count;
+            if (positionCount > 1 && result.VolumeMin is > 0m && result.VolumeStep is > 0m)
+            {
+                var availableSteps = decimal.Floor(result.VolumeLots / result.VolumeStep.Value);
+                var minimumSteps = decimal.Ceiling(result.VolumeMin.Value / result.VolumeStep.Value);
+                positionCount = (int)Math.Min(positionCount, decimal.Floor(availableSteps / minimumSteps));
+            }
+            if (positionCount < 1)
+            {
+                _statuses.Set(post.Key, "skipped", "Обемът е под минималния лот на брокера.");
+                return null;
+            }
+            if (positionCount > 1 && calculation.HedgingEnabled != true)
             {
                 _statuses.Set(post.Key, "skipped", "За отделни позиции по TP е необходима потвърдена MT5 hedging сметка.");
                 return null;
             }
-            if (!TrySplitVolume(result.VolumeLots, targets.Count, result.VolumeMin, result.VolumeStep,
+            if (!TrySplitVolume(result.VolumeLots, positionCount, result.VolumeMin, result.VolumeStep,
                     out var volumes, out reason))
             {
                 _statuses.Set(post.Key, "skipped", reason);
                 return null;
             }
 
-            var orders = targets.Select((target, index) => new AutomaticMt5Order(
+            var orders = targets.Take(positionCount).Select((target, index) => new AutomaticMt5Order(
                 Guid.NewGuid(), DateTimeOffset.UtcNow, post, _symbol, side, volumes[index], stopLoss,
                 target, "pending", null, manual ? "manual" : "automatic", index + 1, targets.Count)).ToArray();
             if (!_journal.TryReserveGroup(orders)) return null;
@@ -122,6 +150,14 @@ public sealed class TelegramMt5AutoTrader
                     rejected++;
                     rejectionDetails.Add($"TP{order.TakeProfitIndex}: {detail}");
                     _logger.LogWarning("TP{Index} for {Source} rejected: {Detail}", order.TakeProfitIndex, post.Key, detail);
+                    // A smaller subsequent leg may still fit when volume steps are uneven.
+                    if (detail.StartsWith("NO_MONEY:", StringComparison.Ordinal) &&
+                        !orders.Skip(index + 1).Any(next => next.Volume < order.Volume))
+                    {
+                        for (var remaining = index + 1; remaining < orders.Length; remaining++)
+                            _journal.Save(orders[remaining] with { Status = "not_sent", Detail = detail });
+                        break;
+                    }
                 }
                 else
                 {
@@ -131,12 +167,16 @@ public sealed class TelegramMt5AutoTrader
                     break;
                 }
             }
-            var summary = $"Приети {accepted} от {orders.Length} заявки.";
+            var summary = $"Приети {accepted} от {targets.Count} позиции по TP.";
+            if (positionCount < targets.Count)
+                summary += $" Минималният лот позволява {positionCount} позиции при изчисления риск.";
             if (unknown)
                 _statuses.Set(post.Key, "unknown", summary + " Има непотвърден резултат. Проверете MT5 преди нов опит.");
             else if (rejected > 0)
                 _statuses.Set(post.Key, accepted > 0 ? "partial" : "rejected",
                     summary + $" Отхвърлени {rejected}. " + string.Join(" · ", rejectionDetails));
+            else if (accepted < targets.Count)
+                _statuses.Set(post.Key, "partial", summary);
             else
                 _statuses.Set(post.Key, "accepted", summary);
             return firstTicket;
@@ -163,7 +203,9 @@ public sealed class TelegramMt5AutoTrader
             using var response = await _httpClientFactory.CreateClient("TelegramAutoTrade").PostAsJsonAsync("order", request);
             if (!response.IsSuccessStatusCode)
             {
-                var detail = $"HTTP {(int)response.StatusCode}: " + ReadErrorDetail(await response.Content.ReadAsStringAsync());
+                var error = ReadErrorDetail(await response.Content.ReadAsStringAsync());
+                var detail = (int)response.StatusCode == 409 && error.StartsWith("NO_MONEY:", StringComparison.Ordinal)
+                    ? error : $"HTTP {(int)response.StatusCode}: {error}";
                 return (order with { Status = "rejected", Detail = detail }, detail);
             }
             var receipt = await response.Content.ReadFromJsonAsync<MarketOrderReceipt>();
@@ -199,7 +241,7 @@ public sealed class TelegramMt5AutoTrader
         var baseSteps = decimal.Floor(steps / count);
         var remainder = steps - baseSteps * count;
         volumes = Enumerable.Range(0, count)
-            .Select(index => (baseSteps + (index < remainder ? 1 : 0)) * step.Value).ToArray();
+            .Select(index => (baseSteps + (index >= count - remainder ? 1 : 0)) * step.Value).ToArray();
         return true;
     }
 

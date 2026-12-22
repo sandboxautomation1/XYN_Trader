@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: MT5 Bridge Trading Routes
-  version: 1.0.0
+  version: 1.1.0
   description: Sends market orders and places MetaTrader 5 pending orders at a specified entry price.
 servers:
   - url: http://localhost:8000
@@ -41,6 +41,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HttpValidationError'
+        '409':
+          description: The broker rejected the order for insufficient funds. The detail begins with NO_MONEY.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
         '500':
           description: MetaTrader 5 rejected the order or did not return a ticket.
           content:

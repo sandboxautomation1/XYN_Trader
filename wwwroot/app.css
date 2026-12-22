@@ -5763,7 +5763,6 @@ html, body, .app-shell, .main-area {
     padding: 5px 10px;
     background: var(--signal-soft);
     color: var(--signal-accent);
-    font: 700 11px var(--mono, monospace);
 }
 .signal-publication-side { background: var(--signal-accent); color: #151812; }
 .signal-publication-distance {

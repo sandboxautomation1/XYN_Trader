@@ -984,6 +984,8 @@ class MT5Handler:
             if result.retcode == mt5.TRADE_RETCODE_DONE:
                 logger.info(f"Order sent successfully: {result.order} (filling={filling_label})")
                 return result.order, None
+            if int(result.retcode) == int(getattr(mt5, "TRADE_RETCODE_NO_MONEY", 10019)):
+                return None, f"NO_MONEY: MT5 rejected the order ({result.retcode}): {result.comment}"
             last_error = f"filling={filling_label} {result.retcode} で失敗: {result.comment}"
             logger.warning("Order send failed: %s", last_error)
 

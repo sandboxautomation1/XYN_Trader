@@ -5,6 +5,42 @@ namespace XYN_Trader.Tests;
 public sealed class GoldDanPublicationFilterTests
 {
     [Fact]
+    public void ReadsGoldDanRenderedCardText()
+    {
+        var text = """
+            ▼
+            SELL
+            XAUUSD
+            В движение · TP1 ✓
+            +100
+            пипса досега
+            SL
+            ВХОД
+            TP1
+            TP2
+            TP3
+            TP4
+            ВХОД
+            3617 · още 3619
+            СТОП
+            3629
+            TP1 ✓
+            3612
+            TP2
+            3607
+            TP3
+            3602
+            TP4
+            3582
+            Развитие · 2
+            Копирай нивата
+            04:20
+            """;
+        Assert.True(GoldDanPublicationFilter.TryFormat(text, out var formatted));
+        Assert.Equal("XAUUSD SELL\nEntry: 3617 - 3619\nSL: 3629\nTP1: 3612\nTP2: 3607\nTP3: 3602\nTP4: 3582", formatted);
+    }
+
+    [Fact]
     public void RemovesCommentaryAndKeepsSignalLevels()
     {
         var text = """

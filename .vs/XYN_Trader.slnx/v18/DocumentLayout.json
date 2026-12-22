@@ -3,16 +3,32 @@
   "WorkspaceRootPath": "E:\\Projects_MT5\\XYN_Trader\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{6DA86C3A-C4B4-C7DE-346F-A5D7C1E045B4}|XYN_Trader.csproj|e:\\projects_mt5\\xyn_trader\\wwwroot\\app.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
+      "RelativeMoniker": "D:0:0:{6DA86C3A-C4B4-C7DE-346F-A5D7C1E045B4}|XYN_Trader.csproj|solutionrelative:wwwroot\\app.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6DA86C3A-C4B4-C7DE-346F-A5D7C1E045B4}|XYN_Trader.csproj|e:\\projects_mt5\\xyn_trader\\web\\signalpage.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6DA86C3A-C4B4-C7DE-346F-A5D7C1E045B4}|XYN_Trader.csproj|solutionrelative:web\\signalpage.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6DA86C3A-C4B4-C7DE-346F-A5D7C1E045B4}|XYN_Trader.csproj|e:\\projects_mt5\\xyn_trader\\web\\golddanpublicationfilter.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6DA86C3A-C4B4-C7DE-346F-A5D7C1E045B4}|XYN_Trader.csproj|solutionrelative:web\\golddanpublicationfilter.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{6DA86C3A-C4B4-C7DE-346F-A5D7C1E045B4}|XYN_Trader.csproj|e:\\projects_mt5\\xyn_trader\\web\\signalarticlepresentation.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{6DA86C3A-C4B4-C7DE-346F-A5D7C1E045B4}|XYN_Trader.csproj|solutionrelative:web\\signalarticlepresentation.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{6DA86C3A-C4B4-C7DE-346F-A5D7C1E045B4}|XYN_Trader.csproj|e:\\projects_mt5\\xyn_trader\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
-      "RelativeMoniker": "D:0:0:{6DA86C3A-C4B4-C7DE-346F-A5D7C1E045B4}|XYN_Trader.csproj|solutionrelative:appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+      "AbsoluteMoniker": "D:0:0:{6DA86C3A-C4B4-C7DE-346F-A5D7C1E045B4}|XYN_Trader.csproj|e:\\projects_mt5\\xyn_trader\\web\\selenium.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6DA86C3A-C4B4-C7DE-346F-A5D7C1E045B4}|XYN_Trader.csproj|solutionrelative:web\\selenium.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{6DA86C3A-C4B4-C7DE-346F-A5D7C1E045B4}|XYN_Trader.csproj|e:\\projects_mt5\\xyn_trader\\components\\pages\\positions.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
       "RelativeMoniker": "D:0:0:{6DA86C3A-C4B4-C7DE-346F-A5D7C1E045B4}|XYN_Trader.csproj|solutionrelative:components\\pages\\positions.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6DA86C3A-C4B4-C7DE-346F-A5D7C1E045B4}|XYN_Trader.csproj|e:\\projects_mt5\\xyn_trader\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{6DA86C3A-C4B4-C7DE-346F-A5D7C1E045B4}|XYN_Trader.csproj|solutionrelative:appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{6DA86C3A-C4B4-C7DE-346F-A5D7C1E045B4}|XYN_Trader.csproj|e:\\projects_mt5\\xyn_trader\\components\\pages\\error.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
@@ -29,10 +45,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{6DA86C3A-C4B4-C7DE-346F-A5D7C1E045B4}|XYN_Trader.csproj|e:\\projects_mt5\\xyn_trader\\xyn_trader.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
       "RelativeMoniker": "D:0:0:{6DA86C3A-C4B4-C7DE-346F-A5D7C1E045B4}|XYN_Trader.csproj|solutionrelative:xyn_trader.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{6DA86C3A-C4B4-C7DE-346F-A5D7C1E045B4}|XYN_Trader.csproj|e:\\projects_mt5\\xyn_trader\\wwwroot\\app.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
-      "RelativeMoniker": "D:0:0:{6DA86C3A-C4B4-C7DE-346F-A5D7C1E045B4}|XYN_Trader.csproj|solutionrelative:wwwroot\\app.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{6DA86C3A-C4B4-C7DE-346F-A5D7C1E045B4}|XYN_Trader.csproj|e:\\projects_mt5\\xyn_trader\\components\\layout\\mainlayout.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
@@ -66,7 +78,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 1,
+          "SelectedChildIndex": 8,
           "Children": [
             {
               "$type": "Bookmark",
@@ -74,21 +86,127 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "SignalArticlePresentation.cs",
-              "DocumentMoniker": "E:\\Projects_MT5\\XYN_Trader\\Web\\SignalArticlePresentation.cs",
-              "RelativeDocumentMoniker": "Web\\SignalArticlePresentation.cs",
-              "ToolTip": "E:\\Projects_MT5\\XYN_Trader\\Web\\SignalArticlePresentation.cs",
-              "RelativeToolTip": "Web\\SignalArticlePresentation.cs",
-              "ViewState": "AgIAABQAAAAAAAAAAAAwwAAAAAAAAAAAAAAAAA==",
+              "DocumentIndex": 1,
+              "Title": "SignalPage.cs",
+              "DocumentMoniker": "E:\\Projects_MT5\\XYN_Trader\\Web\\SignalPage.cs",
+              "RelativeDocumentMoniker": "Web\\SignalPage.cs",
+              "ToolTip": "E:\\Projects_MT5\\XYN_Trader\\Web\\SignalPage.cs",
+              "RelativeToolTip": "Web\\SignalPage.cs",
+              "ViewState": "AgIAAB0AAAAAAAAAAAAywDsAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-21T21:00:40.861Z",
+              "WhenOpened": "2026-12-22T04:03:58.917Z",
               "EditorCaption": "",
               "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "SignalArticlePresentation.cs",
+              "DocumentMoniker": "E:\\Projects_MT5\\XYN_Trader\\Web\\SignalArticlePresentation.cs",
+              "RelativeDocumentMoniker": "Web\\SignalArticlePresentation.cs",
+              "ToolTip": "E:\\Projects_MT5\\XYN_Trader\\Web\\SignalArticlePresentation.cs",
+              "RelativeToolTip": "Web\\SignalArticlePresentation.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-22T02:50:52.91Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "GoldDanPublicationFilter.cs",
+              "DocumentMoniker": "E:\\Projects_MT5\\XYN_Trader\\Web\\GoldDanPublicationFilter.cs",
+              "RelativeDocumentMoniker": "Web\\GoldDanPublicationFilter.cs",
+              "ToolTip": "E:\\Projects_MT5\\XYN_Trader\\Web\\GoldDanPublicationFilter.cs",
+              "RelativeToolTip": "Web\\GoldDanPublicationFilter.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-22T02:50:51.178Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "Signals.razor",
+              "DocumentMoniker": "E:\\Projects_MT5\\XYN_Trader\\Components\\Pages\\Signals.razor",
+              "RelativeDocumentMoniker": "Components\\Pages\\Signals.razor",
+              "ToolTip": "E:\\Projects_MT5\\XYN_Trader\\Components\\Pages\\Signals.razor",
+              "RelativeToolTip": "Components\\Pages\\Signals.razor",
+              "ViewState": "AgIAAA0AAAAAAAAAAAAAABMAAAAbAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-16T03:00:32.214Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
               "DocumentIndex": 8,
+              "Title": "launchSettings.json",
+              "DocumentMoniker": "E:\\Projects_MT5\\XYN_Trader\\Properties\\launchSettings.json",
+              "RelativeDocumentMoniker": "Properties\\launchSettings.json",
+              "ToolTip": "E:\\Projects_MT5\\XYN_Trader\\Properties\\launchSettings.json",
+              "RelativeToolTip": "Properties\\launchSettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-12-19T15:06:47.35Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "ReconnectModal.razor",
+              "DocumentMoniker": "E:\\Projects_MT5\\XYN_Trader\\Components\\Layout\\ReconnectModal.razor",
+              "RelativeDocumentMoniker": "Components\\Layout\\ReconnectModal.razor",
+              "ToolTip": "E:\\Projects_MT5\\XYN_Trader\\Components\\Layout\\ReconnectModal.razor",
+              "RelativeToolTip": "Components\\Layout\\ReconnectModal.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-16T03:32:18.574Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "Positions.razor",
+              "DocumentMoniker": "E:\\Projects_MT5\\XYN_Trader\\Components\\Pages\\Positions.razor",
+              "RelativeDocumentMoniker": "Components\\Pages\\Positions.razor",
+              "ToolTip": "E:\\Projects_MT5\\XYN_Trader\\Components\\Pages\\Positions.razor",
+              "RelativeToolTip": "Components\\Pages\\Positions.razor",
+              "ViewState": "AgIAAAQAAAAAAAAAAAAwwG4AAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-15T17:27:13.952Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "app.css",
+              "DocumentMoniker": "E:\\Projects_MT5\\XYN_Trader\\wwwroot\\app.css",
+              "RelativeDocumentMoniker": "wwwroot\\app.css",
+              "ToolTip": "E:\\Projects_MT5\\XYN_Trader\\wwwroot\\app.css",
+              "RelativeToolTip": "wwwroot\\app.css",
+              "ViewState": "AgIAAIAWAAAAAAAAAAAAAIQWAAAgAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
+              "WhenOpened": "2026-12-15T17:26:40.263Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "Selenium.cs",
+              "DocumentMoniker": "E:\\Projects_MT5\\XYN_Trader\\Web\\Selenium.cs",
+              "RelativeDocumentMoniker": "Web\\Selenium.cs",
+              "ToolTip": "E:\\Projects_MT5\\XYN_Trader\\Web\\Selenium.cs",
+              "RelativeToolTip": "Web\\Selenium.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABkAAAATAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-22T02:50:57.078Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
               "Title": "MainLayout.razor",
               "DocumentMoniker": "E:\\Projects_MT5\\XYN_Trader\\Components\\Layout\\MainLayout.razor",
               "RelativeDocumentMoniker": "Components\\Layout\\MainLayout.razor",
@@ -102,45 +220,6 @@
             {
               "$type": "Document",
               "DocumentIndex": 10,
-              "Title": "Signals.razor",
-              "DocumentMoniker": "E:\\Projects_MT5\\XYN_Trader\\Components\\Pages\\Signals.razor",
-              "RelativeDocumentMoniker": "Components\\Pages\\Signals.razor",
-              "ToolTip": "E:\\Projects_MT5\\XYN_Trader\\Components\\Pages\\Signals.razor",
-              "RelativeToolTip": "Components\\Pages\\Signals.razor",
-              "ViewState": "AgIAAA0AAAAAAAAAAAAAABMAAAAbAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-12-16T03:00:32.214Z",
-              "OwnerCaption": "%2"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "launchSettings.json",
-              "DocumentMoniker": "E:\\Projects_MT5\\XYN_Trader\\Properties\\launchSettings.json",
-              "RelativeDocumentMoniker": "Properties\\launchSettings.json",
-              "ToolTip": "E:\\Projects_MT5\\XYN_Trader\\Properties\\launchSettings.json",
-              "RelativeToolTip": "Properties\\launchSettings.json",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2026-12-19T15:06:47.35Z",
-              "OwnerCaption": "%2"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 9,
-              "Title": "ReconnectModal.razor",
-              "DocumentMoniker": "E:\\Projects_MT5\\XYN_Trader\\Components\\Layout\\ReconnectModal.razor",
-              "RelativeDocumentMoniker": "Components\\Layout\\ReconnectModal.razor",
-              "ToolTip": "E:\\Projects_MT5\\XYN_Trader\\Components\\Layout\\ReconnectModal.razor",
-              "RelativeToolTip": "Components\\Layout\\ReconnectModal.razor",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-12-16T03:32:18.574Z",
-              "OwnerCaption": "%2"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 6,
               "Title": "XYN_Trader",
               "DocumentMoniker": "E:\\Projects_MT5\\XYN_Trader\\XYN_Trader.csproj",
               "RelativeDocumentMoniker": "XYN_Trader.csproj",
@@ -153,33 +232,20 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 6,
               "Title": "appsettings.json",
               "DocumentMoniker": "E:\\Projects_MT5\\XYN_Trader\\appsettings.json",
               "RelativeDocumentMoniker": "appsettings.json",
               "ToolTip": "E:\\Projects_MT5\\XYN_Trader\\appsettings.json",
               "RelativeToolTip": "appsettings.json",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAACsAAAAsAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAB8AAAATAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
               "WhenOpened": "2026-12-18T14:46:35.788Z",
               "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "Positions.razor",
-              "DocumentMoniker": "E:\\Projects_MT5\\XYN_Trader\\Components\\Pages\\Positions.razor",
-              "RelativeDocumentMoniker": "Components\\Pages\\Positions.razor",
-              "ToolTip": "E:\\Projects_MT5\\XYN_Trader\\Components\\Pages\\Positions.razor",
-              "RelativeToolTip": "Components\\Pages\\Positions.razor",
-              "ViewState": "AgIAAEkAAAAAAAAAAAAwwG4AAAAFAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-12-15T17:27:13.952Z",
-              "OwnerCaption": "%2"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 7,
               "Title": "Error.razor",
               "DocumentMoniker": "E:\\Projects_MT5\\XYN_Trader\\Components\\Pages\\Error.razor",
               "RelativeDocumentMoniker": "Components\\Pages\\Error.razor",
@@ -192,7 +258,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 9,
               "Title": "XYN_Trader",
               "DocumentMoniker": "E:\\Projects_MT5\\XYN_Trader\\XYN_Trader.csproj",
               "RelativeDocumentMoniker": "XYN_Trader.csproj",
@@ -204,7 +270,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 12,
+              "DocumentIndex": 15,
               "Title": "PositionReviewService.cs",
               "DocumentMoniker": "E:\\Projects_MT5\\XYN_Trader\\Services\\PositionReviewService.cs",
               "RelativeDocumentMoniker": "Services\\PositionReviewService.cs",
@@ -217,7 +283,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 11,
+              "DocumentIndex": 14,
               "Title": "TelegramChannelFeedService.cs",
               "DocumentMoniker": "E:\\Projects_MT5\\XYN_Trader\\Services\\TelegramChannelFeedService.cs",
               "RelativeDocumentMoniker": "Services\\TelegramChannelFeedService.cs",
@@ -230,20 +296,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
-              "Title": "app.css",
-              "DocumentMoniker": "E:\\Projects_MT5\\XYN_Trader\\wwwroot\\app.css",
-              "RelativeDocumentMoniker": "wwwroot\\app.css",
-              "ToolTip": "E:\\Projects_MT5\\XYN_Trader\\wwwroot\\app.css",
-              "RelativeToolTip": "wwwroot\\app.css",
-              "ViewState": "AgIAAAcWAAAAAAAAAAAAAA0WAAARAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
-              "WhenOpened": "2026-12-15T17:26:40.263Z",
-              "OwnerCaption": "%2"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 13,
+              "DocumentIndex": 16,
               "Title": "BearishTrendAnalysisService.cs",
               "DocumentMoniker": "E:\\Projects_MT5\\XYN_Trader\\Services\\BearishTrendAnalysisService.cs",
               "RelativeDocumentMoniker": "Services\\BearishTrendAnalysisService.cs",

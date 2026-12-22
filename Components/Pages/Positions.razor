@@ -31,7 +31,7 @@
         }
         else
         {
-            <SignalPublicationCard Text="@source.Text" FallbackSymbol="XAUUSD" PublishedAt="@source.PostedAtUtc">
+            <SignalPublicationCard Text="@source.Text" SourceName="@source.ChannelTitle" FallbackSymbol="XAUUSD" PublishedAt="@source.PostedAtUtc">
                 @OpenButton(source)
             </SignalPublicationCard>
             <p>@source.ChannelTitle @if (source.MessageId > 0) { <span>· Публикация @source.MessageId</span> }</p>
@@ -52,9 +52,11 @@
     }
     @foreach (var article in Articles)
     {
-        var source = ArticleSource(article);
         var recognized = GoldDanPublicationFilter.TryFormat(article.Text, out var formatted);
-        <SignalPublicationCard Text="@formatted" SourceUrl="@article.Url" FallbackSymbol="XAUUSD"
+        var source = ArticleSource(article);
+        if (recognized)
+            source = source with { Text = formatted };
+        <SignalPublicationCard Text="@formatted" SourceUrl="@article.Url" SourceName="GoldDan" FallbackSymbol="XAUUSD"
                                Notice="@(recognized ? null : "Ценовите нива не са разпознати. Показан е оригиналният текст.")">
             @OpenButton(source)
         </SignalPublicationCard>
@@ -105,7 +107,7 @@
             @foreach (var post in TelegramData.Posts)
             {
                 <SignalPublicationCard Text="@TelegramChannelFeedService.RemoveGoldSniperPrefix(post.Text)"
-                                       FallbackSymbol="XAUUSD" PublishedAt="@post.PostedAtUtc">
+                                       SourceName="@post.ChannelTitle" FallbackSymbol="XAUUSD" PublishedAt="@post.PostedAtUtc">
                     @OpenButton(post)
                 </SignalPublicationCard>
             }
@@ -192,6 +194,10 @@
             };
         }
         if (post.Mt5Ticket is { } ticket) return new("accepted", $"MT5 билет {ticket}.");
+        if (post.ChannelId == 0 && status is { State: "skipped" } &&
+            status.Reason == "Липсва валидна цена за SL." &&
+            TelegramMt5AutoTrader.TryReadTargets(post.Text, out _, out _, out _, out _))
+            return new("unprocessed", "Предишният опит е бил с неразпознат формат. Нивата вече са разпознати.");
         return status ?? new("unprocessed", post.ChannelId == 0
             ? "GoldDan публикациите се отварят ръчно."
             : "Заредена от историята без записана автоматична обработка.");

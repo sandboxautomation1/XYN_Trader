@@ -605,6 +605,8 @@ def send_order(order: OrderRequest):
     )
     if ticket is None:
         detail = error or "Failed to send order"
+        if detail.startswith("NO_MONEY:"):
+            raise HTTPException(status_code=409, detail=detail)
         raise HTTPException(status_code=500, detail=detail)
     return {"status": "ok", "ticket": ticket}
 
