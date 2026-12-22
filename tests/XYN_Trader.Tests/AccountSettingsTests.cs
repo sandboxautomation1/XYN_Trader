@@ -105,6 +105,36 @@ public sealed class AccountSettingsTests
     }
 
     [Theory]
+    [InlineData(true)]
+    public async Task SendsOnlyDirectionallyValidTargetsWithOriginalIndices(bool hedging)
+    {
+        var directory = Directory.CreateTempSubdirectory("xyn-filter-test-");
+        try
+        {
+            var environment = new TestEnvironment { ContentRootPath = directory.FullName };
+            var settings = new AccountSettingsService(environment, NullLogger<AccountSettingsService>.Instance);
+            settings.Save(0.75m);
+            var handler = new BridgeHandler("calculated", hedging, quote: 3600);
+            using var client = new HttpClient(handler) { BaseAddress = new Uri("http://localhost/") };
+            var configuration = new ConfigurationBuilder().Build();
+            var journal = new AutomaticMt5OrderJournal(environment, NullLogger<AutomaticMt5OrderJournal>.Instance);
+            var statuses = new PublicationOrderStatusService(environment, NullLogger<PublicationOrderStatusService>.Instance);
+            var trader = new TelegramMt5AutoTrader(new TestClientFactory(client), configuration, settings,
+                new Mt5MarketDataProvider(client, configuration), NullLogger<TelegramMt5AutoTrader>.Instance, journal, statuses);
+            var post = new TelegramChannelPost("1:2", 1, "Test", 2, DateTimeOffset.UtcNow,
+                "SELL SL: 3615 TP1: 3597 TP2: 3594 TP3: 3590 TP4: 3587 TP5: 3684 TP6: 3670 TP7: 3550");
+
+            Assert.Equal(42L, await trader.TryOpenPositionAsync(post));
+            Assert.Equal(new decimal[] { 3597, 3594, 3590, 3587, 3550 },
+                handler.Orders.Select(order => order.GetProperty("tp").GetDecimal()));
+            Assert.Equal(new[] { 1, 2, 3, 4, 7 },
+                journal.FindAllBySource(post.Key).Select(order => order.TakeProfitIndex));
+            Assert.Contains("TP5, TP6", statuses.Get(post.Key)!.Reason);
+        }
+        finally { directory.Delete(recursive: true); }
+    }
+
+    [Theory]
     [InlineData(true, 0.12, 5)]
     [InlineData(true, 0.04, 4)]
     [InlineData(false, 0.12, 0)]

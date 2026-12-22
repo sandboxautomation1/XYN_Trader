@@ -64,7 +64,7 @@ public sealed class TelegramMt5AutoTrader
             }
 
             var price = entry.Value;
-            var tp1 = targets[0];
+            var firstTarget = targets[0];
             var quoteSide = side == "BUY" ? "ASK" : "BID";
             if (side == "BUY" ? price <= stopLoss : price >= stopLoss)
             {
@@ -72,17 +72,17 @@ public sealed class TelegramMt5AutoTrader
                     $"{side}: текущата {quoteSide} цена {price:0.#####} е от неправилната страна на SL {stopLoss:0.#####}.");
                 return null;
             }
-            if (side == "BUY" ? price >= tp1 : price <= tp1)
+            if (side == "BUY" ? price >= firstTarget.Price : price <= firstTarget.Price)
             {
                 _statuses.Set(post.Key, "skipped",
-                    $"{side}: текущата {quoteSide} цена {price:0.#####} е достигнала или преминала TP1 {tp1:0.#####}.");
+                    $"{side}: текущата {quoteSide} цена {price:0.#####} е достигнала или преминала TP{firstTarget.Index} {firstTarget.Price:0.#####}.");
                 return null;
             }
 
             stage = "Изчисляване на обема според риска";
             var request = new SignalRiskCalculatorRequest(riskPercent, 0.01m,
                 [new SignalRiskCalculatorSignal(post.Key, _symbol, side, entry.Value, stopLoss,
-                    targets[0], targets[Math.Min(1, targets.Count - 1)], targets[Math.Min(2, targets.Count - 1)])]);
+                    targets[0].Price, targets[Math.Min(1, targets.Count - 1)].Price, targets[Math.Min(2, targets.Count - 1)].Price)]);
             using var calculationResponse = await _httpClientFactory.CreateClient("TelegramAutoTrade")
                 .PostAsJsonAsync("signal-calculator", request);
             if (!calculationResponse.IsSuccessStatusCode)
@@ -123,9 +123,11 @@ public sealed class TelegramMt5AutoTrader
                 return null;
             }
 
+            var originalTargetCount = TakeProfitPattern.Matches(TelegramSignalText.Normalize(post.Text))
+                .Select(match => int.Parse(match.Groups["index"].Value)).Max();
             var orders = targets.Take(positionCount).Select((target, index) => new AutomaticMt5Order(
                 Guid.NewGuid(), DateTimeOffset.UtcNow, post, _symbol, side, volumes[index], stopLoss,
-                target, "pending", null, manual ? "manual" : "automatic", index + 1, targets.Count)).ToArray();
+                target.Price, "pending", null, manual ? "manual" : "automatic", target.Index, originalTargetCount)).ToArray();
             if (!_journal.TryReserveGroup(orders)) return null;
 
             stage = "Изпращане на заявките към MT5";
@@ -168,6 +170,10 @@ public sealed class TelegramMt5AutoTrader
                 }
             }
             var summary = $"Приети {accepted} от {targets.Count} позиции по TP.";
+            var skippedTargets = Enumerable.Range(1, originalTargetCount)
+                .Where(index => targets.All(target => target.Index != index)).ToArray();
+            if (skippedTargets.Length > 0)
+                summary += $" Пропуснати заради посоката: {string.Join(", ", skippedTargets.Select(index => $"TP{index}"))}.";
             if (positionCount < targets.Count)
                 summary += $" Минималният лот позволява {positionCount} позиции при изчисления риск.";
             if (unknown)
@@ -175,7 +181,7 @@ public sealed class TelegramMt5AutoTrader
             else if (rejected > 0)
                 _statuses.Set(post.Key, accepted > 0 ? "partial" : "rejected",
                     summary + $" Отхвърлени {rejected}. " + string.Join(" · ", rejectionDetails));
-            else if (accepted < targets.Count)
+            else if (accepted < targets.Count || skippedTargets.Length > 0)
                 _statuses.Set(post.Key, "partial", summary);
             else
                 _statuses.Set(post.Key, "accepted", summary);
@@ -248,12 +254,14 @@ public sealed class TelegramMt5AutoTrader
     internal static bool TryReadOrderLevels(string text, out string side, out decimal stopLoss, out decimal takeProfit, out string reason)
     {
         var valid = TryReadTargets(text, out side, out stopLoss, out var targets, out reason);
-        takeProfit = valid ? targets[0] : 0;
+        takeProfit = valid ? targets[0].Price : 0;
         return valid;
     }
 
+    internal readonly record struct TakeProfitTarget(int Index, decimal Price);
+
     internal static bool TryReadTargets(string text, out string side, out decimal stopLoss,
-        out List<decimal> targets, out string reason)
+        out List<TakeProfitTarget> targets, out string reason)
     {
         text = TelegramSignalText.Normalize(text);
         side = string.Empty;
@@ -294,12 +302,11 @@ public sealed class TelegramMt5AutoTrader
             reason = "Необходими са последователни TP нива, започващи от TP1.";
             return false;
         }
-        targets = indexed.Values.ToList();
-        var direction = side;
-        if (targets.Zip(targets.Skip(1), (a, b) => direction == "BUY" ? b > a : b < a).Any(valid => !valid))
+        foreach (var (index, price) in indexed)
         {
-            reason = "TP нивата не следват посоката на сигнала.";
-            return false;
+            if (targets.Count > 0 && (side == "BUY" ? price <= targets[^1].Price : price >= targets[^1].Price))
+                continue;
+            targets.Add(new TakeProfitTarget(index, price));
         }
         return true;
     }
