@@ -1,0 +1,69 @@
+@using XYN_Trader.Web
+@inject IJSRuntime JS
+
+@{
+    var data = SignalArticlePresentation.Parse(Text);
+}
+
+<article class="signal-publication-card @(data.Side == "SELL" ? "signal-sell" : "signal-buy")">
+    <header class="signal-publication-header">
+        <div class="signal-publication-identity">
+            @if (data.Side is { } side)
+            {
+                <span class="signal-publication-side">@(side == "BUY" ? "▲" : "▼") @side</span>
+            }
+            <strong>@(data.Symbol ?? FallbackSymbol ?? "Публикация")</strong>
+        </div>
+        <span class="signal-publication-badge">Публикация</span>
+    </header>
+
+    <footer class="signal-publication-footer">
+        <div class="signal-publication-tools">
+            @if (Notice is not null)
+            {
+                <p role="status">@Notice</p>
+            }
+            <details open>
+                <summary>Публикация</summary>
+                <p>@Text</p>
+                @if (SourceUrl is not null)
+                {
+                    <a href="@SourceUrl" target="_blank" rel="noopener noreferrer">Отвори източника ↗</a>
+                }
+            </details>
+            @if (data.Entry is not null || data.StopLoss is not null || data.Targets.Count > 0)
+            {
+                <button type="button" class="signal-publication-copy" @onclick="() => CopyAsync(data.CopyLevels())">Копирай нивата</button>
+                <span role="status">@CopyMessage</span>
+            }
+        </div>
+        @ChildContent
+        @if (PublishedAt is { } time)
+        {
+            <time class="signal-publication-time" datetime="@time.ToString("O")">@time.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</time>
+        }
+    </footer>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+    [Parameter] public string? SourceUrl { get; set; }
+    [Parameter] public string? Notice { get; set; }
+    [Parameter] public string? FallbackSymbol { get; set; }
+    [Parameter] public DateTimeOffset? PublishedAt { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    private string? CopyMessage { get; set; }
+
+    private async Task CopyAsync(string levels)
+    {
+        try
+        {
+            CopyMessage = await JS.InvokeAsync<bool>("positionPublications.copyLevels", levels)
+                ? "Копирано" : "Копирането е недостъпно.";
+        }
+        catch (JSException)
+        {
+            CopyMessage = "Копирането е недостъпно.";
+        }
+    }
+}

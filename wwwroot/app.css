@@ -5728,3 +5728,144 @@ html, body, .app-shell, .main-area {
     font-size: .9rem;
     color: #b7c6d9;
 }
+
+.signal-publication-card {
+    --signal-accent: #50e7a5;
+    --signal-soft: #1b392c;
+    color: #e9e7de;
+    background: linear-gradient(120deg, #201e18, #181712);
+    border: 1px solid #39362b;
+    border-left: 2px solid var(--signal-accent);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 12px 0;
+    min-width: 0;
+}
+.signal-publication-card.signal-sell {
+    --signal-accent: #ff777c;
+    --signal-soft: #412629;
+}
+.signal-publication-header, .signal-publication-identity,
+.signal-publication-tools, .signal-publication-footer {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+.signal-publication-header, .signal-publication-footer { justify-content: space-between; }
+.signal-publication-identity strong {
+    color: #ded8c4;
+    font: 700 14px var(--mono, monospace);
+    letter-spacing: .04em;
+}
+.signal-publication-side, .signal-publication-badge {
+    border-radius: 999px;
+    padding: 5px 10px;
+    background: var(--signal-soft);
+    color: var(--signal-accent);
+    font: 700 11px var(--mono, monospace);
+}
+.signal-publication-side { background: var(--signal-accent); color: #151812; }
+.signal-publication-distance {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    margin: 10px 0 16px;
+    color: #b6b1a3;
+    font-size: 12px;
+}
+.signal-publication-distance strong {
+    color: var(--signal-accent);
+    font-size: clamp(30px, 4vw, 42px);
+    line-height: 1;
+    letter-spacing: -.055em;
+}
+.signal-publication-timeline { padding: 13px 10px 30px; overflow-x: auto; }
+.signal-publication-track {
+    position: relative;
+    height: 5px;
+    min-width: 240px;
+    border-radius: 5px;
+    background: #38362e;
+}
+.signal-publication-marker {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    color: #a9a495;
+    text-align: center;
+}
+.signal-publication-marker i {
+    display: block;
+    width: 12px;
+    height: 12px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    background: #1c1a14;
+}
+.signal-publication-marker span {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    font: 700 9px var(--mono, monospace);
+    white-space: nowrap;
+}
+.signal-publication-marker.stop { color: #ff777c; }
+.signal-publication-marker.entry { color: #f7f3e7; }
+.signal-publication-marker.entry i { background: currentColor; }
+.signal-publication-marker.target { color: #50e7a5; }
+.signal-publication-levels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.signal-publication-level {
+    display: grid;
+    gap: 4px;
+    min-width: 80px;
+    padding: 9px 11px;
+    background: #26241e;
+    border: 1px solid #37342b;
+    border-radius: 10px;
+}
+.signal-publication-level.entry { min-width: 118px; }
+.signal-publication-level span {
+    color: #a39d8b;
+    font: 700 10px var(--mono, monospace);
+    letter-spacing: .06em;
+}
+.signal-publication-level strong { font: 700 15px var(--mono, monospace); color: #ece9dd; }
+.signal-publication-level small { color: #a39d8b; font-size: 11px; }
+.signal-publication-level.stop strong { color: #ff777c; }
+.signal-publication-level.target span { color: #50e7a5; }
+.signal-publication-footer {
+    border-top: 1px solid #39362b;
+    margin-top: 14px;
+    padding-top: 12px;
+    align-items: flex-start;
+}
+.signal-publication-tools summary, .signal-publication-copy {
+    cursor: pointer;
+    color: #e4dfcf;
+    background: transparent;
+    border: 1px solid #494438;
+    border-radius: 20px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.signal-publication-tools details[open] { flex-basis: 100%; }
+.signal-publication-tools { flex: 1 1 100%; }
+.signal-publication-tools details[open] p { margin: 10px 0; color: #e4dfcf; }
+.signal-publication-time { color: #a39d8b; font: 11px var(--mono, monospace); }
+.signal-publication-tools details p, .signal-publication-fallback {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.signal-publication-tools a { color: #79dcb2; }
+.signal-publication-footer .publication-order-actions { flex: 1 1 100%; }
+@media (max-width: 480px) {
+    .signal-publication-card { padding: 12px; }
+    .signal-publication-level { min-width: 68px; padding: 8px; }
+}

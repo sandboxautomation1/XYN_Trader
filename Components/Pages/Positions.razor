@@ -6,6 +6,7 @@
 @inject AutomaticMt5OrderJournal OrderJournal
 @inject TelegramMt5AutoTrader Trader
 @inject PublicationOrderStatusService OrderStatuses
+@inject IJSRuntime JS
 @using XYN_Trader.Web
 @using System.Security.Cryptography
 @using System.Text
@@ -30,11 +31,9 @@
         }
         else
         {
-            <article class="telegram-post">
-                <time class="telegram-post-time">@source.PostedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</time>
-                <p style="white-space: pre-wrap">@source.Text</p>
+            <SignalPublicationCard Text="@source.Text" FallbackSymbol="XAUUSD" PublishedAt="@source.PostedAtUtc">
                 @OpenButton(source)
-            </article>
+            </SignalPublicationCard>
             <p>@source.ChannelTitle @if (source.MessageId > 0) { <span>· Публикация @source.MessageId</span> }</p>
         }
     </section>
@@ -54,11 +53,11 @@
     @foreach (var article in Articles)
     {
         var source = ArticleSource(article);
-        <article class="telegram-post">
-            <a href="@article.Url" target="_blank" rel="noopener noreferrer">Отвори публикацията</a>
-            <p style="white-space: pre-wrap">@article.Text</p>
+        var recognized = GoldDanPublicationFilter.TryFormat(article.Text, out var formatted);
+        <SignalPublicationCard Text="@formatted" SourceUrl="@article.Url" FallbackSymbol="XAUUSD"
+                               Notice="@(recognized ? null : "Ценовите нива не са разпознати. Показан е оригиналният текст.")">
             @OpenButton(source)
-        </article>
+        </SignalPublicationCard>
     }
 </section>
 
@@ -105,14 +104,10 @@
         <div class="telegram-post-list">
             @foreach (var post in TelegramData.Posts)
             {
-                <article class="telegram-post">
-                    <time class="telegram-post-time" datetime="@post.PostedAtUtc.ToString("O")">@post.PostedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</time>
-                    @if (!string.IsNullOrWhiteSpace(post.Text))
-                    {
-                        <p>@TelegramChannelFeedService.RemoveGoldSniperPrefix(post.Text)</p>
-                    }
+                <SignalPublicationCard Text="@TelegramChannelFeedService.RemoveGoldSniperPrefix(post.Text)"
+                                       FallbackSymbol="XAUUSD" PublishedAt="@post.PostedAtUtc">
                     @OpenButton(post)
-                </article>
+                </SignalPublicationCard>
             }
         </div>
     }
@@ -155,6 +150,7 @@
     private TelegramFeedSnapshot TelegramData { get; set; } = TelegramFeedSnapshot.NotConfigured;
     private string TelegramLoginValue { get; set; } = string.Empty;
     private readonly HashSet<string> _opening = [];
+    private bool _canMarkRead;
 
     private static TelegramChannelPost ArticleSource(SignalArticle article)
     {
@@ -243,11 +239,22 @@
         TelegramData = TelegramFeed.Snapshot;
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _canMarkRead = true;
+            await JS.InvokeVoidAsync("positionPublications.markRead");
+        }
+    }
+
     private void OnOrderJournalChanged() => _ = InvokeAsync(StateHasChanged);
 
-    private void OnTelegramFeedChanged() => _ = InvokeAsync(() =>
+    private void OnTelegramFeedChanged() => _ = InvokeAsync(async () =>
     {
         TelegramData = TelegramFeed.Snapshot;
+        if (_canMarkRead)
+            await JS.InvokeVoidAsync("positionPublications.markRead");
         StateHasChanged();
     });
 
@@ -260,6 +267,7 @@
 
     public void Dispose()
     {
+        _canMarkRead = false;
         TelegramFeed.Changed -= OnTelegramFeedChanged;
         OrderJournal.Changed -= OnOrderJournalChanged;
         OrderStatuses.Changed -= OnOrderJournalChanged;

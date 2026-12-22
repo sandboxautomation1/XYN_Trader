@@ -16,6 +16,7 @@
 @inject TimeframePreferenceService TimeframePreference
 @inject IConfiguration Configuration
 @inject IJSRuntime JS
+@inject TelegramChannelFeedService TelegramFeed
 
 <PageTitle>Табло — XYN Trader</PageTitle>
 
@@ -235,11 +236,11 @@
 </section>
 
 <section class="metric-grid signal-summary-grid" aria-label="Обобщение на сигналите и потвърдените сценарии">
-    <article class="metric-card">
-        <div class="metric-label">АКТИВНИ СИГНАЛИ</div>
-        <div class="metric-value positive">@ActiveSignalCountText</div>
-        <div class="metric-foot"><span>Статус „Активен“</span><span>@SignalDataLabel</span></div>
-    </article>
+    <a class="metric-card publication-count-card" href="/positions">
+        <div class="metric-label">НОВИ ПОЗИЦИИ</div>
+        <div class="metric-value @(NewPublicationCount > 0 ? "positive" : "")" aria-live="polite">@NewPublicationCountText</div>
+        <div class="metric-foot"><span>Нови публикации</span><span>Към позиции →</span></div>
+    </a>
     <article class="metric-card">
         <div class="metric-label">СИГНАЛИ, ЧАКАЩИ ВХОД</div>
         <div class="metric-value">@WaitingEntryCountText</div>
@@ -685,6 +686,11 @@
     private readonly Dictionary<long, PositionLimitForm> PositionLimitForms = [];
     private readonly Dictionary<long, PositionProtectionForm> PositionProtectionForms = [];
     private readonly SemaphoreSlim ScenarioAssessmentRefreshGate = new(1, 1);
+    private long? _positionsLastRead;
+    private int NewPublicationCount => _positionsLastRead is { } lastRead
+        ? TelegramFeed.Snapshot.Posts.Count(post => post.PostedAtUtc.ToUnixTimeMilliseconds() > lastRead)
+        : 0;
+    private string NewPublicationCountText => _positionsLastRead.HasValue ? NewPublicationCount.ToString("00") : "—";
 
     private int? ActiveSignalCount => CandidateGeneration is { Available: true } generation
         ? generation.Candidates.Count(signal => signal.Status == "TRIGGERED")
@@ -805,6 +811,7 @@
     protected override async Task OnInitializedAsync()
     {
         TimeframePreference.Changed += OnTimeframePreferenceChanged;
+        TelegramFeed.Changed += OnTelegramPublicationsChanged;
         await Task.WhenAll(RefreshMarketAsync(), RefreshNewsAsync(), RefreshCalendarAsync(), RefreshPositionsAsync());
         _ = PollLatestTickAsync(_lifetime.Token);
         _ = PollNewsAsync(_lifetime.Token);
@@ -812,6 +819,22 @@
         _ = PollPositionsAsync(_lifetime.Token);
         _ = PollScenarioAssessmentsAsync(_lifetime.Token);
     }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _positionsLastRead = await JS.InvokeAsync<long>("positionPublications.getLastRead");
+            StateHasChanged();
+        }
+    }
+
+    private void OnTelegramPublicationsChanged() => _ = InvokeAsync(async () =>
+    {
+        if (_positionsLastRead.HasValue)
+            _positionsLastRead = await JS.InvokeAsync<long>("positionPublications.getLastRead");
+        StateHasChanged();
+    });
 
     private async Task RefreshNewsAsync(CancellationToken cancellationToken = default)
     {
@@ -999,6 +1022,7 @@
     public ValueTask DisposeAsync()
     {
         TimeframePreference.Changed -= OnTimeframePreferenceChanged;
+        TelegramFeed.Changed -= OnTelegramPublicationsChanged;
         _lifetime.Cancel();
         _lifetime.Dispose();
         return ValueTask.CompletedTask;
