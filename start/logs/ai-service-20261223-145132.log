@@ -1,0 +1,165 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261223145132
+Username: DESKTOP-ADBRT2P\KamboJah
+RunAs User: DESKTOP-ADBRT2P\KamboJah
+Configuration Name: 
+Machine: DESKTOP-ADBRT2P (Microsoft Windows NT 10.0.26300.0)
+Host Application: powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start-ai-service.ps1
+Process ID: 18984
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is E:\Projects_MT5\XYN_Trader\start\logs\ai-service-20261223-145132.log
+Checked 8 packages in 959ms
+INFO:     Started server process [16404]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8001 (Press CTRL+C to quit)
+INFO:     127.0.0.1:57020 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50731 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62506 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62506 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62506 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54595 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54595 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54595 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57667 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57667 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57667 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63096 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63096 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63096 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49672 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49672 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49672 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58950 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58950 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58950 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60278 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60278 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60278 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61838 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61838 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61838 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51674 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51674 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51674 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65043 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65043 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65043 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56845 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56845 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56845 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53254 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53254 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53254 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63088 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63088 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63088 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56714 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56714 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56714 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53212 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53212 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53212 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49262 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49262 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49262 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59285 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59285 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59285 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63706 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63706 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63706 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57402 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57402 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57402 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52663 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52663 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52663 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53198 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53198 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53198 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59665 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59665 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59665 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59225 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59225 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59225 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62814 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62814 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62814 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53487 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53487 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53487 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61766 - "GET /api/v1/user/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61765 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61767 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61767 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61767 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55115 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56924 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63767 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57562 - "GET /api/v1/user/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57563 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57562 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59901 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59901 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59522 - "GET /api/v1/user/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59523 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59522 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59522 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59522 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59522 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49673 - "GET /api/v1/user/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49672 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59522 - "POST /api/v1/candidates/generate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52142 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52142 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52142 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53935 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53935 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53935 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53756 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53756 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53756 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62861 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62861 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62861 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64158 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64158 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64158 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50911 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50911 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50911 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64904 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64904 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64904 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57952 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57952 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57952 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54272 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54272 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54272 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51790 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51790 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51790 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58514 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58514 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58514 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51684 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51684 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51684 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55410 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55410 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55410 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54585 - "GET /api/v1/learning/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54585 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54585 - "POST /api/v1/learning/ingest HTTP/1.1" 200 OK

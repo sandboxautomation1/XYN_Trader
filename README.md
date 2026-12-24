@@ -53,6 +53,8 @@ The `/positions` page reads matching text posts from Telegram channels using the
 
 Telegram Desktop's existing signed-in session is not imported. The app creates its own local user authorization for the same Telegram account and stores it at `Telegram:SessionPath` (default `data/telegram/WTelegram.session`), so subsequent starts reuse that session. The `/positions` page initially loads up to `Telegram:MaxPostsPerChannel` recent posts per configured channel and then follows new posts in real time. It displays only XAUUSD BUY/SELL signal posts that contain an Entry range, SL, numeric TP1, and TP OPEN; numeric TP2–TP6 targets are optional. Updates to posts that no longer match are removed. The feed only reads content and does not send messages or mark channel history as read. Telegram posts stay in the app's in-memory feed and are not included in the AI learning pipeline.
 
+Each automatic MT5 order attempt is also appended to `data/automatic-mt5-actions.jsonl` as one JSON record per line. The file records UTC timestamps, processing and validation steps, order parameters, bridge responses, and final statuses; it does not store the Telegram post text. Manual opens from `/positions` are marked with `origin: "manual"` in the same file.
+
 The following offline workflow downloads historical candles from the MT5 terminal through `rates_range`; keep the bridge and terminal connected for the whole date range. No Twelve Data key or API credits are used:
 
 ```powershell

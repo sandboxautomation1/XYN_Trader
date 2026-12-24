@@ -22,6 +22,7 @@ public sealed class TelegramChannelFeedService : BackgroundService
     private readonly TelegramMt5AutoTrader _autoTrader;
     private readonly PublicationOrderStatusService _orderStatuses;
     private readonly AutomaticMt5OrderJournal _orderJournal;
+    private readonly AutomaticMt5ActionLog _actionLog;
     private readonly object _snapshotLock = new();
     private readonly ConcurrentDictionary<string, TelegramChannelPost> _posts = new(StringComparer.Ordinal);
     private readonly Dictionary<long, ChatBase> _channels = [];
@@ -41,7 +42,8 @@ public sealed class TelegramChannelFeedService : BackgroundService
         ILogger<TelegramChannelFeedService> logger,
         TelegramMt5AutoTrader autoTrader,
         PublicationOrderStatusService orderStatuses,
-        AutomaticMt5OrderJournal orderJournal)
+        AutomaticMt5OrderJournal orderJournal,
+        AutomaticMt5ActionLog actionLog)
     {
         _configuration = configuration;
         _environment = environment;
@@ -49,6 +51,7 @@ public sealed class TelegramChannelFeedService : BackgroundService
         _autoTrader = autoTrader;
         _orderStatuses = orderStatuses;
         _orderJournal = orderJournal;
+        _actionLog = actionLog;
         _apiId = int.TryParse(configuration["Telegram:ApiId"], NumberStyles.Integer, CultureInfo.InvariantCulture, out var apiId)
             ? apiId
             : 0;
@@ -321,9 +324,19 @@ public sealed class TelegramChannelFeedService : BackgroundService
         var newPost = SaveMessage(channelId, chat.Title ?? $"Канал {channelId}", message);
         var postKey = $"{channelId}:{message.ID}";
         if (newPost is not null && isNewTelegramMessage && !IsTradeSignalPost(newPost.Text))
-            _orderStatuses.Set(postKey, "skipped", "Форматът на Entry не отговаря на условията за автоматична заявка.");
-        else if (!isNewTelegramMessage && _posts.ContainsKey(postKey) && !_orderJournal.HasOrder(postKey))
-            _orderStatuses.Set(postKey, "skipped", "Публикацията е редактирана. Редакциите не се изпращат автоматично.");
+        {
+            var reason = "Форматът на Entry не отговаря на условията за автоматична заявка.";
+            _orderStatuses.Set(postKey, "skipped", reason);
+            _actionLog.Write("publication_skipped", newPost, manual: false,
+                details: new { stage = "signal_filter", reason });
+        }
+        else if (!isNewTelegramMessage && _posts.TryGetValue(postKey, out var editedPost) && !_orderJournal.HasOrder(postKey))
+        {
+            var reason = "Публикацията е редактирана. Редакциите не се изпращат автоматично.";
+            _orderStatuses.Set(postKey, "skipped", reason);
+            _actionLog.Write("publication_edit_ignored", editedPost, manual: false,
+                details: new { stage = "telegram_update_filter", reason });
+        }
         if (isNewTelegramMessage && newPost is not null && IsTradeSignalPost(newPost.Text))
         {
             var ticket = await _autoTrader.TryOpenPositionAsync(newPost);
