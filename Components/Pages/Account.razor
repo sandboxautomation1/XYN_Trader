@@ -1,8 +1,5 @@
 @page "/account"
 @rendermode InteractiveServer
-@inject AccountSettingsService Settings
-@inject Mt5MarketDataProvider MarketProvider
-@inject AutomaticMt5OrderJournal OrderJournal
 @inject AutomaticMt5RiskStateService RiskState
 @inject AutomaticMt5RiskPolicySettingsService PolicySettings
 @implements IDisposable
@@ -14,25 +11,7 @@
 </div>
 
 <section class="panel" aria-labelledby="account-settings-title">
-    <div class="panel-header"><h2 id="account-settings-title">Автоматични заявки</h2></div>
-    @if (AccountResult?.Account is { } account)
-    {
-        <p>MT5 баланс: <strong>@account.Balance.ToString("N2") @account.Currency</strong> · Equity: <strong>@account.Equity.ToString("N2") @account.Currency</strong> · Свободен маржин: <strong>@account.FreeMargin.ToString("N2") @account.Currency</strong></p>
-        <p>Текущ drawdown от записания equity връх: <strong>@DrawdownPercent.ToString("0.##")%</strong></p>
-    }
-    else if (AccountResult is not null)
-    {
-        <p>MT5 балансът не е достъпен в момента.</p>
-    }
-    <p>Реалният обем се изчислява от MT5 загубата при SL за един lot. Базовият процент е ограничен от максималния процент на сигнал.</p>
-    <form @onsubmit="Save" @onsubmit:preventDefault>
-        <label for="risk-percent">Риск от @Policy.RiskBasis (%)</label>
-        <div class="telegram-login-controls">
-            <input id="risk-percent" type="number" min="0.01" max="@Policy.MaxRiskPercentPerSignal" step="0.01" required @bind="Percent" />
-            <button type="submit" class="refresh-button">Запази риска на сигнал</button>
-        </div>
-    </form>
-    <h3>Лимити и изпълнение</h3>
+    <div class="panel-header"><h2 id="account-settings-title">Лимити за изпълнение</h2></div>
     <form class="auto-trade-policy-form" @onsubmit="SavePolicy" @onsubmit:preventDefault>
         <div class="auto-trade-policy-grid">
             <label>Максимален риск на сигнал (%)
@@ -114,85 +93,22 @@
     <p role="status" aria-live="polite">@Message</p>
 </section>
 
-<section class="panel" aria-labelledby="automatic-orders-title">
-    <div class="panel-header"><h2 id="automatic-orders-title">Заявки към MT5 от публикации</h2></div>
-    @if (OrderJournal.Orders.Count == 0)
-    {
-        <p>Все още няма записани заявки от публикации.</p>
-    }
-    else
-    {
-        <div class="telegram-post-list">
-            @foreach (var order in OrderJournal.Orders)
-            {
-                <article class="automatic-order-entry" @key="order.Id">
-                    <strong>@order.Symbol · @order.Side · @order.Volume.ToString("0.##") лота</strong>
-                    <div>@order.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss") · @(order.Origin == "manual" ? "Ръчно" : "Автоматично") · @OrderStatus(order.Status)</div>
-                    <div>SL @order.StopLoss · TP@order.TakeProfitIndex @order.TakeProfit @if (order.Ticket is { } ticket) { <span> · MT5 билет @ticket</span> }</div>
-                    <a href="@($"/positions?source={Uri.EscapeDataString(order.Source.Key)}#source-post")">Към публикацията в „Позиции“ · @order.Source.ChannelTitle</a>
-                </article>
-            }
-        </div>
-    }
-</section>
-
 @code {
-    private decimal? Percent { get; set; }
-    private Mt5AccountResult? AccountResult { get; set; }
-    private decimal DrawdownPercent { get; set; }
     private string? Message { get; set; }
     private string? PolicyMessage { get; set; }
-    private AutomaticMt5RiskPolicy Policy => PolicySettings.Current;
     private PolicyForm PolicyDraft { get; set; } = new();
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
-        OrderJournal.Changed += OnOrdersChanged;
         RiskState.Changed += OnRiskStateChanged;
         PolicyDraft = PolicyForm.From(PolicySettings.Current);
-        Percent = Math.Min(Settings.RiskPercent ?? 0.5m, Policy.MaxRiskPercentPerSignal);
-        if (Settings.RiskPercent is null)
-            Message = "Запази началния риск 0,50%, за да активираш автоматичните заявки.";
-        AccountResult = await MarketProvider.GetAccountAsync();
-        if (AccountResult.Account is { } account)
-            DrawdownPercent = RiskState.ObserveEquity(account.Equity);
     }
 
-    private void OnOrdersChanged() => _ = InvokeAsync(StateHasChanged);
     private void OnRiskStateChanged() => _ = InvokeAsync(StateHasChanged);
-
-    private static string OrderStatus(string status) => status switch
-    {
-        "accepted" => "Приета",
-        "closed" => "Затворена",
-        "rejected" => "Отхвърлена",
-        "pending" => "Изчаква отговор",
-        "not_sent" => "Не е изпратена",
-        _ => "Неизвестен резултат"
-    };
 
     public void Dispose()
     {
-        OrderJournal.Changed -= OnOrdersChanged;
         RiskState.Changed -= OnRiskStateChanged;
-    }
-
-    private void Save()
-    {
-        if (Percent is not { } percent || percent < 0.01m || percent > Policy.MaxRiskPercentPerSignal)
-        {
-            Message = $"Въведете процент между 0,01 и {Policy.MaxRiskPercentPerSignal:0.##}.";
-            return;
-        }
-        try
-        {
-            Settings.Save(percent);
-            Message = "Настройката е запазена за автоматичните заявки.";
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            Message = "Настройката не можа да бъде запазена.";
-        }
     }
 
     private void SavePolicy()
