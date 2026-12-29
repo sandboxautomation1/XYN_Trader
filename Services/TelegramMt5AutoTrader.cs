@@ -106,8 +106,6 @@ public sealed class TelegramMt5AutoTrader
             return null;
         }
 
-        var originalTargetCount = TakeProfitPattern.Matches(TelegramSignalText.Normalize(post.Text))
-            .Select(match => int.Parse(match.Groups["index"].Value)).Max();
         var positionLimit = Math.Min(riskPolicy.MaxPositionsPerSignal, 5);
         var targetsOverLimit = targets.Skip(positionLimit).ToArray();
         targets = targets.Take(positionLimit).ToList();
@@ -238,7 +236,7 @@ public sealed class TelegramMt5AutoTrader
 
             var orders = targets.Take(positionCount).Select((target, index) => new AutomaticMt5Order(
                 Guid.NewGuid(), DateTimeOffset.UtcNow, post, _symbol, side, volumes[index], stopLoss,
-                target.Price, "pending", null, manual ? "manual" : "automatic", target.Index, originalTargetCount,
+                target.Price, "pending", null, manual ? "manual" : "automatic", target.Index, targets.Count,
                 EntryPrice: price,
                 RiskAmount: result.VolumeLots > 0m ? result.TargetRiskAmount * volumes[index] / result.VolumeLots : null)).ToArray();
             if (!_journal.TryReserveGroup(orders, allowRetry: manual))
@@ -312,11 +310,6 @@ public sealed class TelegramMt5AutoTrader
                 }
             }
             var summary = $"Приети {accepted} от {targets.Count} позиции по TP.";
-            var directionalTargets = targets.Concat(targetsOverLimit).Select(target => target.Index).ToHashSet();
-            var skippedTargets = Enumerable.Range(1, originalTargetCount)
-                .Where(index => !directionalTargets.Contains(index)).ToArray();
-            if (skippedTargets.Length > 0)
-                summary += $" Пропуснати заради посоката: {string.Join(", ", skippedTargets.Select(index => $"TP{index}"))}.";
             if (positionCount < targets.Count)
                 summary += $" Минималният лот позволява {positionCount} позиции при изчисления риск.";
             if (targetsOverLimit.Length > 0)
@@ -326,10 +319,10 @@ public sealed class TelegramMt5AutoTrader
             else if (rejected > 0)
                 SetStatus(post, manual, accepted > 0 ? "partial" : "rejected",
                     summary + $" Отхвърлени {rejected}. " + string.Join(" · ", rejectionDetails));
-            else if (accepted < targets.Count || skippedTargets.Length > 0 || targetsOverLimit.Length > 0)
+            else if (accepted < targets.Count || targetsOverLimit.Length > 0)
                 SetStatus(post, manual, "partial", summary);
             else
-                SetStatus(post, manual, "accepted", summary);
+                SetStatus(post, manual, targets.Count > 1 ? "completed" : "accepted", summary);
             _actionLog.Write("processing_completed", post, manual,
                 new { accepted, rejected, unknown, targetCount = targets.Count, firstTicket });
             return firstTicket;
@@ -652,9 +645,12 @@ public sealed class TelegramMt5AutoTrader
             reason = "Необходими са последователни TP нива, започващи от TP1.";
             return false;
         }
+        var uniquePrices = new HashSet<decimal>();
         foreach (var (index, price) in indexed)
         {
             if (targets.Count > 0 && (side == "BUY" ? price <= targets[^1].Price : price >= targets[^1].Price))
+                continue;
+            if (!uniquePrices.Add(price))
                 continue;
             targets.Add(new TakeProfitTarget(index, price));
         }

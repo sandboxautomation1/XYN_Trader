@@ -181,7 +181,7 @@
         {
             if (orders.Count > 1)
             {
-                if (status is not null && status.State is "accepted" or "partial" or "rejected" or "unknown" or "pending")
+                if (status is not null && status.State is "accepted" or "completed" or "partial" or "rejected" or "unknown" or "pending")
                     return status;
                 var accepted = orders.Count(item => item.Status == "accepted");
                 return new("unknown", $"Потвърдени {accepted} от {orders.Count} заявки. Проверете MT5.");
@@ -207,6 +207,7 @@
     private static string StatusLabel(string state) => state switch
     {
         "accepted" => "Приета заявка",
+        "completed" => "Изпълнена група",
         "rejected" => "Отхвърлена заявка",
         "unknown" => "Неизвестен резултат",
         "pending" => "Изчаква отговор",
