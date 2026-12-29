@@ -1,0 +1,34 @@
+$kind: http-request
+name: Calculate current downside risk for open positions from their stop losses
+description: ""
+url: "{{baseUrl}}/position-risk"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "positions": [
+        {
+          "ticket": 2462,
+          "symbol": "string",
+          "type": "BUY",
+          "volume": 3486.878914751578,
+          "price_open": 2638.242937810486,
+          "stop_loss": 2192.7320421673357
+        },
+        {
+          "ticket": 7081,
+          "symbol": "string",
+          "type": "BUY",
+          "volume": 7892.609810855938,
+          "price_open": 4525.7592745192815,
+          "stop_loss": 2387.258044909686
+        }
+      ]
+    }
+settings: {}
+examples: ./.resources/Calculate current downside risk for open positions from their st.resources/examples
+order: 1000

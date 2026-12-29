@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using XYN_Trader.Models;
 
@@ -9,6 +10,7 @@ namespace XYN_Trader.Services;
 public sealed class TelegramMt5AutoTrader
 {
     private const int TelegramMagicNumber = 234567;
+    private const decimal RiskPercentComparisonTolerance = 0.00000001m;
     private static readonly Regex DirectionPattern = CreatePattern(@"\b(?<side>BUY|SELL)\b");
     private static readonly Regex StopLossPattern = CreatePattern(@"\bSL\s*:\s*\*?\s*(?<price>\d+(?:[.,]\d+)?)");
     private static readonly Regex TakeProfitPattern = CreatePattern(@"\bTP\s*(?<index>[1-9]\d*)\s*:\s*\*?\s*(?<price>\d+(?:[.,]\d+)?)");
@@ -21,12 +23,18 @@ public sealed class TelegramMt5AutoTrader
     private readonly AutomaticMt5OrderJournal _journal;
     private readonly AutomaticMt5ActionLog _actionLog;
     private readonly PublicationOrderStatusService _statuses;
+    private readonly EconomicCalendarService? _calendar;
+    private readonly AutomaticMt5RiskStateService? _riskState;
+    private readonly AutomaticMt5RiskPolicySettingsService _riskPolicySettings;
+    private readonly SemaphoreSlim _executionGate = new(1, 1);
 
     public TelegramMt5AutoTrader(
         IHttpClientFactory httpClientFactory, IConfiguration configuration,
         AccountSettingsService accountSettings, Mt5MarketDataProvider marketProvider,
         ILogger<TelegramMt5AutoTrader> logger, AutomaticMt5OrderJournal journal,
-        AutomaticMt5ActionLog actionLog, PublicationOrderStatusService statuses)
+        AutomaticMt5ActionLog actionLog, PublicationOrderStatusService statuses,
+        AutomaticMt5RiskPolicySettingsService riskPolicySettings,
+        EconomicCalendarService? calendar = null, AutomaticMt5RiskStateService? riskState = null)
     {
         _httpClientFactory = httpClientFactory;
         _accountSettings = accountSettings;
@@ -35,14 +43,31 @@ public sealed class TelegramMt5AutoTrader
         _journal = journal;
         _actionLog = actionLog;
         _statuses = statuses;
+        _riskPolicySettings = riskPolicySettings;
+        _calendar = calendar;
+        _riskState = riskState;
         _symbol = string.IsNullOrWhiteSpace(configuration["MT5Bridge:Symbol"])
             ? "XAUUSD" : configuration["MT5Bridge:Symbol"]!.Trim();
     }
 
     public async Task<long?> TryOpenPositionAsync(TelegramChannelPost post, bool manual = false)
     {
+        await _executionGate.WaitAsync();
+        try
+        {
+            return await TryOpenPositionCoreAsync(post, manual);
+        }
+        finally
+        {
+            _executionGate.Release();
+        }
+    }
+
+    private async Task<long?> TryOpenPositionCoreAsync(TelegramChannelPost post, bool manual)
+    {
         _actionLog.Write("processing_started", post, manual, new { post.ChannelId, post.MessageId, existingTicket = post.Mt5Ticket });
-        if (post.Mt5Ticket is not null || _journal.HasOrder(post.Key))
+        if (post.Mt5Ticket is not null ||
+            (_journal.HasOrder(post.Key) && (!manual || !_journal.CanRetry(post.Key))))
         {
             _actionLog.Write("processing_skipped_duplicate", post, manual,
                 new { reason = post.Mt5Ticket is not null ? "source_has_ticket" : "order_already_journaled", ticket = post.Mt5Ticket });
@@ -58,6 +83,23 @@ public sealed class TelegramMt5AutoTrader
             SetStatus(post, manual, "skipped", reason);
             return null;
         }
+        if (_riskState?.EmergencyStopReason is { } emergencyStopReason)
+        {
+            SetStatus(post, manual, "skipped", $"Emergency Stop е активен: {emergencyStopReason}");
+            return null;
+        }
+        var riskPolicy = _riskPolicySettings.Current;
+        if (riskPolicy.Validate() is { } policyError)
+        {
+            SetStatus(post, manual, "skipped", policyError);
+            return null;
+        }
+
+        var originalTargetCount = TakeProfitPattern.Matches(TelegramSignalText.Normalize(post.Text))
+            .Select(match => int.Parse(match.Groups["index"].Value)).Max();
+        var positionLimit = Math.Min(riskPolicy.MaxPositionsPerSignal, 5);
+        var targetsOverLimit = targets.Skip(positionLimit).ToArray();
+        targets = targets.Take(positionLimit).ToList();
 
         var stage = "Получаване на MT5 котировка";
         SetStatus(post, manual, "processing", stage + "…");
@@ -97,8 +139,16 @@ public sealed class TelegramMt5AutoTrader
                 return null;
             }
 
+            var riskPlan = await BuildRiskPlanAsync(riskPercent, manual, post, riskPolicy);
+            if (!riskPlan.Allowed)
+            {
+                SetStatus(post, manual, "skipped", riskPlan.Reason);
+                return null;
+            }
+
             stage = "Изчисляване на обема според риска";
-            var request = new SignalRiskCalculatorRequest(riskPercent, 0.01m,
+            var effectiveRiskPercent = riskPlan.RiskPercent;
+            var request = new SignalRiskCalculatorRequest(effectiveRiskPercent, riskPolicy.PnlReferenceLots,
                 [new SignalRiskCalculatorSignal(post.Key, _symbol, side, entry.Value, stopLoss,
                     targets[0].Price, targets[Math.Min(1, targets.Count - 1)].Price, targets[Math.Min(2, targets.Count - 1)].Price)]);
             _actionLog.Write("risk_calculation_request_started", post, manual, request);
@@ -118,6 +168,8 @@ public sealed class TelegramMt5AutoTrader
             {
                 httpStatus = (int)calculationResponse.StatusCode,
                 returnedRiskPercent = calculation?.RiskPercent,
+                requestedRiskPercent = effectiveRiskPercent,
+                riskPlan = riskPlan.Details,
                 resultStatus = result?.Status,
                 volumeLots = result?.VolumeLots,
                 volumeMin = result?.VolumeMin,
@@ -125,10 +177,16 @@ public sealed class TelegramMt5AutoTrader
                 hedgingEnabled = calculation?.HedgingEnabled,
                 resultMessage = result?.Message
             });
-            if (calculation?.RiskPercent != riskPercent || result is null ||
-                result.Status != "calculated" || result.VolumeLots <= 0m)
+            var riskExceedsPlan = result is not null && result.TargetRiskAmount > riskPlan.RiskAmount;
+            var riskPercentMatches = calculation is not null &&
+                Math.Abs(calculation.RiskPercent - effectiveRiskPercent) <= RiskPercentComparisonTolerance;
+            if (!riskPercentMatches || calculation is null || result is null ||
+                result.Status != "calculated" || result.VolumeLots <= 0m || riskExceedsPlan)
             {
-                SetStatus(post, manual, "skipped", result?.Message ?? "MT5 не върна валиден изчислен обем.");
+                var calculationFailureReason = riskExceedsPlan
+                    ? "Балансът се промени по време на изчислението; заявката надвишава разрешения риск и е спряна."
+                    : result?.Message ?? "MT5 не върна валиден изчислен обем.";
+                SetStatus(post, manual, "skipped", calculationFailureReason);
                 return null;
             }
 
@@ -167,15 +225,16 @@ public sealed class TelegramMt5AutoTrader
                 takeProfits = targets.Take(positionCount).Select(target => new { target.Index, target.Price })
             });
 
-            var originalTargetCount = TakeProfitPattern.Matches(TelegramSignalText.Normalize(post.Text))
-                .Select(match => int.Parse(match.Groups["index"].Value)).Max();
             var orders = targets.Take(positionCount).Select((target, index) => new AutomaticMt5Order(
                 Guid.NewGuid(), DateTimeOffset.UtcNow, post, _symbol, side, volumes[index], stopLoss,
-                target.Price, "pending", null, manual ? "manual" : "automatic", target.Index, originalTargetCount)).ToArray();
-            if (!_journal.TryReserveGroup(orders))
+                target.Price, "pending", null, manual ? "manual" : "automatic", target.Index, originalTargetCount,
+                EntryPrice: price,
+                RiskAmount: result.VolumeLots > 0m ? result.TargetRiskAmount * volumes[index] / result.VolumeLots : null)).ToArray();
+            if (!_journal.TryReserveGroup(orders, allowRetry: manual))
             {
                 _actionLog.Write("order_plan_reservation_failed", post, manual,
-                    new { reason = "source_already_reserved", orderCount = orders.Length });
+                    new { reason = "duplicate_or_persistence_failed", orderCount = orders.Length });
+                SetStatus(post, manual, "skipped", "Заявките не бяха изпратени, защото сигналът вече е резервиран или журналът не успя да запази плана.");
                 return null;
             }
             _actionLog.Write("order_plan_reserved", post, manual,
@@ -191,7 +250,7 @@ public sealed class TelegramMt5AutoTrader
             for (var index = 0; index < orders.Length; index++)
             {
                 var order = orders[index];
-                var (updated, detail) = await SendOrderAsync(order, manual);
+                var (updated, detail) = await SendOrderAsync(order, manual, riskPolicy);
                 _journal.Save(updated);
                 _actionLog.Write("order_journal_updated", post, manual,
                     new { order.Id, order.TakeProfitIndex, updated.Status, updated.Ticket, updated.Detail });
@@ -206,7 +265,9 @@ public sealed class TelegramMt5AutoTrader
                     rejectionDetails.Add($"TP{order.TakeProfitIndex}: {detail}");
                     _logger.LogWarning("TP{Index} for {Source} rejected: {Detail}", order.TakeProfitIndex, post.Key, detail);
                     // A smaller subsequent leg may still fit when volume steps are uneven.
-                    if (detail.StartsWith("NO_MONEY:", StringComparison.Ordinal) &&
+                    if ((detail.StartsWith("NO_MONEY:", StringComparison.Ordinal) ||
+                        detail.Contains("MARGIN_PROTECTION:", StringComparison.Ordinal) ||
+                        detail.Contains("MT5_REJECTED:", StringComparison.Ordinal)) &&
                         !orders.Skip(index + 1).Any(next => next.Volume < order.Volume))
                     {
                         for (var remaining = index + 1; remaining < orders.Length; remaining++)
@@ -225,6 +286,7 @@ public sealed class TelegramMt5AutoTrader
                 else
                 {
                     unknown = true;
+                    _riskState?.TriggerEmergencyStop($"Непотвърден резултат за {post.Key}, TP{order.TakeProfitIndex}.");
                     for (var remaining = index + 1; remaining < orders.Length; remaining++)
                     {
                         _journal.Save(orders[remaining] with { Status = "not_sent" });
@@ -239,18 +301,21 @@ public sealed class TelegramMt5AutoTrader
                 }
             }
             var summary = $"Приети {accepted} от {targets.Count} позиции по TP.";
+            var directionalTargets = targets.Concat(targetsOverLimit).Select(target => target.Index).ToHashSet();
             var skippedTargets = Enumerable.Range(1, originalTargetCount)
-                .Where(index => targets.All(target => target.Index != index)).ToArray();
+                .Where(index => !directionalTargets.Contains(index)).ToArray();
             if (skippedTargets.Length > 0)
                 summary += $" Пропуснати заради посоката: {string.Join(", ", skippedTargets.Select(index => $"TP{index}"))}.";
             if (positionCount < targets.Count)
                 summary += $" Минималният лот позволява {positionCount} позиции при изчисления риск.";
+            if (targetsOverLimit.Length > 0)
+                summary += $" Лимитът е {positionLimit} позиции; пропуснати са {string.Join(", ", targetsOverLimit.Select(target => $"TP{target.Index}"))}.";
             if (unknown)
                 SetStatus(post, manual, "unknown", summary + " Има непотвърден резултат. Проверете MT5 преди нов опит.");
             else if (rejected > 0)
                 SetStatus(post, manual, accepted > 0 ? "partial" : "rejected",
                     summary + $" Отхвърлени {rejected}. " + string.Join(" · ", rejectionDetails));
-            else if (accepted < targets.Count || skippedTargets.Length > 0)
+            else if (accepted < targets.Count || skippedTargets.Length > 0 || targetsOverLimit.Length > 0)
                 SetStatus(post, manual, "partial", summary);
             else
                 SetStatus(post, manual, "accepted", summary);
@@ -263,7 +328,10 @@ public sealed class TelegramMt5AutoTrader
             if (!_journal.HasOrder(post.Key))
                 SetStatus(post, manual, "skipped", $"{stage} е неуспешно. Проверете връзката с MT5.");
             else
+            {
                 SetStatus(post, manual, "unknown", "Обработката е прекъсната. Проверете заявките в MT5.");
+                _riskState?.TriggerEmergencyStop($"Обработката на {post.Key} прекъсна след резервиране на заявките.");
+            }
             _actionLog.Write("processing_failed", post, manual,
                 new { stage, exceptionType = exception.GetType().FullName, exception.Message });
             _logger.LogError(exception, "Failed to process MT5 orders for {Source}.", post.Key);
@@ -271,12 +339,16 @@ public sealed class TelegramMt5AutoTrader
         }
     }
 
-    private async Task<(AutomaticMt5Order Order, string Detail)> SendOrderAsync(AutomaticMt5Order order, bool manual)
+    private async Task<(AutomaticMt5Order Order, string Detail)> SendOrderAsync(
+        AutomaticMt5Order order,
+        bool manual,
+        AutomaticMt5RiskPolicy riskPolicy)
     {
         var source = order.Source;
         var prefix = source.ChannelId == 0 ? $"GD:{source.Key[^Math.Min(12, source.Key.Length)..]}" : $"TG:{source.MessageId}";
         var request = new MarketOrderRequest(order.Symbol, order.Side, order.Volume, order.StopLoss,
-            order.TakeProfit, $"{prefix}:TP{order.TakeProfitIndex}", TelegramMagicNumber);
+            order.TakeProfit, $"{prefix}:TP{order.TakeProfitIndex}", TelegramMagicNumber,
+            order.EntryPrice, riskPolicy.MaxSlippagePoints, riskPolicy.MinimumFreeMarginPercent);
         _actionLog.Write("mt5_order_request_started", source, manual, new
         {
             order.Id,
@@ -296,8 +368,19 @@ public sealed class TelegramMt5AutoTrader
             if (!response.IsSuccessStatusCode)
             {
                 var error = ReadErrorDetail(await response.Content.ReadAsStringAsync());
-                var detail = (int)response.StatusCode == 409 && error.StartsWith("NO_MONEY:", StringComparison.Ordinal)
+                var detail = (int)response.StatusCode == 409 && !string.IsNullOrWhiteSpace(error)
                     ? error : $"HTTP {(int)response.StatusCode}: {error}";
+                if ((int)response.StatusCode >= 500)
+                {
+                    _actionLog.Write("mt5_order_request_unconfirmed", source, manual, new
+                    {
+                        order.Id,
+                        order.TakeProfitIndex,
+                        httpStatus = (int)response.StatusCode,
+                        detail
+                    });
+                    return (order with { Status = "unknown", Detail = detail }, detail);
+                }
                 _actionLog.Write("mt5_order_request_rejected", source, manual, new
                 {
                     order.Id,
@@ -341,6 +424,139 @@ public sealed class TelegramMt5AutoTrader
             _logger.LogError(exception, "Unconfirmed MT5 order TP{Index} for {Source}.", order.TakeProfitIndex, source.Key);
             return (order with { Status = "unknown" }, "No confirmed response.");
         }
+    }
+
+    private async Task<AutomaticRiskPlan> BuildRiskPlanAsync(
+        decimal configuredRiskPercent,
+        bool manual,
+        TelegramChannelPost post,
+        AutomaticMt5RiskPolicy riskPolicy)
+    {
+        var openPositions = await _marketProvider.GetOpenPositionsAsync();
+        if (!openPositions.Available)
+            return AutomaticRiskPlan.Blocked(openPositions.Message ?? "Отворените позиции от MT5 не са достъпни.");
+
+        var riskResult = await _marketProvider.CalculateOpenPositionRiskAsync(openPositions.Positions);
+        if (!riskResult.Available || riskResult.Snapshot is not { } account)
+            return AutomaticRiskPlan.Blocked(riskResult.Message ?? "Общият риск от MT5 не е достъпен.");
+        if (account.Balance <= 0m || account.Equity <= 0m)
+            return AutomaticRiskPlan.Blocked("MT5 върна невалиден баланс или equity.");
+        if (account.UnprotectedPositions > 0)
+            return AutomaticRiskPlan.Blocked($"Има {account.UnprotectedPositions} отворени позиции без Stop Loss; общият риск не може да бъде ограничен.");
+
+        var drawdownPercent = _riskState?.ObserveEquity(account.Equity) ?? 0m;
+        if (drawdownPercent >= riskPolicy.DrawdownStopPercent)
+            return AutomaticRiskPlan.Blocked(
+                $"Drawdown {drawdownPercent:0.##}% достигна лимита {riskPolicy.DrawdownStopPercent:0.##}%; новите сделки са спрени.");
+
+        var now = DateTimeOffset.UtcNow;
+        var dealsResult = await _marketProvider.GetRecentDealsAsync(null, 3);
+        if (!dealsResult.Available)
+            return AutomaticRiskPlan.Blocked(dealsResult.Message ?? "Дневната история на MT5 сделките не е достъпна.");
+        var dayStartUtc = GetDailyResetUtc(now, riskPolicy);
+        var dailyDeals = dealsResult.Deals.Where(deal => deal.TimeUtc >= dayStartUtc && deal.TimeUtc <= now).ToArray();
+        var realizedToday = dailyDeals.Sum(deal => deal.Profit + deal.Commission + deal.Swap);
+        var floatingPnl = openPositions.Positions.Sum(position => position.Profit);
+        var dailyNetPnl = realizedToday + floatingPnl;
+        var startingBalance = account.Balance - realizedToday;
+        if (startingBalance <= 0m)
+            return AutomaticRiskPlan.Blocked("Началният дневен баланс не може да бъде възстановен от историята на MT5.");
+        var dailyLossAmount = Math.Max(0m, -dailyNetPnl);
+        var dailyLossLimitAmount = startingBalance * riskPolicy.DailyLossLimitPercent / 100m;
+        var remainingDailyRisk = Math.Max(0m, dailyLossLimitAmount - dailyLossAmount);
+        if (dailyLossAmount >= dailyLossLimitAmount)
+            return AutomaticRiskPlan.Blocked(
+                $"Дневната загуба {dailyLossAmount:0.00} достигна лимита {riskPolicy.DailyLossLimitPercent:0.##}%.");
+
+        var newsMultiplier = 1m;
+        if (_calendar is not null)
+        {
+            var calendar = await _calendar.GetLatestAsync(7);
+            if (!calendar.Available || calendar.IsStale)
+                return AutomaticRiskPlan.Blocked(calendar.Message ?? "Календарът за новини не е актуален.");
+            var importantNewsIsNear = calendar.Events.Any(calendarEvent =>
+                    string.Equals(calendarEvent.Impact, "Високо", StringComparison.OrdinalIgnoreCase) &&
+                    IsWithinNewsWindow(calendarEvent, now, riskPolicy));
+            if (importantNewsIsNear && string.Equals(riskPolicy.NewsMode, "Block", StringComparison.OrdinalIgnoreCase))
+                return AutomaticRiskPlan.Blocked("Важна икономическа новина е в зададения времеви прозорец; новата сделка е блокирана.");
+            if (importantNewsIsNear)
+            {
+                newsMultiplier = riskPolicy.NewsRiskMultiplier;
+            }
+        }
+
+        var drawdownMultiplier = drawdownPercent <= riskPolicy.DrawdownReducePercent
+            ? 1m
+            : Math.Clamp(
+                (riskPolicy.DrawdownStopPercent - drawdownPercent) /
+                (riskPolicy.DrawdownStopPercent - riskPolicy.DrawdownReducePercent), 0m, 1m);
+        var riskCapital = string.Equals(riskPolicy.RiskBasis, "Equity", StringComparison.OrdinalIgnoreCase)
+            ? account.Equity : account.Balance;
+        var cappedRiskPercent = Math.Min(configuredRiskPercent, riskPolicy.MaxRiskPercentPerSignal);
+        var requestedRiskAmount = riskCapital * cappedRiskPercent / 100m * drawdownMultiplier * newsMultiplier;
+        var exposureLimitAmount = riskCapital * riskPolicy.MaxOpenExposurePercent / 100m;
+        var remainingExposureRisk = Math.Max(0m, exposureLimitAmount - account.TotalOpenRisk);
+        var permittedRiskAmount = Math.Min(requestedRiskAmount, Math.Min(remainingExposureRisk, remainingDailyRisk));
+        if (permittedRiskAmount <= 0m)
+            return AutomaticRiskPlan.Blocked("Няма оставащ допустим риск за нов сигнал според дневния или общия лимит.");
+
+        var permittedRiskPercent = permittedRiskAmount / account.Balance * 100m;
+        var details = new
+        {
+            configuredRiskPercent,
+            cappedRiskPercent,
+            permittedRiskPercent,
+            permittedRiskAmount,
+            account.Balance,
+            account.Equity,
+            drawdownPercent,
+            drawdownMultiplier,
+            newsMultiplier,
+            account.TotalOpenRisk,
+            exposureLimitAmount,
+            dailyNetPnl,
+            dailyLossAmount,
+            dailyLossLimitAmount,
+            remainingDailyRisk,
+            account.FreeMargin,
+            account.Currency,
+            riskPolicy.RiskBasis,
+            manual
+        };
+        _actionLog.Write("risk_policy_applied", post, manual, details);
+        return new AutomaticRiskPlan(true, permittedRiskPercent, permittedRiskAmount, string.Empty, details);
+    }
+
+    private static DateTimeOffset GetDailyResetUtc(DateTimeOffset now, AutomaticMt5RiskPolicy riskPolicy)
+    {
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(riskPolicy.DailyResetTimeZone);
+        var localNow = TimeZoneInfo.ConvertTime(now, zone);
+        var reset = new DateTime(localNow.Year, localNow.Month, localNow.Day,
+            riskPolicy.DailyResetHour, riskPolicy.DailyResetMinute, 0, DateTimeKind.Unspecified);
+        if (localNow.DateTime < reset)
+            reset = reset.AddDays(-1);
+        return new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(reset, zone), TimeSpan.Zero);
+    }
+
+    private static bool IsWithinNewsWindow(
+        EconomicCalendarEvent calendarEvent,
+        DateTimeOffset now,
+        AutomaticMt5RiskPolicy riskPolicy)
+    {
+        if (calendarEvent.ScheduledAtUtc is { } scheduledAt)
+            return now >= scheduledAt.AddMinutes(-riskPolicy.NewsWindowMinutesBefore) &&
+                now <= scheduledAt.AddMinutes(riskPolicy.NewsWindowMinutesAfter);
+
+        var eventZone = TimeZoneInfo.Utc;
+        try
+        {
+            eventZone = TimeZoneInfo.FindSystemTimeZoneById(calendarEvent.TimeZone);
+        }
+        catch (TimeZoneNotFoundException) { }
+        catch (InvalidTimeZoneException) { }
+        var eventLocalNow = TimeZoneInfo.ConvertTime(now, eventZone);
+        return (calendarEvent.IsAllDay || calendarEvent.ScheduledAtUtc is null) &&
+            calendarEvent.EventDate == DateOnly.FromDateTime(eventLocalNow.DateTime);
     }
 
     private void SetStatus(TelegramChannelPost post, bool manual, string status, string reason)
@@ -455,6 +671,21 @@ public sealed class TelegramMt5AutoTrader
     private static Regex CreatePattern(string pattern) => new(pattern,
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled, TimeSpan.FromMilliseconds(100));
 
-    private sealed record MarketOrderRequest(string Symbol, string Type, decimal Volume, decimal Sl, decimal Tp, string Comment, int Magic);
+    private sealed record AutomaticRiskPlan(bool Allowed, decimal RiskPercent, decimal RiskAmount, string Reason, object? Details)
+    {
+        public static AutomaticRiskPlan Blocked(string reason) => new(false, 0m, 0m, reason, null);
+    }
+
+    private sealed record MarketOrderRequest(
+        [property: JsonPropertyName("symbol")] string Symbol,
+        [property: JsonPropertyName("type")] string Type,
+        [property: JsonPropertyName("volume")] decimal Volume,
+        [property: JsonPropertyName("sl")] decimal Sl,
+        [property: JsonPropertyName("tp")] decimal Tp,
+        [property: JsonPropertyName("comment")] string Comment,
+        [property: JsonPropertyName("magic")] int Magic,
+        [property: JsonPropertyName("expected_price")] decimal? ExpectedPrice,
+        [property: JsonPropertyName("max_slippage_points")] decimal MaxSlippagePoints,
+        [property: JsonPropertyName("min_free_margin_percent")] decimal MinFreeMarginPercent);
     private sealed record MarketOrderReceipt(string Status, long Ticket);
 }

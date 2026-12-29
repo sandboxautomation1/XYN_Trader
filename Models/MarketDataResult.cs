@@ -37,6 +37,9 @@ public sealed record MarketTickResult(
 
 public sealed record Mt5AccountSnapshot(
     decimal Balance,
+    decimal Equity,
+    decimal Margin,
+    decimal FreeMargin,
     string Currency,
     DateTimeOffset RetrievedAtUtc);
 
@@ -89,7 +92,31 @@ public sealed record Mt5Deal(
     DateTimeOffset TimeUtc,
     decimal Profit,
     decimal Commission,
-    decimal Swap);
+    decimal Swap,
+    long PositionId = 0,
+    string Comment = "");
+
+public sealed record Mt5PositionRisk(
+    long Ticket,
+    decimal? RiskAmount);
+
+public sealed record Mt5PositionRiskSnapshot(
+    decimal Balance,
+    decimal Equity,
+    decimal FreeMargin,
+    string Currency,
+    decimal TotalOpenRisk,
+    int UnprotectedPositions,
+    IReadOnlyList<Mt5PositionRisk> Positions,
+    DateTimeOffset CalculatedAtUtc);
+
+public sealed record Mt5PositionRiskResult(
+    bool Available,
+    Mt5PositionRiskSnapshot? Snapshot,
+    string? Message)
+{
+    public static Mt5PositionRiskResult Unavailable(string message) => new(false, null, message);
+}
 
 public sealed record Mt5DealsResult(
     bool Available,

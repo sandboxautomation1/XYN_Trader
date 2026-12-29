@@ -1,0 +1,35 @@
+$kind: http-example
+name: The order was accepted by MT5.
+request:
+  url: "{{baseUrl}}/order"
+  method: POST
+  headers:
+    Accept: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "symbol": "string",
+        "type": "SELL",
+        "volume": 7521.033884100849,
+        "sl": 0,
+        "tp": 0,
+        "comment": "",
+        "magic": 123456,
+        "expected_price": 2850.4173642636742,
+        "max_slippage_points": 3795.004226267338,
+        "min_free_margin_percent": 20.82605706527829
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "status": "ok",
+        "ticket": 7373
+      }
+order: 1000

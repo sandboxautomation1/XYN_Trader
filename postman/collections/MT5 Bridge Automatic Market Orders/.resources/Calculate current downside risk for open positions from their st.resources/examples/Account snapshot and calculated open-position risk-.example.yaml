@@ -1,0 +1,58 @@
+$kind: http-example
+name: Account snapshot and calculated open-position risk.
+request:
+  url: "{{baseUrl}}/position-risk"
+  method: POST
+  headers:
+    Accept: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "positions": [
+          {
+            "ticket": 2462,
+            "symbol": "string",
+            "type": "BUY",
+            "volume": 3486.878914751578,
+            "price_open": 2638.242937810486,
+            "stop_loss": 2192.7320421673357
+          },
+          {
+            "ticket": 7081,
+            "symbol": "string",
+            "type": "BUY",
+            "volume": 7892.609810855938,
+            "price_open": 4525.7592745192815,
+            "stop_loss": 2387.258044909686
+          }
+        ]
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "account_balance": 3444.4361180067062,
+        "account_equity": 4767.9000231437385,
+        "margin_free": 4597.467370331287,
+        "account_currency": "string",
+        "total_open_risk": 7410.398167558014,
+        "unprotected_positions": 693,
+        "positions": [
+          {
+            "ticket": 1297,
+            "risk_amount": 3573.7764718942344
+          },
+          {
+            "ticket": 5549,
+            "risk_amount": 4871.356058865786
+          }
+        ],
+        "calculated_at_utc": "2025-11-14T04:21:24.332Z"
+      }
+order: 1000

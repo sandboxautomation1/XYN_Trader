@@ -329,14 +329,21 @@ public sealed class Mt5MarketDataProvider
             using var document = JsonDocument.Parse(response.Body!);
             var root = document.RootElement;
             var balance = ReadDecimal(root, "balance");
+            var equity = ReadDecimal(root, "equity");
+            var margin = ReadDecimal(root, "margin");
+            var freeMargin = ReadDecimal(root, "margin_free");
             var currency = root.TryGetProperty("currency", out var currencyValue)
                 ? currencyValue.GetString()
                 : null;
-            if (balance is null || balance < 0m || string.IsNullOrWhiteSpace(currency))
-                return Mt5AccountResult.Unavailable("MT5 bridge върна невалиден баланс или валута на сметката.");
+            if (balance is null or < 0m || equity is null or < 0m || margin is null or < 0m ||
+                freeMargin is null or < 0m || string.IsNullOrWhiteSpace(currency))
+                return Mt5AccountResult.Unavailable("MT5 bridge върна невалиден баланс, equity или маржин на сметката.");
 
             return Mt5AccountResult.Success(new Mt5AccountSnapshot(
                 balance.Value,
+                equity.Value,
+                margin.Value,
+                freeMargin.Value,
                 currency.Trim().ToUpperInvariant(),
                 DateTimeOffset.UtcNow));
         }
@@ -351,13 +358,10 @@ public sealed class Mt5MarketDataProvider
     }
 
     public async Task<Mt5DealsResult> GetRecentDealsAsync(
-        string symbol,
+        string? symbol,
         int days = 90,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(symbol))
-            return Mt5DealsResult.Unavailable("Символът за историята на сделките е празен.");
-
         var end = DateTimeOffset.UtcNow;
         var start = end.AddDays(-Math.Clamp(days, 1, 365));
         var response = await GetJsonAsync(
@@ -383,8 +387,9 @@ public sealed class Mt5MarketDataProvider
                 var profit = ReadDecimal(item, "profit");
                 var commission = ReadDecimal(item, "commission");
                 var swap = ReadDecimal(item, "swap");
+                var comment = item.TryGetProperty("comment", out var commentElement) ? commentElement.GetString() ?? string.Empty : string.Empty;
                 if (ticket is null || string.IsNullOrWhiteSpace(symbolValue) ||
-                    !symbolValue.Equals(symbol.Trim(), StringComparison.OrdinalIgnoreCase) || string.IsNullOrWhiteSpace(type) ||
+                    (!string.IsNullOrWhiteSpace(symbol) && !symbolValue.Equals(symbol.Trim(), StringComparison.OrdinalIgnoreCase)) || string.IsNullOrWhiteSpace(type) ||
                     string.IsNullOrWhiteSpace(entry) || seconds is null or <= 0 ||
                     profit is null || commission is null || swap is null)
                 {
@@ -399,7 +404,9 @@ public sealed class Mt5MarketDataProvider
                     DateTimeOffset.FromUnixTimeSeconds(seconds.Value),
                     profit.Value,
                     commission.Value,
-                    swap.Value));
+                    swap.Value,
+                    ReadInt64(item, "position_id") ?? 0L,
+                    comment));
             }
 
             return new Mt5DealsResult(true, deals.OrderByDescending(deal => deal.TimeUtc).ToArray(), null);
@@ -415,6 +422,62 @@ public sealed class Mt5MarketDataProvider
         catch (ArgumentOutOfRangeException)
         {
             return Mt5DealsResult.Unavailable("MT5 bridge върна невалидно време за историята на сделките.");
+        }
+    }
+
+    public async Task<Mt5PositionRiskResult> CalculateOpenPositionRiskAsync(
+        IReadOnlyList<Mt5OpenPosition> positions,
+        CancellationToken cancellationToken = default)
+    {
+        var request = new Mt5PositionRiskRequest(positions.Select(position => new Mt5PositionRiskInput(
+            position.Ticket,
+            position.Symbol,
+            position.Type,
+            position.Volume,
+            position.PriceOpen,
+            position.StopLoss)).ToArray());
+
+        try
+        {
+            using var response = await _httpClient.PostAsJsonAsync("position-risk", request, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                var detail = await ReadErrorDetailAsync(response, cancellationToken);
+                return Mt5PositionRiskResult.Unavailable(
+                    detail ?? $"MT5 не успя да изчисли риска на отворените позиции ({(int)response.StatusCode}).");
+            }
+
+            var calculation = await response.Content.ReadFromJsonAsync<Mt5PositionRiskResponse>(
+                cancellationToken: cancellationToken);
+            if (calculation is null || calculation.AccountBalance < 0m || calculation.AccountEquity < 0m ||
+                calculation.MarginFree < 0m || calculation.TotalOpenRisk < 0m ||
+                calculation.UnprotectedPositions < 0 || string.IsNullOrWhiteSpace(calculation.AccountCurrency))
+            {
+                return Mt5PositionRiskResult.Unavailable("MT5 bridge върна невалидни данни за риска на позициите.");
+            }
+
+            var snapshot = new Mt5PositionRiskSnapshot(
+                calculation.AccountBalance,
+                calculation.AccountEquity,
+                calculation.MarginFree,
+                calculation.AccountCurrency.Trim().ToUpperInvariant(),
+                calculation.TotalOpenRisk,
+                calculation.UnprotectedPositions,
+                calculation.Positions.Select(position => new Mt5PositionRisk(position.Ticket, position.RiskAmount)).ToArray(),
+                calculation.CalculatedAtUtc);
+            return new Mt5PositionRiskResult(true, snapshot, null);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return Mt5PositionRiskResult.Unavailable("Изтече времето за изчисляване на риска на позициите от MT5.");
+        }
+        catch (HttpRequestException)
+        {
+            return Mt5PositionRiskResult.Unavailable("MT5 bridge не е достъпен за изчисляване на общия риск.");
+        }
+        catch (JsonException)
+        {
+            return Mt5PositionRiskResult.Unavailable("MT5 bridge върна невалиден отговор за общия риск.");
         }
     }
 

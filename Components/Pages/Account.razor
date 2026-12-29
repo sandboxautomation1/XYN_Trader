@@ -3,6 +3,8 @@
 @inject AccountSettingsService Settings
 @inject Mt5MarketDataProvider MarketProvider
 @inject AutomaticMt5OrderJournal OrderJournal
+@inject AutomaticMt5RiskStateService RiskState
+@inject AutomaticMt5RiskPolicySettingsService PolicySettings
 @implements IDisposable
 
 <PageTitle>Акаунт — XYN Trader</PageTitle>
@@ -15,20 +17,100 @@
     <div class="panel-header"><h2 id="account-settings-title">Автоматични заявки</h2></div>
     @if (AccountResult?.Account is { } account)
     {
-        <p>MT5 баланс: <strong>@account.Balance.ToString("N2") @account.Currency</strong></p>
+        <p>MT5 баланс: <strong>@account.Balance.ToString("N2") @account.Currency</strong> · Equity: <strong>@account.Equity.ToString("N2") @account.Currency</strong> · Свободен маржин: <strong>@account.FreeMargin.ToString("N2") @account.Currency</strong></p>
+        <p>Текущ drawdown от записания equity връх: <strong>@DrawdownPercent.ToString("0.##")%</strong></p>
     }
     else if (AccountResult is not null)
     {
         <p>MT5 балансът не е достъпен в момента.</p>
     }
-    <p>Процентът определя целевия риск от баланса за всяка автоматична заявка при достигане на Stop Loss.</p>
+    <p>Реалният обем се изчислява от MT5 загубата при SL за един lot. Базовият процент е ограничен от максималния процент на сигнал.</p>
     <form @onsubmit="Save" @onsubmit:preventDefault>
-        <label for="risk-percent">Риск от баланса (%)</label>
+        <label for="risk-percent">Риск от @Policy.RiskBasis (%)</label>
         <div class="telegram-login-controls">
-            <input id="risk-percent" type="number" min="0.01" max="100" step="0.01" required @bind="Percent" />
-            <button type="submit" class="refresh-button">Запази</button>
+            <input id="risk-percent" type="number" min="0.01" max="@Policy.MaxRiskPercentPerSignal" step="0.01" required @bind="Percent" />
+            <button type="submit" class="refresh-button">Запази риска на сигнал</button>
         </div>
     </form>
+    <h3>Лимити и изпълнение</h3>
+    <form class="auto-trade-policy-form" @onsubmit="SavePolicy" @onsubmit:preventDefault>
+        <div class="auto-trade-policy-grid">
+            <label>Максимален риск на сигнал (%)
+                <input type="number" min="0.01" max="100" step="0.01" @bind="PolicyDraft.MaxRiskPercentPerSignal" />
+            </label>
+            <label>Максимален общ отворен риск (%)
+                <input type="number" min="0.01" max="100" step="0.01" @bind="PolicyDraft.MaxOpenExposurePercent" />
+            </label>
+            <label>Дневен лимит на загуба (%)
+                <input type="number" min="0.01" max="100" step="0.01" @bind="PolicyDraft.DailyLossLimitPercent" />
+            </label>
+            <label>База за риска
+                <select @bind="PolicyDraft.RiskBasis">
+                    <option value="Balance">Balance</option>
+                    <option value="Equity">Equity</option>
+                </select>
+            </label>
+            <label>Drawdown за намаляване (%)
+                <input type="number" min="0" max="99.99" step="0.01" @bind="PolicyDraft.DrawdownReducePercent" />
+            </label>
+            <label>Drawdown за спиране (%)
+                <input type="number" min="0.01" max="100" step="0.01" @bind="PolicyDraft.DrawdownStopPercent" />
+            </label>
+            <label>Максимум TP позиции на сигнал
+                <input type="number" min="1" max="5" step="1" @bind="PolicyDraft.MaxPositionsPerSignal" />
+            </label>
+            <label>Референтен P/L обем (lot)
+                <input type="number" min="0.01" max="1000" step="0.01" @bind="PolicyDraft.PnlReferenceLots" />
+            </label>
+            <label>Минимален свободен маржин (% от Equity)
+                <input type="number" min="0" max="100" step="0.1" @bind="PolicyDraft.MinimumFreeMarginPercent" />
+            </label>
+            <label>Максимален slippage (points)
+                <input type="number" min="0" max="100000" step="1" @bind="PolicyDraft.MaxSlippagePoints" />
+            </label>
+            <label>Break Even при R
+                <input type="number" min="0.1" max="20" step="0.1" @bind="PolicyDraft.BreakEvenAtR" />
+            </label>
+        </div>
+
+        <h3>Новини</h3>
+        <div class="auto-trade-policy-grid">
+            <label>Поведение при важна новина
+                <select @bind="PolicyDraft.NewsMode">
+                    <option value="Reduce">Намалявай риска</option>
+                    <option value="Block">Блокирай нови сделки</option>
+                </select>
+            </label>
+            <label>Множител на риска при новини
+                <input type="number" min="0.01" max="1" step="0.01" @bind="PolicyDraft.NewsRiskMultiplier" />
+            </label>
+            <label>Минути преди новина
+                <input type="number" min="0" max="1440" step="1" @bind="PolicyDraft.NewsWindowMinutesBefore" />
+            </label>
+            <label>Минути след новина
+                <input type="number" min="0" max="1440" step="1" @bind="PolicyDraft.NewsWindowMinutesAfter" />
+            </label>
+        </div>
+
+        <h3>Дневно нулиране</h3>
+        <div class="auto-trade-policy-grid">
+            <label>Часова зона
+                <input type="text" placeholder="UTC или Europe/Sofia" @bind="PolicyDraft.DailyResetTimeZone" />
+            </label>
+            <label>Час на нулиране
+                <input type="number" min="0" max="23" step="1" @bind="PolicyDraft.DailyResetHour" />
+            </label>
+            <label>Минута на нулиране
+                <input type="number" min="0" max="59" step="1" @bind="PolicyDraft.DailyResetMinute" />
+            </label>
+        </div>
+        <button type="submit" class="refresh-button">Запази всички параметри</button>
+    </form>
+    <p role="status" aria-live="polite">@PolicyMessage</p>
+    @if (RiskState.EmergencyStopReason is { } emergencyReason)
+    {
+        <div class="inline-warning" role="alert"><strong>Emergency Stop активен.</strong> @emergencyReason <button type="button" class="refresh-button" @onclick="ClearEmergencyStop">Потвърдих MT5 и разрешавам нови сделки</button></div>
+    }
     <p role="status" aria-live="polite">@Message</p>
 </section>
 
@@ -57,35 +139,49 @@
 @code {
     private decimal? Percent { get; set; }
     private Mt5AccountResult? AccountResult { get; set; }
+    private decimal DrawdownPercent { get; set; }
     private string? Message { get; set; }
+    private string? PolicyMessage { get; set; }
+    private AutomaticMt5RiskPolicy Policy => PolicySettings.Current;
+    private PolicyForm PolicyDraft { get; set; } = new();
 
     protected override async Task OnInitializedAsync()
     {
         OrderJournal.Changed += OnOrdersChanged;
-        Percent = Settings.RiskPercent;
-        if (Percent is null)
-            Message = "Автоматичните заявки са спрени до запазване на процент.";
+        RiskState.Changed += OnRiskStateChanged;
+        PolicyDraft = PolicyForm.From(PolicySettings.Current);
+        Percent = Math.Min(Settings.RiskPercent ?? 0.5m, Policy.MaxRiskPercentPerSignal);
+        if (Settings.RiskPercent is null)
+            Message = "Запази началния риск 0,50%, за да активираш автоматичните заявки.";
         AccountResult = await MarketProvider.GetAccountAsync();
+        if (AccountResult.Account is { } account)
+            DrawdownPercent = RiskState.ObserveEquity(account.Equity);
     }
 
     private void OnOrdersChanged() => _ = InvokeAsync(StateHasChanged);
+    private void OnRiskStateChanged() => _ = InvokeAsync(StateHasChanged);
 
     private static string OrderStatus(string status) => status switch
     {
         "accepted" => "Приета",
+        "closed" => "Затворена",
         "rejected" => "Отхвърлена",
         "pending" => "Изчаква отговор",
         "not_sent" => "Не е изпратена",
         _ => "Неизвестен резултат"
     };
 
-    public void Dispose() => OrderJournal.Changed -= OnOrdersChanged;
+    public void Dispose()
+    {
+        OrderJournal.Changed -= OnOrdersChanged;
+        RiskState.Changed -= OnRiskStateChanged;
+    }
 
     private void Save()
     {
-        if (Percent is not { } percent || !AccountSettingsService.IsValid(percent))
+        if (Percent is not { } percent || percent < 0.01m || percent > Policy.MaxRiskPercentPerSignal)
         {
-            Message = "Въведете процент между 0,01 и 100.";
+            Message = $"Въведете процент между 0,01 и {Policy.MaxRiskPercentPerSignal:0.##}.";
             return;
         }
         try
@@ -97,5 +193,95 @@
         {
             Message = "Настройката не можа да бъде запазена.";
         }
+    }
+
+    private void SavePolicy()
+    {
+        var policy = PolicyDraft.ToPolicy();
+        if (policy.Validate() is { } validationError)
+        {
+            PolicyMessage = validationError;
+            return;
+        }
+
+        try
+        {
+            PolicySettings.Save(policy);
+            PolicyMessage = "Параметрите са запазени и ще важат за следващия сигнал.";
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            PolicyMessage = "Параметрите не можаха да бъдат запазени.";
+        }
+    }
+
+    private void ClearEmergencyStop()
+    {
+        RiskState.ClearEmergencyStop();
+        Message = "Emergency Stop е изчистен. Проверете активните позиции преди нова заявка.";
+    }
+
+    private sealed class PolicyForm
+    {
+        public decimal MaxRiskPercentPerSignal { get; set; } = 1m;
+        public decimal MaxOpenExposurePercent { get; set; } = 1.5m;
+        public decimal DailyLossLimitPercent { get; set; } = 2m;
+        public decimal DrawdownReducePercent { get; set; } = 5m;
+        public decimal DrawdownStopPercent { get; set; } = 10m;
+        public int MaxPositionsPerSignal { get; set; } = 5;
+        public int NewsWindowMinutesBefore { get; set; } = 15;
+        public int NewsWindowMinutesAfter { get; set; } = 15;
+        public decimal NewsRiskMultiplier { get; set; } = 0.5m;
+        public decimal MinimumFreeMarginPercent { get; set; } = 20m;
+        public decimal MaxSlippagePoints { get; set; } = 20m;
+        public string DailyResetTimeZone { get; set; } = "UTC";
+        public int DailyResetHour { get; set; }
+        public int DailyResetMinute { get; set; }
+        public string RiskBasis { get; set; } = "Balance";
+        public decimal PnlReferenceLots { get; set; } = 0.01m;
+        public decimal BreakEvenAtR { get; set; } = 1m;
+        public string NewsMode { get; set; } = "Reduce";
+
+        public AutomaticMt5RiskPolicy ToPolicy() => new(
+            MaxRiskPercentPerSignal,
+            MaxOpenExposurePercent,
+            DailyLossLimitPercent,
+            DrawdownReducePercent,
+            DrawdownStopPercent,
+            MaxPositionsPerSignal,
+            NewsWindowMinutesBefore,
+            NewsWindowMinutesAfter,
+            NewsRiskMultiplier,
+            MinimumFreeMarginPercent,
+            MaxSlippagePoints,
+            DailyResetTimeZone,
+            DailyResetHour,
+            DailyResetMinute,
+            RiskBasis,
+            PnlReferenceLots,
+            BreakEvenAtR,
+            NewsMode);
+
+        public static PolicyForm From(AutomaticMt5RiskPolicy policy) => new()
+        {
+            MaxRiskPercentPerSignal = policy.MaxRiskPercentPerSignal,
+            MaxOpenExposurePercent = policy.MaxOpenExposurePercent,
+            DailyLossLimitPercent = policy.DailyLossLimitPercent,
+            DrawdownReducePercent = policy.DrawdownReducePercent,
+            DrawdownStopPercent = policy.DrawdownStopPercent,
+            MaxPositionsPerSignal = policy.MaxPositionsPerSignal,
+            NewsWindowMinutesBefore = policy.NewsWindowMinutesBefore,
+            NewsWindowMinutesAfter = policy.NewsWindowMinutesAfter,
+            NewsRiskMultiplier = policy.NewsRiskMultiplier,
+            MinimumFreeMarginPercent = policy.MinimumFreeMarginPercent,
+            MaxSlippagePoints = policy.MaxSlippagePoints,
+            DailyResetTimeZone = policy.DailyResetTimeZone,
+            DailyResetHour = policy.DailyResetHour,
+            DailyResetMinute = policy.DailyResetMinute,
+            RiskBasis = policy.RiskBasis,
+            PnlReferenceLots = policy.PnlReferenceLots,
+            BreakEvenAtR = policy.BreakEvenAtR,
+            NewsMode = policy.NewsMode
+        };
     }
 }

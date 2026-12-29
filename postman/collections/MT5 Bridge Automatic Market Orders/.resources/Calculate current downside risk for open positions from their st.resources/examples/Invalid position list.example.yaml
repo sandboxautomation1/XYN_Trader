@@ -1,0 +1,36 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/position-risk"
+  method: POST
+  body:
+    type: json
+    content: |-
+      {
+        "positions": [
+          {
+            "ticket": 2462,
+            "symbol": "string",
+            "type": "BUY",
+            "volume": 3486.878914751578,
+            "price_open": 2638.242937810486,
+            "stop_loss": 2192.7320421673357
+          },
+          {
+            "ticket": 7081,
+            "symbol": "string",
+            "type": "BUY",
+            "volume": 7892.609810855938,
+            "price_open": 4525.7592745192815,
+            "stop_loss": 2387.258044909686
+          }
+        ]
+      }
+response:
+  statusCode: 422
+  statusText: Unprocessable Entity (WebDAV) (RFC 4918)
+  headers:
+    Content-Type: text/plain
+  body:
+    type: text
+    content: ""
+order: 2000

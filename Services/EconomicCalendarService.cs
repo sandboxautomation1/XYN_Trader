@@ -10,8 +10,8 @@ public sealed class EconomicCalendarService
 {
     public const string BlsCalendarUrl = "https://www.bls.gov/schedule/news_release/bls.ics";
     public const string BlsScheduleUrl = "https://www.bls.gov/schedule/";
+    public const string BeaCalendarUrl = "https://www.bea.gov/news/schedule/ics/online-calendar-subscription.ics";
     public const string BeaScheduleUrl = "https://www.bea.gov/news/schedule/full";
-    public const string BeaNextYearScheduleUrl = "https://www.bea.gov/news/schedule/next-year";
     public const string CensusCalendarUrl = "https://www.census.gov/economic-indicators/calendar-listview.html";
     public const string FomcCalendarUrl = "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm";
     public const string SourceName = "BLS · BEA · Federal Reserve";
@@ -25,8 +25,6 @@ public sealed class EconomicCalendarService
     private static readonly Regex TableRows = new("<tr\\b[^>]*>(?<row>.*?)</tr>", RegexOptions.Compiled | RegexOptions.Singleline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex TableCells = new("<t[dh]\\b[^>]*>(?<cell>.*?)</t[dh]>", RegexOptions.Compiled | RegexOptions.Singleline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex Anchor = new("<a\\b[^>]*href=[\\\"'](?<href>[^\\\"']+)[\\\"'][^>]*>", RegexOptions.Compiled | RegexOptions.Singleline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-    private static readonly Regex YearHeader = new("\\bYear\\s+(?<year>20\\d{2})\\b", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-    private static readonly Regex BeaDate = new("\\b(?<month>January|February|March|April|May|June|July|August|September|October|November|December)\\s+(?<day>\\d{1,2})(?:,?\\s+(?<year>20\\d{2}))?\\s+(?<time>\\d{1,2}:\\d{2}\\s*[AP]M)\\b", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex BlsDateTime = new("(?:(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\\s+)?(?<month>January|February|March|April|May|June|July|August|September|October|November|December)\\s+(?<day>\\d{1,2}),?\\s+(?<year>20\\d{2})\\s+(?<time>\\d{1,2}:\\d{2}\\s*[AP]M)\\b", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex BlsScheduleDate = new("(?:(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\\s+)?(?<month>January|February|March|April|May|June|July|August|September|October|November|December)\\s+(?<day>\\d{1,2}),?\\s+(?<year>20\\d{2})\\b", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex BlsScheduleTime = new("\\d{1,2}:\\d{2}\\s*[AP]M\\b", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -86,11 +84,9 @@ public sealed class EconomicCalendarService
             if (!forceRefresh && _cachedSnapshot is not null && now < _cacheExpiresAtUtc)
                 return FilterEvents(_cachedSnapshot, days);
 
-            var nextYear = now.Year + 1;
             var results = await Task.WhenAll(
                 FetchSourceAsync("BLS", FetchBlsEventsAsync),
-                FetchSourceAsync("BEA", () => FetchBeaEventsAsync(BeaScheduleUrl, now.Year, "BEA")),
-                FetchSourceAsync($"BEA {nextYear}", () => FetchBeaEventsAsync(BeaNextYearScheduleUrl, nextYear, $"BEA {nextYear}")),
+                FetchSourceAsync("BEA", FetchBeaEventsAsync),
                 FetchSourceAsync("US Census Bureau", FetchCensusEventsAsync),
                 FetchSourceAsync("Federal Reserve", FetchFedEventsAsync));
 
@@ -104,7 +100,9 @@ public sealed class EconomicCalendarService
                 foreach (var failedSource in results.Where(result => !result.Status.Available))
                 {
                     var previousEvents = previous.Events.Where(item =>
-                        string.Equals(item.Source, failedSource.Status.Name, StringComparison.OrdinalIgnoreCase));
+                        string.Equals(item.Source, failedSource.Status.Name, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(failedSource.Status.Name, "BEA", StringComparison.OrdinalIgnoreCase) &&
+                        item.Source.StartsWith("BEA ", StringComparison.OrdinalIgnoreCase));
                     events.AddRange(previousEvents);
                 }
             }
@@ -220,13 +218,13 @@ public sealed class EconomicCalendarService
         }
     }
 
-    private async Task<IReadOnlyList<EconomicCalendarEvent>> FetchBeaEventsAsync(string path, int fallbackYear, string sourceName)
+    private async Task<IReadOnlyList<EconomicCalendarEvent>> FetchBeaEventsAsync()
     {
         var client = _httpClientFactory.CreateClient("BeaCalendar");
-        var html = await client.GetStringAsync(path);
-        var events = ParseBeaSchedule(html, fallbackYear, path, sourceName);
+        var content = await client.GetStringAsync(BeaCalendarUrl);
+        var events = ParseBeaCalendar(content);
         if (events.Count == 0)
-            throw new InvalidDataException("BEA schedule contains no recognized macroeconomic releases.");
+            throw new InvalidDataException("BEA calendar contains no recognized macroeconomic releases.");
         return events;
     }
 
@@ -278,7 +276,17 @@ public sealed class EconomicCalendarService
         return [];
     }
 
-    private IReadOnlyList<EconomicCalendarEvent> ParseBlsCalendar(string content)
+    private IReadOnlyList<EconomicCalendarEvent> ParseBlsCalendar(string content) =>
+        ParseIcsCalendar(content, "BLS", BlsScheduleUrl, "bls");
+
+    private IReadOnlyList<EconomicCalendarEvent> ParseBeaCalendar(string content) =>
+        ParseIcsCalendar(content, "BEA", BeaScheduleUrl, "bea");
+
+    private IReadOnlyList<EconomicCalendarEvent> ParseIcsCalendar(
+        string content,
+        string sourceName,
+        string sourceUrl,
+        string idPrefix)
     {
         var lines = IcsLineBreaks.Replace(content, string.Empty)
             .Split(["\r\n", "\n", "\r"], StringSplitOptions.RemoveEmptyEntries);
@@ -294,7 +302,7 @@ public sealed class EconomicCalendarService
             }
             if (line.Equals("END:VEVENT", StringComparison.OrdinalIgnoreCase))
             {
-                if (current is not null && TryCreateBlsEvent(current, out var calendarEvent))
+                if (current is not null && TryCreateIcsEvent(current, sourceName, sourceUrl, idPrefix, out var calendarEvent))
                     events.Add(calendarEvent);
                 current = null;
                 continue;
@@ -462,7 +470,12 @@ public sealed class EconomicCalendarService
         return true;
     }
 
-    private bool TryCreateBlsEvent(IReadOnlyDictionary<string, string> value, out EconomicCalendarEvent calendarEvent)
+    private bool TryCreateIcsEvent(
+        IReadOnlyDictionary<string, string> value,
+        string sourceName,
+        string sourceUrl,
+        string idPrefix,
+        out EconomicCalendarEvent calendarEvent)
     {
         calendarEvent = default!;
         if (!value.TryGetValue("SUMMARY", out var rawTitle))
@@ -481,8 +494,8 @@ public sealed class EconomicCalendarService
         var eventDate = DateOnly.FromDateTime(localTime);
         var url = value.TryGetValue("URL", out var rawUrl) && Uri.TryCreate(rawUrl, UriKind.Absolute, out var parsedUrl)
             ? parsedUrl.ToString()
-            : "https://www.bls.gov/schedule/";
-        var id = value.GetValueOrDefault("UID") ?? $"bls-{eventDate:yyyyMMdd}-{Slug(title)}";
+            : sourceUrl;
+        var id = value.GetValueOrDefault("UID") ?? $"{idPrefix}-{eventDate:yyyyMMdd}-{Slug(title)}";
         var category = GetCategory(title);
         calendarEvent = new EconomicCalendarEvent(
             id,
@@ -494,70 +507,9 @@ public sealed class EconomicCalendarService
             "US",
             category,
             GetImpact(title),
-            "BLS",
+            sourceName,
             url);
         return true;
-    }
-
-    private IReadOnlyList<EconomicCalendarEvent> ParseBeaSchedule(string html, int fallbackYear, string path, string sourceName)
-    {
-        var year = YearHeader.Match(WebUtility.HtmlDecode(HtmlTags.Replace(html, " ")));
-        var scheduleYear = year.Success && int.TryParse(year.Groups["year"].Value, out var parsedYear)
-            ? parsedYear
-            : fallbackYear;
-        var sourceUrl = new Uri(new Uri("https://www.bea.gov/"), path).ToString();
-        var events = new List<EconomicCalendarEvent>();
-
-        foreach (Match rowMatch in TableRows.Matches(html))
-        {
-            var rowHtml = rowMatch.Groups["row"].Value;
-            var cells = TableCells.Matches(rowHtml)
-                .Select(cell => PlainHtmlText(cell.Groups["cell"].Value))
-                .Where(cell => cell.Length > 0)
-                .ToArray();
-            if (cells.Length < 2)
-                continue;
-
-            var title = cells[^1];
-            if (!IsRelevantRelease(title))
-                continue;
-            var dateMatch = BeaDate.Match(string.Join(" ", cells));
-            if (!dateMatch.Success)
-                continue;
-
-            var releaseYear = int.TryParse(dateMatch.Groups["year"].Value, out var explicitYear)
-                ? explicitYear
-                : scheduleYear;
-            if (!DateTime.TryParseExact(
-                $"{dateMatch.Groups["month"].Value} {dateMatch.Groups["day"].Value} {releaseYear} {dateMatch.Groups["time"].Value}",
-                ["MMMM d yyyy h:mm tt", "MMMM d yyyy h:mmtt"],
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.None,
-                out var localTime))
-            {
-                continue;
-            }
-
-            var anchorMatch = Anchor.Match(rowHtml);
-            var eventUrl = anchorMatch.Success && Uri.TryCreate(new Uri(sourceUrl), WebUtility.HtmlDecode(anchorMatch.Groups["href"].Value), out var articleUri)
-                ? articleUri.ToString()
-                : sourceUrl;
-            var eventDate = DateOnly.FromDateTime(localTime);
-            events.Add(new EconomicCalendarEvent(
-                $"bea-{eventDate:yyyyMMdd}-{Slug(title)}",
-                title,
-                eventDate,
-                new DateTimeOffset(localTime, _easternTimeZone.GetUtcOffset(localTime)).ToUniversalTime(),
-                EasternTimeZoneId,
-                false,
-                "US",
-                GetCategory(title),
-                GetImpact(title),
-                sourceName,
-                eventUrl));
-        }
-
-        return events;
     }
 
     private IReadOnlyList<EconomicCalendarEvent> ParseFedSchedule(string html)

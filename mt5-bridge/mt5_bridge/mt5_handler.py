@@ -911,6 +911,9 @@ class MT5Handler:
         tp: float = 0.0,
         comment: str = "",
         magic: int = 123456,
+        expected_price: Optional[float] = None,
+        max_slippage_points: Optional[float] = None,
+        min_free_margin_percent: Optional[float] = None,
     ) -> tuple[Optional[int], Optional[str]]:
         """
         Send a market order.
@@ -941,6 +944,40 @@ class MT5Handler:
         action = mt5.TRADE_ACTION_DEAL
         mt5_type = mt5.ORDER_TYPE_BUY if order_type == "BUY" else mt5.ORDER_TYPE_SELL
         price = tick['ask'] if order_type == "BUY" else tick['bid']
+
+        symbol_info = mt5.symbol_info(symbol)
+        point = float(getattr(symbol_info, "point", 0) or 0) if symbol_info is not None else 0.0
+        if expected_price is not None and max_slippage_points is not None:
+            if not math.isfinite(expected_price) or expected_price <= 0 or point <= 0:
+                return None, f"EXECUTION_PROTECTION: Could not verify slippage for {symbol}."
+            slippage_points = abs(float(price) - expected_price) / point
+            if slippage_points > max_slippage_points:
+                return None, (
+                    f"EXECUTION_PROTECTION: Slippage is {slippage_points:.1f} points, above the "
+                    f"configured limit of {max_slippage_points:.1f} points."
+                )
+
+        if min_free_margin_percent is not None:
+            if not math.isfinite(min_free_margin_percent) or not 0 <= min_free_margin_percent <= 100:
+                return None, "MARGIN_PROTECTION: The free-margin limit is invalid."
+            account_info = mt5.account_info()
+            if account_info is None:
+                return None, "MARGIN_PROTECTION: MT5 account margin data is unavailable."
+            required_margin = mt5.order_calc_margin(mt5_type, symbol, volume, price)
+            if required_margin is None or not math.isfinite(float(required_margin)) or float(required_margin) < 0:
+                return None, f"MARGIN_PROTECTION: MT5 could not estimate margin for {symbol}."
+            equity = float(getattr(account_info, "equity", 0) or 0)
+            margin_free = float(getattr(account_info, "margin_free", 0) or 0)
+            if not math.isfinite(equity) or equity <= 0 or not math.isfinite(margin_free):
+                return None, "MARGIN_PROTECTION: MT5 returned invalid equity or free-margin values."
+            projected_free_margin = margin_free - float(required_margin)
+            minimum_free_margin = equity * min_free_margin_percent / 100.0
+            if projected_free_margin < minimum_free_margin:
+                return None, (
+                    "MARGIN_PROTECTION: The order would leave "
+                    f"{projected_free_margin:.2f} {account_info.currency} free margin, below the "
+                    f"configured {minimum_free_margin_percent:.2f}% of equity."
+                )
         
         base_request = {
             "action": action,
@@ -950,7 +987,7 @@ class MT5Handler:
             "price": price,
             "sl": sl,
             "tp": tp,
-            "deviation": 20,  # Slippage tolerance
+            "deviation": max(0, int(math.ceil(max_slippage_points))) if max_slippage_points is not None else 20,
             "magic": magic,   # Magic number
             "comment": self._normalize_order_comment(comment),
             "type_time": mt5.ORDER_TIME_GTC,
@@ -974,6 +1011,26 @@ class MT5Handler:
             if filling is not None:
                 request["type_filling"] = filling
             filling_label = "default" if filling is None else str(filling)
+            check = mt5.order_check(request)
+            if check is None:
+                last_error = f"order_check returned no result: {mt5.last_error()}"
+                logger.error(last_error)
+                break
+            check_retcode = int(getattr(check, "retcode", -1))
+            check_comment = str(getattr(check, "comment", ""))
+            if check_retcode != 0:
+                last_error = f"MT5_REJECTED: MT5 order_check failed ({check_retcode}): {check_comment}"
+                if check_retcode == int(invalid_fill_retcode) or "filling" in check_comment.lower():
+                    last_error = (
+                        f"MT5_REJECTED: order_check rejected filling={filling_label} "
+                        f"({check_retcode}): {check_comment}"
+                    )
+                    logger.warning("Order check rejected filling mode: %s", last_error)
+                    continue
+                if check_retcode == int(getattr(mt5, "TRADE_RETCODE_NO_MONEY", 10019)):
+                    return None, f"NO_MONEY: MT5 order_check failed ({check_retcode}): {check_comment}"
+                logger.warning(last_error)
+                break
             result = mt5.order_send(request)
             if result is None:
                 # result=None は通信/端末側の問題の可能性が高く、filling を変えても改善しないことが多い

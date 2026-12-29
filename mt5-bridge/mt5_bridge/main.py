@@ -165,6 +165,35 @@ class SignalRiskResponse(BaseModel):
     results: List[SignalRiskResult]
     hedging_enabled: Optional[bool] = None
 
+class OpenPositionRiskInput(BaseModel):
+    model_config = {"extra": "forbid", "allow_inf_nan": False}
+
+    ticket: int
+    symbol: str = Field(min_length=1)
+    type: Literal["BUY", "SELL"]
+    volume: float = Field(gt=0)
+    price_open: float = Field(gt=0)
+    stop_loss: float = Field(ge=0)
+
+class PositionRiskRequest(BaseModel):
+    model_config = {"extra": "forbid", "allow_inf_nan": False}
+
+    positions: List[OpenPositionRiskInput] = Field(max_length=500)
+
+class OpenPositionRiskResult(BaseModel):
+    ticket: int
+    risk_amount: Optional[float] = None
+
+class PositionRiskResponse(BaseModel):
+    account_balance: float
+    account_equity: float
+    margin_free: float
+    account_currency: str
+    total_open_risk: float
+    unprotected_positions: int
+    positions: List[OpenPositionRiskResult]
+    calculated_at_utc: datetime
+
 async def monitor_connection():
     """Periodically check MT5 connection and reconnect if needed."""
     while True:
@@ -318,6 +347,63 @@ def get_account():
     if account is None:
         raise HTTPException(status_code=500, detail="Failed to get account info")
     return account
+
+@app.post("/position-risk", response_model=PositionRiskResponse)
+def calculate_open_position_risk(request: PositionRiskRequest):
+    account = mt5_handler.get_account_info()
+    if account is None:
+        raise HTTPException(status_code=503, detail="MT5 account data is unavailable.")
+
+    results = []
+    total_open_risk = 0.0
+    unprotected_positions = 0
+    for position in request.positions:
+        if position.stop_loss <= 0:
+            unprotected_positions += 1
+            results.append(OpenPositionRiskResult(ticket=position.ticket, risk_amount=None))
+            continue
+
+        stop_is_loss_side = (
+            position.stop_loss < position.price_open
+            if position.type == "BUY"
+            else position.stop_loss > position.price_open
+        )
+        if not stop_is_loss_side:
+            results.append(OpenPositionRiskResult(ticket=position.ticket, risk_amount=0.0))
+            continue
+
+        pnl = mt5_handler.calculate_order_profit(
+            position.symbol, position.type, position.volume, position.price_open, position.stop_loss
+        )
+        if pnl is None or not math.isfinite(pnl):
+            raise HTTPException(
+                status_code=503,
+                detail=f"MT5 could not calculate Stop Loss risk for position {position.ticket}.",
+            )
+        risk_amount = max(0.0, -pnl)
+        total_open_risk += risk_amount
+        results.append(OpenPositionRiskResult(ticket=position.ticket, risk_amount=risk_amount))
+
+    try:
+        balance = float(account["balance"])
+        equity = float(account["equity"])
+        margin_free = float(account["margin_free"])
+        currency = str(account["currency"])
+        if not all(math.isfinite(value) for value in (balance, equity, margin_free, total_open_risk)) or not currency:
+            raise ValueError
+    except (KeyError, TypeError, ValueError):
+        raise HTTPException(status_code=503, detail="MT5 returned invalid account risk values.")
+
+    return PositionRiskResponse(
+        account_balance=balance,
+        account_equity=equity,
+        margin_free=margin_free,
+        account_currency=currency,
+        total_open_risk=total_open_risk,
+        unprotected_positions=unprotected_positions,
+        positions=results,
+        calculated_at_utc=datetime.now(timezone.utc),
+    )
 
 @app.post("/signal-calculator", response_model=SignalRiskResponse)
 def calculate_signal_risk(request: SignalRiskRequest):
@@ -536,13 +622,18 @@ def get_history_deals(
     return deals
 
 class OrderRequest(BaseModel):
-    symbol: str
-    type: str # "BUY" or "SELL"
-    volume: float
-    sl: float = 0.0
-    tp: float = 0.0
+    model_config = {"extra": "forbid", "allow_inf_nan": False}
+
+    symbol: str = Field(min_length=1)
+    type: Literal["BUY", "SELL"]
+    volume: float = Field(gt=0)
+    sl: float = Field(default=0.0, ge=0)
+    tp: float = Field(default=0.0, ge=0)
     comment: str = ""
     magic: int = 123456
+    expected_price: Optional[float] = Field(default=None, gt=0)
+    max_slippage_points: Optional[float] = Field(default=None, ge=0)
+    min_free_margin_percent: Optional[float] = Field(default=None, ge=0, le=100)
 
 class PendingOrderRequest(BaseModel):
     model_config = {"extra": "forbid", "allow_inf_nan": False}
@@ -601,11 +692,14 @@ def send_order(order: OrderRequest):
         order.sl, 
         order.tp, 
         order.comment,
-        magic=order.magic
+        magic=order.magic,
+        expected_price=order.expected_price,
+        max_slippage_points=order.max_slippage_points,
+        min_free_margin_percent=order.min_free_margin_percent,
     )
     if ticket is None:
         detail = error or "Failed to send order"
-        if detail.startswith("NO_MONEY:"):
+        if detail.startswith(("NO_MONEY:", "MARGIN_PROTECTION:", "EXECUTION_PROTECTION:", "MT5_REJECTED:")):
             raise HTTPException(status_code=409, detail=detail)
         raise HTTPException(status_code=500, detail=detail)
     return {"status": "ok", "ticket": ticket}

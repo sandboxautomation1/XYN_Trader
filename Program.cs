@@ -74,7 +74,9 @@ builder.Logging.AddFilter("System.Net.Http.HttpClient.AlphaVantageNews", LogLeve
 builder.Services.AddSingleton<NewsFeedService>();
 builder.Services.AddSingleton<TelegramChannelFeedService>();
 builder.Services.AddSingleton<AccountSettingsService>();
+builder.Services.AddSingleton<AutomaticMt5RiskPolicySettingsService>();
 builder.Services.AddSingleton<AutomaticMt5OrderJournal>();
+builder.Services.AddSingleton<AutomaticMt5RiskStateService>();
 builder.Services.AddSingleton<AutomaticMt5ActionLog>();
 builder.Services.AddSingleton<PublicationOrderStatusService>();
 builder.Services.AddHostedService(serviceProvider =>
@@ -87,6 +89,7 @@ builder.Services.AddHttpClient("TelegramAutoTrade", (serviceProvider, client) =>
     client.Timeout = TimeSpan.FromSeconds(10);
 });
 builder.Services.AddSingleton<TelegramMt5AutoTrader>();
+builder.Services.AddHostedService<AutomaticMt5PositionMonitorService>();
 builder.Services.AddHttpClient<CandidateGeneratorClient>((serviceProvider, client) =>
 {
     var configuration = serviceProvider.GetRequiredService<IConfiguration>();

@@ -6,3 +6,5 @@ workflows:
       collection: ../postman/collections/XYN Trader Analytics Review
     - spec: ../postman/specs/candidate-signals.yaml
       collection: ../postman/collections/XYN Trader Candidate Signals
+    - spec: ../postman/specs/mt5-bridge-auto-order.yaml
+      collection: ../postman/collections/MT5 Bridge Automatic Market Orders
