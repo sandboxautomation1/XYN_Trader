@@ -32,6 +32,7 @@ public sealed class TelegramChannelFeedService : BackgroundService
     private readonly string _sessionPath;
     private readonly int _apiId;
     private readonly int _maxPostsPerChannel;
+    private DateTimeOffset _automaticSignalCutoffUtc;
     private TelegramFeedSnapshot _snapshot = TelegramFeedSnapshot.NotConfigured;
     private TaskCompletionSource<string>? _pendingLoginInput;
     private WTelegram.Client? _client;
@@ -104,6 +105,7 @@ public sealed class TelegramChannelFeedService : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        _automaticSignalCutoffUtc = DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
         if (!IsConfigured())
         {
             PublishSnapshot(TelegramFeedSnapshot.NotConfigured);
@@ -339,6 +341,15 @@ public sealed class TelegramChannelFeedService : BackgroundService
         }
         if (isNewTelegramMessage && newPost is not null && IsTradeSignalPost(newPost.Text))
         {
+            if (newPost.PostedAtUtc < _automaticSignalCutoffUtc)
+            {
+                var reason = "Сигналът е публикуван преди стартирането на приложението и няма да се изпрати автоматично.";
+                _orderStatuses.Set(postKey, "skipped", reason);
+                _actionLog.Write("publication_before_start_ignored", newPost, manual: false,
+                    details: new { stage = "startup_cutoff", reason, cutoffUtc = _automaticSignalCutoffUtc });
+                return;
+            }
+
             var ticket = await _autoTrader.TryOpenPositionAsync(newPost);
             if (ticket is > 0)
                 PublishMt5Ticket(newPost.Key, ticket.Value);

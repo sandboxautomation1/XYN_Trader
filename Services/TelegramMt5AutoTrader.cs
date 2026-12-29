@@ -65,6 +65,17 @@ public sealed class TelegramMt5AutoTrader
 
     private async Task<long?> TryOpenPositionCoreAsync(TelegramChannelPost post, bool manual)
     {
+        var isTelegramPublication = post.ChannelId > 0 && post.MessageId > 0 &&
+            string.Equals(post.Key, $"{post.ChannelId}:{post.MessageId}", StringComparison.Ordinal);
+        if (!manual && (!isTelegramPublication || !TelegramChannelFeedService.IsSignalPost(post.Text)))
+        {
+            const string sourceReason = "Автоматичното изпълнение е разрешено само за пълен сигнал от Telegram.";
+            _actionLog.Write("automatic_source_rejected", post, manual: false,
+                details: new { reason = sourceReason, post.ChannelId, post.MessageId, isTelegramPublication });
+            SetStatus(post, manual, "skipped", sourceReason);
+            return null;
+        }
+
         _actionLog.Write("processing_started", post, manual, new { post.ChannelId, post.MessageId, existingTicket = post.Mt5Ticket });
         if (post.Mt5Ticket is not null ||
             (_journal.HasOrder(post.Key) && (!manual || !_journal.CanRetry(post.Key))))
